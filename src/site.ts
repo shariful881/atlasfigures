@@ -43,6 +43,9 @@ export const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** Public issue tracker, used for error reports until the owner sets a contact email. */
+// Google Analytics 4 measurement ID (property "atlasfigures.com", account AtlasFigures, created 30 Nov 2026).
+export const GA_ID = 'G-35X8EF2DML';
+
 export const ISSUES_URL = 'https://github.com/shariful881/atlasfigures/issues';
 /** Pre-filled "report an error" form for one page. */
 export const reportErrorUrl = (pageName: string, pagePath: string) =>
