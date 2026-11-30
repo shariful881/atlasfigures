@@ -38,7 +38,7 @@ const sheetId = 'facts-sheet';
   <section class="facts-m" aria-labelledby="kfm-title">
     <div class="facts-m-head">
       <Flag code={code} class="facts-flag" />
-      <h2 id="kfm-title">{country} at a glance</h2>
+      <p class="kf-title" id="kfm-title">{country} at a glance</p>
       <span class="facts-sub">{year}</span>
     </div>
     <div class="fact-tiles">
@@ -48,11 +48,11 @@ const sheetId = 'facts-sheet';
     <dialog class="sheet" id={sheetId} aria-label={`${country} key facts`}>
       <div class="grab"></div>
       <div class="sheet-body">
-        <div class="sheet-head"><h2>{country} at a glance</h2><button class="close" type="button" data-close>Done</button></div>
+        <div class="sheet-head"><p class="kf-title">{country} at a glance</p><button class="close" type="button" data-close>Done</button></div>
         <div class="facts facts-in-sheet">
           {groups.map((g) => (
             <section class="facts-group" aria-label={g.title}>
-              <h3>{g.title}</h3>
+              <p class="kf-group">{g.title}</p>
               <dl>{g.facts.map((f) => (<div class="frow"><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{f.note}</small>}</dd></div>))}</dl>
             </section>
           ))}

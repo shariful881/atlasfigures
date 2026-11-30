@@ -47,7 +47,7 @@ const since = c.population / y[1950].population;
 assertClaim(since > 7.8 && since < 8, 'about 7.9 times 1950');
 assertClaim(c.medianAge < 19, 'median under 19');
 
-const title = `Republic of the Congo Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Mostly Urban Since 1983, Tripling by 2100 | AtlasFigures`;
+const title = `Republic of the Congo Population ${CURRENT_YEAR}: Mostly Urban Since 1983 | AtlasFigures`;
 const description = `UN estimates for ${CURRENT_YEAR} put the Republic of the Congo (UN listing: Congo) at ${millions(c.population)}. Urban residents first formed a majority in 1983; by 2100 the count is projected at ${millions(y[2100].population)} and still rising.`;
 
 const factGroups = [

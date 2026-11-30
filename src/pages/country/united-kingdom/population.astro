@@ -44,7 +44,7 @@ assertClaim(y[1950].worldRank === 9, 'ninth in 1950');
 assertClaim(y[1964].births > y[1960].births && y[1960].births > y[1955].births, 'births rising into the early 1960s');
 void countryIndex;
 
-const title = `UK Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, With Births and Deaths Now Level | AtlasFigures`;
+const title = `UK Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Births and Deaths Now Level | AtlasFigures`;
 const description = `The United Kingdom is home to some ${millions(c.population)} people (${CURRENT_YEAR}). Births now barely outnumber deaths, so migration supplies almost all growth. Plus rank, density and where the UN sees it heading by ${peak.year}.`;
 
 const factGroups = [

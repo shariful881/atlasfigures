@@ -46,7 +46,7 @@ const overseas = OVERSEAS.map(([iso, name]) => ({ name, pop: byYear(countryData(
 const overseasSum = overseas.reduce((a, o) => a + o.pop, 0);
 assertClaim(c.deaths > y[2010].deaths && y[2010].population > 1.4 * y[1950].population, 'deaths up since 2010; strong growth 1950-2010');
 
-const title = `France's Population in ${CURRENT_YEAR} Is ${(c.population / 1e6).toFixed(1)} Million, With Europe's Highest Fertility (for Now) | AtlasFigures`;
+const title = `France Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Europe's Top Fertility | AtlasFigures`;
 const description = `France has ${millions(c.population)} people in ${CURRENT_YEAR} (UN figure, without the overseas departments). Its ${dec(c.fertility, 2)} children per woman lead Europe's big countries, but births are down ${pct(birthDrop)} since 2010.`;
 
 const factGroups = [

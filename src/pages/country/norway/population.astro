@@ -48,7 +48,7 @@ assertClaim(nzPass === 2063 && un.years.filter((r) => r.year >= nzPass).every((r
 const grew = (c.population / y[1950].population - 1) * 100;
 assertClaim(grew > 70 && grew < 76, 'about three-quarters more people than in 1950');
 
-const title = `Norway Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Growing Mainly Through Migration | AtlasFigures`;
+const title = `Norway Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Immigrants Drive Growth | AtlasFigures`;
 const description = `Only ${int(c.densityPerKm2)} people per km²: Norway's ${millions(c.population)} residents (UN, mid-${CURRENT_YEAR}) are thinly spread. Net migration now adds more than natural increase; the UN expects a crest in 2050 and deaths above births from 2036.`;
 
 const factGroups = [

@@ -45,7 +45,7 @@ assertClaim(ratio > 0.72 && ratio < 0.74, 'about 73% of today by 2100');
 const since = c.population / y[1950].population;
 assertClaim(since > 5.5 && since < 5.7, 'about 5.6 times 1950');
 
-const title = `Costa Rica Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Central America's Longest Lives, Lowest Fertility | AtlasFigures`;
+const title = `Costa Rica Population ${CURRENT_YEAR}: Central America's Longest Lives | AtlasFigures`;
 const description = `The UN's ${CURRENT_YEAR} figure for Costa Rica: ${millions(c.population)}. Nobody in Central America lives longer (${dec(c.lifeExpectancy, 1)} years) or has fewer children (${dec(c.fertility, 2)} per woman); the count tops out in 2044.`;
 
 const factGroups = [

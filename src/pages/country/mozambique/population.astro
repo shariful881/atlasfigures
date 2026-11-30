@@ -57,7 +57,7 @@ assertClaim(climbs.indexOf(c.worldRank! - y[2100].worldRank!) <= 7, 'among the l
 const urbanHalf = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
 assertClaim(urbanHalf === 2044, 'urban majority from 2044');
 
-const title = `Mozambique Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, the 1987 Dip and Growth Past 100 Million | AtlasFigures`;
+const title = `Mozambique Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Heading Past 100 Million | AtlasFigures`;
 const description = `${millions(c.population)} Mozambicans in ${CURRENT_YEAR} (UN), half of them younger than ${dec(c.medianAge, 1)}. A single shrinking year, 1987, then uninterrupted growth that crosses 100 million in ${hundred}.`;
 
 const factGroups = [

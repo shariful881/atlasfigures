@@ -52,7 +52,7 @@ assertClaim(urbanHalf === 2041 && y[2100].population > y[2099].population, 'urba
 const eaf = wpp.filter((d: any) => d.subregion === 'Eastern Africa').sort((a: any, b: any) => at(b).population - at(a).population).map((d: any) => d.iso3);
 assertClaim(eaf.indexOf('ZWE') === 9, 'tenth in Eastern Africa');
 
-const title = `Zimbabwe's ${(c.population / 1e6).toFixed(1)}M in ${CURRENT_YEAR}: Life Expectancy Back Above the 1986 Peak | AtlasFigures`;
+const title = `Zimbabwe's ${(c.population / 1e6).toFixed(1)}M in ${CURRENT_YEAR}: Life Expectancy Tops 1986 Peak | AtlasFigures`;
 const description = `Zimbabwe's life expectancy fell from a 1986 high to a 2001 low and only passed the 1986 level in 2019; it is ${dec(c.lifeExpectancy, 1)} now, for a population of ${millions(c.population)} (UN, ${CURRENT_YEAR}). Women outnumber men in every UN year.`;
 
 const factGroups = [

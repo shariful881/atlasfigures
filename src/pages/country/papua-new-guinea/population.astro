@@ -47,7 +47,7 @@ assertClaim(mel[0] === 'PNG' && at(wpp.find((d: any) => d.iso3 === 'FJI')).popul
 assertClaim(c.netMigrants < 0 && Math.abs(c.netMigrants) < 5000, 'net migration near zero');
 assertClaim(c.male > c.female, 'more men than women');
 
-const title = `Papua New Guinea Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Fewest Town Dwellers of Any Country Its Size | AtlasFigures`;
+const title = `Papua New Guinea Population ${CURRENT_YEAR}: Least Urban 1M+ Nation | AtlasFigures`;
 const description = `Papua New Guinea's ${CURRENT_YEAR} total stands near ${millions(c.population)} on UN figures, and just ${pct(c.urbanPct!)} are in urban areas (national definition), the smallest share of any country above a million. Growth continues past 2100.`;
 
 const factGroups = [

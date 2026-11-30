@@ -47,7 +47,7 @@ assertClaim(y[1950].netMigrants > 50e3 && Math.abs(c.netMigrants) < 5e3, 'net im
 const times = c.population / y[1950].population;
 assertClaim(times > 2.6 && times < 2.8, 'about 2.7 times 1950');
 
-const title = `Argentina Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Births Down a Third Since 2014 | AtlasFigures`;
+const title = `Argentina Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Births Down a Third Since 2014 | AtlasFigures`;
 const description = `Of the ${millions(c.population)} living in Argentina at mid-${CURRENT_YEAR}, more than nine in ten (${pct(c.urbanPct!)}) are urban. Births have fallen by about a third since ${birthTop.year}, and the UN projects a peak in ${peak.year}.`;
 
 const factGroups = [

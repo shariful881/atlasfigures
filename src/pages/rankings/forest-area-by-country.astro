@@ -69,7 +69,7 @@ assertClaim(ranked.filter((r) => r.region === 'South Asia').every((r) => r.iso3 
 assertClaim(noBase.length === 7, 'seven places without a 2000 figure');
 assertClaim(braYears[0][0] === 1990 && braYears.every(([, v], i) => i === 0 || v < braYears[i - 1][1]), 'Brazil forest smaller every year since 1990');
 
-const title = `Forest Area by Country ${L}: Largest Forests and Change Since ${B} | AtlasFigures`;
+const title = `Forest Area by Country ${L}: Largest Forests, Change Since ${B} | AtlasFigures`;
 const description = `Forests cover ${p1(worldPct)} of the world's land, ${mkm(world)} in ${L}. Russia has the largest forest; Brazil lost the most since ${B} and China gained the most. FAO data for ${N} places.`;
 
 const cards = [

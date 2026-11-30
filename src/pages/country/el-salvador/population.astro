@@ -50,7 +50,7 @@ assertClaim(urbanHalf === 1992, 'urban majority 1992');
 const cam = wpp.filter((d: any) => d.subregion === 'Central America' && at(d).population >= 1e6).sort((a: any, b: any) => at(b).densityPerKm2 - at(a).densityPerKm2).map((d: any) => d.iso3);
 assertClaim(cam.slice(0, 2).join() === 'SLV,GTM', 'Guatemala next-densest in Central America');
 
-const title = `El Salvador Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Mainland America's Most Crowded Country | AtlasFigures`;
+const title = `El Salvador Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Mainland Americas' Densest | AtlasFigures`;
 const description = `El Salvador's ${CURRENT_YEAR} count: ${millions(c.population)} (UN), with ${int(c.densityPerKm2)} people to each km², denser than any other mainland country in the Americas. Departures exceed arrivals every year from 1950 to 2100; the total peaks in ${peak.year}.`;
 
 const factGroups = [

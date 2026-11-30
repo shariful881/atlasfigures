@@ -50,7 +50,7 @@ assertClaim(drops.slice(0, 3).map((d) => d.iso3).join() === 'VNM,RWA,KHM' && dro
 assertClaim(bgd.rank === 32 && Math.round(bgd.value * 10) === 443 && Math.round(s('BGD', 'empAgriPct', B0) * 10) === 699 && Math.round(s('BGD', 'empSrvPct', L) * 10) === 377, 'Bangladesh 44.3% (32nd), 69.9% in 1991; services 37.7%');
 assertClaim(Math.round(s('CHN', 'empAgriPct', B0) * 10) === 596 && Math.round(byIso('CHN').value * 10) === 217 && byIso('USA').value < 1.6, 'China 59.6 -> 21.7; US 1.5');
 
-const title = `Employment in Agriculture by Country ${L}: Share of Jobs in Farming | AtlasFigures`;
+const title = `Employment in Agriculture by Country ${L}: % of Jobs in Farming | AtlasFigures`;
 const description = `Agriculture employed ${p1(wA)} of the world's workers in ${L}, down from ${p1(wA0)} in ${B0}. Covers ${N} countries, Burundi (${p1(ranked[0].value)}) to Singapore, with industry and services shares.`;
 
 const cards = [

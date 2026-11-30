@@ -48,7 +48,7 @@ const m1 = wpp.filter((d: any) => at(d).population >= 1e6);
 assertClaim([...m1].sort((a: any, b: any) => at(b).densityPerKm2 - at(a).densityPerKm2).map((d: any) => d.iso3).indexOf('ISR') === 13, '14th-densest among 1M+');
 assertClaim(c.deaths * 3 < c.births, 'births more than three times deaths');
 
-const title = `Israel Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Long Lives and Large Families in the UN Data | AtlasFigures`;
+const title = `Israel Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Long Lives, Large Families | AtlasFigures`;
 const description = `Israel's population in UN figures: ${millions(c.population)} for ${CURRENT_YEAR}. Its fertility, ${dec(c.fertility, 2)}, tops every other country of more than a million where life expectancy is 80 or more; the projection roughly doubles the total by 2096.`;
 
 const factGroups = [

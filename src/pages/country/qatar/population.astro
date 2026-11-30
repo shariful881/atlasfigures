@@ -45,7 +45,7 @@ assertClaim(c.urbanPct! > 99 && y[2100].population / c.population > 2.2 && y[210
 const repl = un.years.find((r) => r.fertility < 2.1)!.year;
 assertClaim(repl === 2011 && un.years.filter((r) => r.year >= 2011).every((r) => r.fertility < 2.1), 'fertility under 2.1 from 2011');
 
-const title = `Qatar Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Widest Male Majority of Any Million-Plus Nation | AtlasFigures`;
+const title = `Qatar Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Widest Male Majority | AtlasFigures`;
 const description = `Qatar's ${CURRENT_YEAR} headcount per the UN: ${millions(c.population)}, which multiplies 1950's count about 131 times. Its ${dec((c.male / c.female) * 100, 1)} males to 100 females is the most lopsided ratio of any million-plus nation; 2020 alone saw more departures than arrivals.`;
 
 const factGroups = [

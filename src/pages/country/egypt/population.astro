@@ -39,7 +39,7 @@ assertClaim(c.population > 2 * y[1980].population && c.lifeExpectancy > 2 * y[19
 const birthsDay = Math.round(c.births / 365 / 100) * 100;
 assertClaim(y[1950].infantMortalityPer1000 > 200 && c.infantMortalityPer1000 < 13, 'infant deaths from over 200 to about 12 per 1,000');
 
-const title = `Egypt's Population Is ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}) and Heading for 200 Million | AtlasFigures`;
+const title = `Egypt's Population Climbs to ${(c.population / 1e6).toFixed(1)}M (${CURRENT_YEAR}), Bound for 200M | AtlasFigures`;
 const description = `Egypt's ${millions(c.population)} people (${CURRENT_YEAR}) are growing ${pct(c.growthRatePct)} a year, with ${dec(c.fertility, 2)} children per woman. The urban share has barely moved since 1980, and 200 million is projected for ${pass200}.`;
 
 const factGroups = [
