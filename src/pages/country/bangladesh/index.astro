@@ -44,7 +44,7 @@ assertClaim(facts('facts', 'currency').startsWith('Bangladeshi Taka (BDT'), 'cur
 
 const faq = [
   { q: 'Is Bangladesh among the ten most populous countries?', a: `Yes. With ${pop.text} people in ${Y} (UN projection), it is eighth: only seven countries or areas hold more.` },
-  { q: 'How many people live on each square kilometre of Bangladesh?', a: `${dens.text} in ${Y}. Bangladesh fits ${pop.text} people into ${facts('facts', 'landArea')} km² of land. Of all other nations whose population tops ten million, none comes near; ${secondName}, next in line, has fewer than half that density. At the same time ${arable.text} of that land is arable, the highest share in the world.` },
+  { q: 'How many people live on each square kilometre of Bangladesh?', a: `${dens.text} in ${Y}. Bangladesh fits ${pop.text} people into ${facts('facts', 'landArea')} km² of land. Of all other countries or areas whose population tops ten million, none comes near; ${secondName}, next in line, has fewer than half that density. At the same time ${arable.text} of that land is arable, the highest share in the world.` },
   { q: 'What currency does Bangladesh use?', a: `The Bangladeshi taka (code BDT, sign ৳). In ${st('economy', 'fx').year} one US dollar bought ${st('economy', 'fx').text} taka on average, by the official rate the World Bank reports.` },
   { q: 'How much does Bangladesh spend on health care?', a: `${healthGdp.text} of GDP in ${healthGdp.year}, about ${st('health', 'healthPc').text} per person. Only one country with figures spent a smaller share, and ${oop.text} of all health spending came straight from patients' pockets.` },
   { q: 'What is the emergency number in Bangladesh?', a: `999. One call reaches the police, the fire service and ambulances through the National Emergency Service.` },
@@ -75,7 +75,7 @@ const headline = `Bangladesh facts and figures ${Y}: people, economy, health, la
   <Fragment slot="answer">Bangladesh has <strong>{pop.text} people</strong> in {Y} (UN projection) on {facts('facts', 'landArea')} km² of land, the most crowded large country on Earth. Output reached <strong>{gdp.text}</strong> in {gdp.year}, and Bangladeshis working abroad sent back {remit.text}.</Fragment>
         <div class="story-block prose">
           <h2>Is Bangladesh the most crowded large country?</h2>
-          <p>Yes, by a wide margin. At {dens.text} people for every km² in {Y}, it sits {ordinal(dens.rank!)} on Earth, and every place above it covers less than 1,200 km², among them Singapore, Hong Kong and Malta. Of the nations above ten million inhabitants, {secondName} comes next, at fewer than half the density.</p>
+          <p>Yes, by a wide margin. At {dens.text} people for every km² in {Y}, it sits {ordinal(dens.rank!)} on Earth, and every place above it covers less than 1,200 km², among them Singapore, Hong Kong and Malta. Of the countries or areas above ten million inhabitants, {secondName} comes next, at fewer than half the density.</p>
         </div>
         <div class="story-block prose">
           <h2>What does Bangladesh's land feed?</h2>

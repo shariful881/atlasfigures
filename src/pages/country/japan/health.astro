@@ -4,7 +4,7 @@
 import HealthTopic from '../../../components/HealthTopic.astro';
 import LineChart from '../../../components/LineChart.astro';
 import pg from '../../../data/country-pages/japan.json';
-import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { econData, econMeta, valueIn, rankLatest } from '../../../lib/econ';
 import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
 import { assertClaim, pct } from '../../../lib/figures';
 import { path } from '../../../site';
@@ -29,7 +29,9 @@ const peak = s.healthSpendPctGdp.reduce((a, b) => (b[1] > a[1] ? b : a));
 assertClaim(peak[0] === 2022 && Number(hGdp.value) < peak[1] - 1.5 && fromTop(hGdp) === 20, 'health share peaked in 2022, now over 1.5 points lower, 20th');
 const tob00 = v('tobaccoPct', 2000), mat90 = v('maternalMortality', 1990);
 assertClaim(Number(tob.value) / tob00 > 0.5 && Number(tob.value) / tob00 < 0.55 && mat90 / Number(mat.value) > 4, 'tobacco nearly halved; maternal deaths less than a quarter of 1990');
-assertClaim(fromTop(dpt) === 7, 'seventh-highest DPT coverage');
+const dptAll = rankLatest('dptVaccPct', dpt.year! - 5);
+const dptShared = dptAll.filter((x) => x.value === Number(dpt.value)).length - 1;
+assertClaim(dptAll.filter((x) => x.value > Number(dpt.value)).length === 0 && dptShared === 18, 'DPT coverage at the top level, shared with 18 others');
 
 const title = `Japan Health Data ${U}: Infant Survival, Hospital Beds, Nurses | AtlasFigures`;
 const description = `Japan's ${U} infant mortality of ${infant.text} per 1,000 births is fourth lowest worldwide. Hospitals offer ${beds.text} beds per thousand and about five nurses for every doctor.`;
@@ -38,7 +40,7 @@ const faq = [
   { q: 'Does Japan have the lowest infant mortality?', a: `Close to it: ${infant.text} per thousand births (${U}) puts Japan ${ordinal(fromBottom(infant))} from the bottom of ${infant.of}, with neonatal deaths at ${neo.text}.` },
   { q: 'Does Japan have more hospital beds than other countries?', a: `More than almost all: ${beds.text} per 1,000 Japanese in ${beds.year}, ${ordinal(fromTop(beds))} highest of ${beds.of}.` },
   { q: 'Do Japanese patients pay much themselves?', a: `Only a small part falls directly on patients: households paid ${oop.text} out of pocket in ${oop.year}, out of ${hPc.text} spent per person.` },
-  { q: 'What share of Japanese adults are diabetic?', a: `${diab.text} in ${diab.year}; the International Diabetes Federation ranks Japan ${ordinal(fromTop(diab))} of ${diab.of}.` },
+  { q: 'What share of Japanese adults are diabetic?', a: `${diab.text} (${diab.year}), the International Diabetes Federation estimate published by the World Bank. On our own count of ${diab.of} countries, Japan comes ${ordinal(fromTop(diab))} from the top.` },
 ];
 const headline = `Japan health ${U}: infant survival, hospital beds, nurses and health spending`;
 ---
@@ -98,6 +100,6 @@ const headline = `Japan health ${U}: infant survival, hospital beds, nurses and 
   />
   <div class="story-block prose">
     <h2>Has smoking declined in Japan?</h2>
-    <p>Nearly by half. Tobacco was used by {pct(tob00)} of Japanese adults in 2000 and {tob.text} in {tob.year} (WHO). Childhood immunisation is close to complete, with three-dose DPT coverage of {dpt.text}, {ordinal(fromTop(dpt))} highest. Japan's lifespans are charted with its <a href={path('/country/japan/population/')}>population data</a>.</p>
+    <p>Nearly by half. Tobacco was used by {pct(tob00)} of Japanese adults in 2000 and {tob.text} in {tob.year} (WHO). Childhood immunisation is close to complete, with three-dose DPT coverage of {dpt.text}, the top level any country reports, shared with {dptShared} others. Japan's lifespans are charted with its <a href={path('/country/japan/population/')}>population data</a>.</p>
   </div>
 </HealthTopic>

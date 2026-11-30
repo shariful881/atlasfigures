@@ -17,7 +17,7 @@ assert min(range(1950, y + 1), key=lambda yr: K(I, yr, 'Births')) == y and K(I, 
 assert all(NM(yr) < 0 for yr in range(2021, 2101)) and all(K(I, yr, 'Deaths') > K(I, yr, 'Births') for yr in range(2046, 2101)) and K(I, 2045, 'Deaths') <= K(I, 2045, 'Births')
 exp = exp_base(I, y, U) | {
  'pk': f"1997's {m(P(I, 1997))} is the highest UN value", 'nm98': f"net migration of minus {c(-NM(1998))} in 1998",
- 'nm99': f"followed by {c(-NM(1999))} in 1999", 'p00': f"to {m(P(I, 2000))} in 2000", 'le': f"sank to {F(1999, 'LEx'):.1f} in 1999 after {F(1998, 'LEx'):.1f} in 1998",
+ 'nm99': f"and minus {c(-NM(1999))} in 1999", 'p00': f"to {m(P(I, 2000))} in 2000", 'le': f"sank to {F(1999, 'LEx'):.1f} in 1999 after {F(1998, 'LEx'):.1f} in 1998",
  'b': f"maximum of {c(K(I, 1988, 'Births'))}; the 2026 estimate, {c(K(I, y, 'Births'))}", 'tfr': f"from {F(1950, 'TFR'):.2f} (1950)",
  'fut': f"for {m(P(I, 2100))} by 2100", 'ld': f"minus {c(-NM(1999))} (1999)",
 }
