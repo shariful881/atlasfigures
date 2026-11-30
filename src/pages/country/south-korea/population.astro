@@ -48,7 +48,7 @@ assertClaim(longer[0] === 'JPN' && longer[1] === 'KOR', 'second-longest life exp
 assertClaim(Math.abs(y[2050].growthRatePct) > 1, 'falling by more than 1% a year by 2050');
 assertClaim(y[1960].population < c.population / 1.5 && y[1970].medianAge < 20 && y[2050].medianAge > 55, 'fewer people in 1960; teen median in 1970; over 55 by 2050');
 
-const title = `South Korea Has the World's Lowest Fertility: Population ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}) | AtlasFigures`;
+const title = `South Korea Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, World's Lowest Fertility | AtlasFigures`;
 const description = `South Korea's ${millions(c.population)} people (${CURRENT_YEAR}) have ${dec(c.fertility, 2)} children per woman, the lowest of any country. The population peaked in ${peak.year} and is projected to reach ${millions(y[2100].population)} in 2100.`;
 
 const factGroups = [

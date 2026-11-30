@@ -44,7 +44,7 @@ assertClaim(Math.abs(c.netMigrants) < 0.01 * c.naturalChange && c.population < b
 const birthsDay = Math.round(c.births / 365 / 1000) * 1000;
 assertClaim(c.medianAge < 19 && y[2050].medianAge < 25, 'median under 19 now and under 25 in 2050');
 
-const title = `Nigeria Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Africa's Largest and Still Rising Fast | AtlasFigures`;
+const title = `Nigeria Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Largest in Africa | AtlasFigures`;
 const description = `Nigeria's ${millions(c.population)} people (${CURRENT_YEAR}) make up one African in seven. ${millions(c.births)} births a year, a population whose median is ${dec(c.medianAge, 1)}, and a UN path past the United States in ${passUsa}.`;
 
 const factGroups = [

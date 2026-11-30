@@ -60,7 +60,7 @@ const lostPct = (lost / y[1993].population) * 100;
 assertClaim(lostPct > 28 && lostPct < 30, 'about 29% lost 1993–1995');
 assertClaim(c.population > 2.5 * y[1995].population, 'more than two and a half times 1995');
 
-const title = `Rwanda Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): 1994 in the Data and the Recovery Since | AtlasFigures`;
+const title = `Rwanda Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Recovery Since 1994 | AtlasFigures`;
 const description = `Rwanda counts ${millions(c.population)} (UN, ${CURRENT_YEAR}). Around the 1994 genocide its UN series loses ${dec(lost / 1e6, 1)} million between the 1993 and 1995 mid-year estimates; since 2000 its life expectancy has risen more than almost anywhere.`;
 
 const factGroups = [

@@ -200,7 +200,7 @@ for (const file of pages) {
   const dataset = nodes(ld).find((n) => n['@type'] === 'Dataset');
   ok(art && faqLd && dataset, where, 'country page needs Article + Dataset + FAQPage');
   const ldTexts = [art?.headline, art?.description, ...(faqLd?.mainEntity ?? []).flatMap((q) => [q.name, q.acceptedAnswer?.text])].filter(Boolean);
-  for (const t of ldTexts) for (const num of t.match(/\d[\d,]*(\.\d+)?/g) ?? []) ok(text.includes(num), where, `JSON-LD number ${num} is not shown on the page`);
+  for (const t of ldTexts) for (const num of t.match(/\d(?:[\d,]*\d)?(\.\d+)?/g) ?? []) ok(text.includes(num), where, `JSON-LD number ${num} is not shown on the page`);
   // FAQ in schema = FAQ shown
   const shownQ = root.querySelectorAll('.faq details summary').map(textOf);
   ok(JSON.stringify(shownQ) === JSON.stringify((faqLd?.mainEntity ?? []).map((q) => q.name)), where, 'FAQ questions in JSON-LD differ from those on the page');

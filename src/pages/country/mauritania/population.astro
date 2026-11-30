@@ -43,7 +43,7 @@ const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
 const times = y[2100].population / c.population;
 assertClaim(peak.year === 2100 && times > 3 && times < 3.2, 'still growing 2100, about 3.1 times today');
 
-const title = `Mauritania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Towns Overtook the Countryside in 2014 | AtlasFigures`;
+const title = `Mauritania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Mostly Urban Since 2014 | AtlasFigures`;
 const description = `On UN estimates Mauritania reaches ${millions(c.population)} this year (${CURRENT_YEAR}). Under 3% lived in towns in 1950; most have since 2014. At ${int(c.densityPerKm2)} per km² the land is among Africa's emptiest, yet the count heads for ${millions(y[2100].population)} by 2100.`;
 
 const factGroups = [

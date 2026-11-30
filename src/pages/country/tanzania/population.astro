@@ -46,7 +46,7 @@ assertClaim(y[1950].urbanPct! < 4 && y[2050].urbanPct! > 60, 'urban share under 
 assertClaim(c.births / c.deaths > 6 && c.births / c.deaths < 6.2, 'about six births per death');
 
 assertClaim(mults.slice(0, 2).sort().join(',') === 'AGO,COD' && un.years.every((r) => r.change > 0), 'only Angola and DR Congo grow more in proportion; growth in every year');
-const title = `Tanzania Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Heading for the World's Top Ten | AtlasFigures`;
+const title = `Tanzania Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Bound for the World's Top Ten | AtlasFigures`;
 const description = `Mid-${CURRENT_YEAR} UN data give Tanzania ${millions(c.population)}, rising by roughly ${millions(c.change)} a year; projections reach ${millions(y[2100].population)} by 2100, ninth in the world.`;
 
 const factGroups = [

@@ -63,7 +63,7 @@ const repl = un.years.find((r) => r.fertility < 2.1)!.year;
 assertClaim(repl === 2076, 'below 2.1 from 2076');
 assertClaim(c.medianAge < 20, 'median age under 20');
 
-const title = `South Sudan Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Two Falls in the Count and a Young Future | AtlasFigures`;
+const title = `South Sudan Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Two Falls, Young Future | AtlasFigures`;
 const description = `UN estimate for South Sudan in ${CURRENT_YEAR}: ${millions(c.population)}. The series dips in 1988–1989 and 2015–2018 and shows net departures near ${dec(outSum / 1e6, 1)} million over 2014–2017, and is still climbing at ${millions(y[2100].population)} in 2100.`;
 
 const factGroups = [

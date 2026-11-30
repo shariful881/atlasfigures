@@ -50,7 +50,7 @@ assertClaim(bLow.year === CURRENT_YEAR, 'fewest births now');
 assertClaim(un.years.filter((r) => r.year >= 2010).every((r) => r.naturalChange < 0), 'deaths above births from 2010');
 assertClaim(y[2100].population / c.population > 0.43 && y[2100].population / c.population < 0.45, '2100 about 44% of today');
 
-const title = `Bosnia and Herzegovina Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Balkan Decline From the 1991 High, Renewed in 2003 | AtlasFigures`;
+const title = `Bosnia and Herzegovina Population ${CURRENT_YEAR}: Below Its 1991 High | AtlasFigures`;
 const description = `Bosnia and Herzegovina: UN estimates hold ${millions(c.population)} for ${CURRENT_YEAR}, versus ${millions(peak.population)} at the 1991 maximum. Net departures in 1992 equalled almost a tenth of the population; from 2003 to 2100 each annual total undercuts its predecessor.`;
 
 const factGroups = [

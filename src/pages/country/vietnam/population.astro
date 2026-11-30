@@ -39,7 +39,7 @@ const birthPeak = un.years.filter((r) => !r.projection).reduce((a, b) => (b.birt
 const times = c.population / y[1950].population;
 assertClaim(times > 4 && times < 4.2, 'about four times the 1950 population');
 
-const title = `Vietnam Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Past 100 Million and Ageing Fast | AtlasFigures`;
+const title = `Vietnam Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Ageing Fast | AtlasFigures`;
 const description = `Vietnam passed 100 million people in ${hundred} and has ${millions(c.population)} in ${CURRENT_YEAR}. Fertility has sat near 2 for a quarter-century; a peak is projected for ${peak.year}, with half the population over ${dec(y[2050].medianAge, 1)} by 2050.`;
 
 const factGroups = [

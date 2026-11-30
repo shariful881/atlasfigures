@@ -52,7 +52,7 @@ assertClaim(un.years.every((r, i, a) => i === 0 || r.population > a[i - 1].popul
 const eaf = wpp.filter((d: any) => d.subregion === 'Eastern Africa').sort((a: any, b: any) => at(b).population - at(a).population).map((d: any) => d.iso3);
 assertClaim(eaf.indexOf('ZMB') === 7, 'eighth in Eastern Africa');
 
-const title = `Zambia Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Ten Times 1950 and an Urban Comeback | AtlasFigures`;
+const title = `Zambia Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, an Urban Comeback | AtlasFigures`;
 const description = `Almost tenfold growth since 1950 has brought Zambia to ${millions(c.population)} (UN, ${CURRENT_YEAR}). Its urban share slipped after 1980 and recovered; lifespans fell to a 1998 low, then rose by ${dec(gain({ years: un.years }), 1)} years since 2000.`;
 
 const factGroups = [

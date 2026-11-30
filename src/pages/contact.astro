@@ -2,9 +2,16 @@
 import InfoPage from '../components/InfoPage.astro';
 import { path } from '../site';
 ---
-<InfoPage title="Contact" heading="Contact" slug="contact" type="ContactPage" updated="2026-11-25"
-  description="How to contact AtlasFigures to report an error, suggest a country or ask about our data.">
+<InfoPage title="Contact" heading="Contact" slug="contact" type="ContactPage" updated="2026-11-30"
+  description="How to contact AtlasFigures to report an error, suggest a country or topic, or ask about our data and how to reuse it.">
   <p>We welcome corrections, suggestions for countries and topics, and questions about our data.</p>
+
   <h2>Report an error or suggest a page</h2>
-  <p>Open an issue on our public project page: <a href="https://github.com/shariful881/atlasfigures/issues">github.com/shariful881/atlasfigures/issues</a>. Please include the page link and, for corrections, the source of the correct figure. Each country page also has a <strong>Report an error</strong> link that fills in the page for you; see how we handle reports on our <a href={path('/corrections/')}>corrections page</a>.</p>
+  <p>Open an issue on our public project page: <a href="https://github.com/shariful881/atlasfigures/issues">github.com/shariful881/atlasfigures/issues</a>. Please include the page link and, for corrections, the source of the correct figure. Every country page also has a <strong>Report an error</strong> link in its "Sources and methodology" section that fills in the page for you; see how we handle reports on our <a href={path('/corrections/')}>corrections page</a>.</p>
+
+  <h2>What happens next</h2>
+  <p>We check each report against the original data file. If the figure on our page is wrong, we correct it, note the change on the page and add it to the list on the corrections page. If the difference comes from the source itself, for example a newer revision from a statistics office, we reply with the edition our page uses.</p>
+
+  <h2>Questions about the data</h2>
+  <p>Our <a href={path('/sources/')}>sources page</a> lists every dataset we use with its licence, and our <a href={path('/methodology/')}>methodology</a> explains how figures are calculated, rounded and projected. Each CSV download names its original source and that source's licence in its first lines.</p>
 </InfoPage>

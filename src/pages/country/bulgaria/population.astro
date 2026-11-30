@@ -44,7 +44,7 @@ assertClaim(c.deaths / c.births > 1.7 && c.deaths / c.births < 1.8, 'deaths abou
 const e1 = wpp.filter((d: any) => d.region === 'Europe' && at(d).population >= 1e6);
 assertClaim([...e1].sort((a: any, b: any) => at(a).lifeExpectancy - at(b).lifeExpectancy).map((d: any) => d.iso3).indexOf('BGR') === 4, 'fifth-lowest life expectancy in Europe');
 
-const title = `Bulgaria Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Further Below Its 1950 Count Than Any Other Country | AtlasFigures`;
+const title = `Bulgaria Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Furthest Below 1950 | AtlasFigures`;
 const description = `Bulgaria's UN-estimated total for ${CURRENT_YEAR}, ${millions(c.population)}, is lower than in 1950; no other million-plus country has slipped so far below its 1950 level. The count has fallen without pause since peaking at ${millions(peak.population)} in 1988.`;
 
 const factGroups = [

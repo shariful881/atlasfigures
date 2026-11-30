@@ -53,7 +53,7 @@ const climbs = big.map((d: any) => at(d).worldRank - at(d, 2100).worldRank);
 assertClaim(climb === 27 && climb === Math.max(...climbs), 'joint-largest climb in the world ranking to 2100 among countries above ten million');
 assertClaim(un.years.every((r, i, a) => i === 0 || r.population > a[i - 1].population), 'rises every year');
 
-const title = `Côte d'Ivoire Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Twelvefold Growth Since 1950 | AtlasFigures`;
+const title = `Côte d'Ivoire Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Twelvefold Since 1950 | AtlasFigures`;
 const description = `Over twelve times its 1950 size, Côte d'Ivoire now has ${millions(c.population)} inhabitants (UN, ${CURRENT_YEAR}). Net immigration until 1998, net emigration in the years that followed, and ${millions(y[2100].population)} projected for 2100.`;
 
 const factGroups = [

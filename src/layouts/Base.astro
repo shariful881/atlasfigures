@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Search from '../components/Search.astro';
 import { SITE_NAME, abs, path, organization, website, breadcrumbList, INFO_LINKS, ISSUES_URL, type Crumb } from '../site';
+import { seoTitle, seoDescription } from '../lib/seo';
 
 type Section = 'home' | 'population' | 'time' | 'economy' | 'rankings' | 'about';
 interface Props {
@@ -21,17 +22,37 @@ interface Props {
 }
 const {
   title, description, section = 'home', appTitle, back, miniCounter = false,
-  breadcrumbs = [], schema = [], noindex = false, ogType = 'website',
+  breadcrumbs: pageCrumbs = [], schema = [], noindex = false, ogType = 'website',
 } = Astro.props;
+
+// Country topic pages (/country/<slug>/<topic>/) whose country already has a hub (/country/<slug>/, task 160)
+// get the hub's breadcrumb — Home › Countries › <Country> › <Topic> — like the health pages, so every topic page
+// links up to its country hub (SEO audit 30 Nov 2026, #4). Pages without a hub keep their own breadcrumb.
+const HUBS = new Set(Object.keys(import.meta.glob('../pages/country/*/index.astro')).map((f) => f.split('/')[3]));
+const topicMatch = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').match(/^\/country\/([^/]+)\/([^/]+)\/$/);
+const breadcrumbs: Crumb[] = topicMatch && HUBS.has(topicMatch[1]) && pageCrumbs.length === 3 && pageCrumbs[1].href !== '/country/'
+  ? [pageCrumbs[0], { name: 'Countries', href: '/country/' }, { name: pageCrumbs[2].name, href: `/country/${topicMatch[1]}/` }, { name: pageCrumbs[1].name, href: pageCrumbs[2].href }]
+  : pageCrumbs;
+
+// What search results show: titles ≤ 60 and descriptions ≤ 160 characters (src/lib/seo.ts)
+const metaTitle = seoTitle(title);
+const metaDescription = seoDescription(description);
 
 const sitePath = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const canonical = abs(sitePath);
 // Staging stays out of search until launch on atlasfigures.com; thin pages stay out always.
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
 
+// Schema descriptions written from the same text as the meta description use the shortened version too,
+// so JSON-LD never states more than the page (and its <meta>) shows.
+const fitDescriptions = (node: any): any =>
+  Array.isArray(node) ? node.map(fitDescriptions)
+  : node && typeof node === 'object'
+    ? Object.fromEntries(Object.entries(node).map(([k, v]) => [k, k === 'description' && v === description ? metaDescription : fitDescriptions(v)]))
+    : node;
 const graph = {
   '@context': 'https://schema.org',
-  '@graph': [organization(), website(), ...(breadcrumbs.length > 1 ? [breadcrumbList(breadcrumbs)] : []), ...schema],
+  '@graph': [organization(), website(), ...(breadcrumbs.length > 1 ? [breadcrumbList(breadcrumbs)] : []), ...fitDescriptions(schema)],
 };
 
 const sections: { key: Section; label: string; href: string }[] = [
@@ -48,8 +69,8 @@ const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{metaTitle}</title>
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
@@ -67,8 +88,11 @@ const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={abs('/icon-512.png')} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={abs(`/og/${section}.png`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`AtlasFigures — ${section === 'home' ? 'world figures by country' : section}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
   <body>
@@ -120,11 +144,11 @@ const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
           <p>© {new Date().getFullYear()} {SITE_NAME}</p>
         </div>
         <div>
-          <h2 class="foot-h">Sections</h2>
+          <p class="foot-h">Sections</p>
           <ul>{sections.filter((s) => s.key !== 'home').map((s) => <li><a href={path(s.href)}>{s.label}</a></li>)}</ul>
         </div>
         <div>
-          <h2 class="foot-h">About</h2>
+          <p class="foot-h">About</p>
           <ul>
             {INFO_LINKS.map((l) => <li><a href={path(l.href)}>{l.label}</a></li>)}
             <li><a href={`${ISSUES_URL}/new`}>Report an error</a></li>

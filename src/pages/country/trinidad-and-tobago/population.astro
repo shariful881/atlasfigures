@@ -42,7 +42,7 @@ const bLow = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.
 assertClaim(bTop.year === 1983 && bLow.year === CURRENT_YEAR, 'births 1983 to now');
 assertClaim(un.years.filter((r) => r.year >= 1994).every((r) => r.fertility < 2.1) && y[2021].lifeExpectancy < 72, 'fertility, 2021 lifespan');
 
-const title = `Trinidad and Tobago Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(2)}M): Outflows Ran 1950–2016; UN Sees a Top in 2028 | AtlasFigures`;
+const title = `Trinidad and Tobago Population ${CURRENT_YEAR}: UN-Projected Peak in 2028 | AtlasFigures`;
 const description = `Trinidad and Tobago: roughly ${millions(c.population)}, says the UN's ${CURRENT_YEAR} estimate. Departures beat arrivals annually from 1950 to 2016; inflows have led since 2020; the projection tops out in 2028 before a steady decline.`;
 
 const factGroups = [

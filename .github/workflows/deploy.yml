@@ -29,9 +29,12 @@ jobs:
           SITE_URL: https://shariful881.github.io
           SITE_BASE: /atlasfigures
           PUBLIC_INDEXABLE: 'false'
+      # The site lives at atlasfigures.com (Cloudflare, deploy-cloudflare.yml). This old address only redirects there
+      # (SEO audit 30 Nov 2026, #10): every page becomes a canonical + meta-refresh + JS redirect to the same path.
+      - run: node scripts/build-redirect-site.mjs dist redirect
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: redirect
 
   deploy:
     needs: build

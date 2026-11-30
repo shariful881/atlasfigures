@@ -55,7 +55,7 @@ assertClaim(y[1970].worldRank === 36 && c.worldRank === 61 && y[2100].worldRank 
 const eas = wpp.filter((d: any) => d.subregion === 'Eastern Asia').sort((a: any, b: any) => at(b).population - at(a).population).map((d: any) => d.iso3);
 assertClaim(eas.indexOf('TWN') === 4, 'fifth in Eastern Asia by population');
 
-const title = `Taiwan Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Fertility Below 1 and a Shrinking Total | AtlasFigures`;
+const title = `Taiwan Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Fertility Below 1 | AtlasFigures`;
 const description = `Taiwan (UN listing: China, Taiwan Province of China): ${millions(c.population)} people in ${CURRENT_YEAR}, a fertility rate of ${dec(c.fertility, 2)}, a 2019 high point, and ${millions(y[2100].population)} expected for 2100.`;
 
 const factGroups = [

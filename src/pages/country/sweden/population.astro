@@ -49,7 +49,7 @@ assertClaim(north[0] === 'GBR' && north[1] === 'SWE', 'second in Northern Europe
 const le50 = wpp.filter((d: any) => at(d, 1950).population > 5e6).sort((a: any, b: any) => at(b, 1950).lifeExpectancy - at(a, 1950).lifeExpectancy).map((d: any) => d.iso3);
 assertClaim(le50.indexOf('SWE') === 1 && le50[0] === 'NLD', 'second-highest life expectancy in 1950 among countries over 5 million');
 
-const title = `Sweden Population: ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}), Still Rising Toward ${peak.year} | AtlasFigures`;
+const title = `Sweden Population: ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}), Rising Toward ${peak.year} | AtlasFigures`;
 const description = `Sweden's mid-${CURRENT_YEAR} population stands near ${millions(c.population)}. From this year deaths slightly exceed births, yet migration keeps it growing toward a UN-projected high in ${peak.year}.`;
 
 const factGroups = [

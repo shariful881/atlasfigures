@@ -54,7 +54,7 @@ assertClaim(tfrTop.year === 1980 && under === 2081, 'fertility high 1980; under 
 const eaf = wpp.filter((d: any) => d.subregion === 'Eastern Africa').sort((a: any, b: any) => at(b).population - at(a).population).map((d: any) => d.iso3);
 assertClaim(eaf.indexOf('MWI') === 6, 'seventh in Eastern Africa');
 
-const title = `Malawi Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, With the Biggest Lifespan Gain Since 2000 | AtlasFigures`;
+const title = `Malawi Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Biggest Lifespan Gain Since 2000 | AtlasFigures`;
 const description = `Since 2000 no country or area has added more years of life expectancy than Malawi, whose ${CURRENT_YEAR} population the UN puts at ${millions(c.population)}. The series also shows the population falling between mid-1993 and mid-1995.`;
 
 const factGroups = [

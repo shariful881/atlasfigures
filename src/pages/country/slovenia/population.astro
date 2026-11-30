@@ -43,7 +43,7 @@ assertClaim(tfrLow.year === 2003 && un.years.filter((r) => r.year >= 1981).every
 const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
 assertClaim(inTop.year === 1986, 'largest inflow 1986');
 
-const title = `Slovenia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Alpine Republic Just Past a 2024 Peak | AtlasFigures`;
+const title = `Slovenia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Topped Out in 2024 | AtlasFigures`;
 const description = `Slovenia's ${CURRENT_YEAR} UN estimate, ${millions(c.population)}, sits fractionally under its 2024 maximum. From 2017 onward deaths have exceeded births, and ${CURRENT_YEAR} should see ${int(c.births)} births: under half the 1953 total.`;
 
 const factGroups = [
