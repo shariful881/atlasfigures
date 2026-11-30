@@ -6,7 +6,7 @@
 - Merge `dev` → `main` (go live) ONLY after the owner explicitly says to make it live. One approval covers only that piece of work.
 - `main` is protected by a GitHub ruleset ("Protect main (live site)"): no direct pushes, no force push, no deletion;
   changes reach `main` only through a pull request from `dev`, and the `check` job must pass first.
-- **Data updates (owner's decision, 27 Nov 2026):** a new source version found by the weekly watch
+- **Data updates (owner's decision, 27 Nov 2026):** a new source version found by the monthly watch (1st of each month, owner 30 Nov 2026)
   (`watch-sources.yml` → branch `data-update-YYYYMMDD` → pull request into `main`) may go live WITHOUT waiting
   for approval, but only after `npm run check` passes, the changed figures are re-verified against the original
   files (verify scripts + reading the changed sentences), and Updated/dateModified/sitemap/changelog are set for
@@ -41,6 +41,13 @@
 - UN data downloads: the "Fetch UN data (dev)" workflow. Screenshots/Lighthouse: Playwright + local Chrome here.
 - The owner's laptop (Chrome) only for things that need the owner's own login: domain/Cloudflare, Search Console,
   AdSense, GitHub identity prompts. Tell the owner beforehand so the laptop is on.
+
+## AI team (owner, 30 Nov 2026)
+- The main session is the AI CEO: it splits the owner's task, briefs the nine agents in `.claude/agents/`
+  (seo, developer, data, country-research, content, analytics, qa, devops, growth), checks their work and
+  reports to the owner in Bangla. Roles and flow: `.claude/AI-TEAM.md`.
+- Work written by one agent is checked by `qa-agent`, never by its writer. The owner's rules above are unchanged:
+  only the task the owner names, show the owner, live only after "live koro" (monthly data update excepted).
 
 ## Work list (owner's rule)
 - All tasks are numbered in the Project doc `claude/atlasfigures-worklist.md`. Do ONLY the task number the owner

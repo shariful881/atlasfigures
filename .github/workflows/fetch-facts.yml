@@ -117,6 +117,6 @@ jobs:
           if git diff --quiet origin/main HEAD; then echo 'No change against main'; exit 0; fi
           gh pr list --head "${{ github.ref_name }}" --base main --json number --jq '.[0].number // empty' | grep -q . && exit 0
           gh workflow run check.yml --ref "${{ github.ref_name }}"
-          MSG="Fetched by ${{ github.workflow }} after the weekly source check (watch-sources.yml) into branch ${{ github.ref_name }}. Check that every changed fact still agrees with its second source (check-facts lists the differences), re-check by hand where needed (data/facts-checked.json), then merge into main."
+          MSG="Fetched by ${{ github.workflow }} after the monthly source check (watch-sources.yml) into branch ${{ github.ref_name }}. Check that every changed fact still agrees with its second source (check-facts lists the differences), re-check by hand where needed (data/facts-checked.json), then merge into main."
           gh pr create --base main --head "${{ github.ref_name }}" --title "Data update: country facts (${{ github.ref_name }})" --body "$MSG" \
             || gh issue create --title "Data update ready: ${{ github.ref_name }}" --body "$MSG (A pull request could not be opened automatically — open it by hand.)"

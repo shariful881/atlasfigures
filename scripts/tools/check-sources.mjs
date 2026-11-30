@@ -1,5 +1,5 @@
 // check-sources (task 149): has any source published a new version, or become unreachable?
-// Reads data/sources.json and the SOURCE.md records of what we hold. Needs internet (runs weekly in
+// Reads data/sources.json and the SOURCE.md records of what we hold. Needs internet (runs monthly in
 // .github/workflows/watch-sources.yml; the workspace sandbox cannot reach these hosts).
 //
 //   node scripts/tools/check-sources.mjs [--report report.md] [--json result.json]

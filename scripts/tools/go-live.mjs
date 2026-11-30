@@ -1,6 +1,6 @@
 // go-live (task 149): the owner's go-live steps in one command — ONLY after the owner has explicitly said to
 // make this piece of work live ("live koro"). One approval covers one piece of work (CLAUDE.md).
-// Exception (owner's rule, 27 Nov 2026): a weekly data update on a data-update-YYYYMMDD branch goes live with
+// Exception (owner's rule, 27 Nov 2026): a monthly data update on a data-update-YYYYMMDD branch goes live with
 // --data-update after the checks and the re-verification (no link list needed).
 //
 //   node scripts/tools/go-live.mjs --task 149 --approved "১৪৯ live কর" --title "Tools: find-facts, …" \
