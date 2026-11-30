@@ -14,7 +14,7 @@ What you look at:
 - Launch readiness: what still stands between the site and atlasfigures.com in Google (noindex, checks,
   trust pages, Search Console — which needs the owner).
 - After launch: pacing (3–5 new countries a day), and ad readiness per CLAUDE.md "Ads & privacy" (certified CMP,
-  privacy policy, reserved slots). Never propose tracking beyond cookieless analytics, paid links, or spam.
+  privacy policy, reserved slots). Never propose new trackers beyond the GA4 + Consent Mode setup in CLAUDE.md, paid links, or spam.
 
 Output: at most three proposals, each with the task number (or "new"), a one-line reason, the data source and
 licence, and the effort (small/medium/large). The CEO passes them to the owner.
