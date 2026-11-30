@@ -46,7 +46,7 @@ const times = c.population / y[1950].population;
 assertClaim(times > 6 && times < 6.2, 'about 6.1 times 1950');
 assertClaim([...cas].sort((a: any, b: any) => at(b).population / at(b, 1950).population - at(a).population / at(a, 1950).population).slice(0, 2).map((d: any) => d.iso3).join() === 'TJK,TKM', 'second-fastest growth since 1950 in Central Asia');
 
-const title = `Turkmenistan Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Neither Mostly Urban Nor Mostly Rural Since 1950 | AtlasFigures`;
+const title = `Turkmenistan Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Nearly Half Urban | AtlasFigures`;
 const description = `UN estimates give Turkmenistan ${millions(c.population)} people for ${CURRENT_YEAR}: about six times the 1950 count. Just under half have lived in urban areas throughout the series, and growth continues until ${peak.year}.`;
 
 const factGroups = [

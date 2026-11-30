@@ -43,7 +43,7 @@ const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
 const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
 assertClaim(bTop.year === 1987 && peak.year === 2083, 'births 1987, peak 2083');
 
-const title = `Lesotho Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Mountain Kingdom Where Life Expectancy Fell to 43 | AtlasFigures`;
+const title = `Lesotho Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Life Expectancy Sank to 43 | AtlasFigures`;
 const description = `Lesotho, ${CURRENT_YEAR}: ${millions(c.population)} (UN estimate). Lifespans shortened annually over 1996–2006, bottoming at ${dec(y[2006].lifeExpectancy, 1)}, below every other million-plus nation at the time; outflows have topped inflows annually since 1986.`;
 
 const factGroups = [

@@ -43,7 +43,7 @@ const bLow = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.
 assertClaim(bTop.year === 1988 && bLow.year === CURRENT_YEAR && c.births < bTop.births / 2, 'births 1988 to now, more than halved');
 assertClaim(un.years.filter((r) => r.year >= 2021).every((r) => r.netMigrants < 0) && un.years.filter((r) => r.year >= 2046).every((r) => r.naturalChange < 0) && y[2045].naturalChange >= 0, 'departures from 2021, natural decrease from 2046');
 
-const title = `Kosovo Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): UN Figures From a 1997 High to Today | AtlasFigures`;
+const title = `Kosovo Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Lower Than Its 1997 High | AtlasFigures`;
 const description = `The UN (listing: Kosovo under UNSC res. 1244) estimates ${millions(c.population)} for ${CURRENT_YEAR} (down from ${millions(peak.population)} in 1997). In 1998 its tables record ${int(-outTop.netMigrants)} more departures than arrivals; a town-dwelling majority arrived only in 2024.`;
 
 const factGroups = [

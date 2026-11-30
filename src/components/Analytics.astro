@@ -1,0 +1,78 @@
+---
+// Google Analytics 4 with Google Consent Mode v2 (owner's decision, 30 Nov 2026).
+// - Runs only on atlasfigures.com (never on *.pages.dev previews, the github.io redirect site or localhost).
+// - EEA, UK and Switzerland: analytics cookies are OFF until the visitor taps "Accept" (Google decides the region by IP;
+//   the banner is shown to visitors whose device time zone is in Europe, the rest of the world gets no banner).
+// - Ads storage is always denied (no ads on the site yet).
+// - The choice is kept in this browser only (localStorage "af-consent"); any element with data-consent-open reopens the banner.
+import { GA_ID, path } from '../site';
+const consentRegions = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+---
+<div class="consent" id="consent" role="dialog" aria-labelledby="consent-t" hidden>
+  <p class="consent-t" id="consent-t">Cookies for visit counts</p>
+  <p class="consent-x">We would like to use Google Analytics cookies to count visits and see which pages help people. The site works the same if you say no. <a href={path('/privacy/#analytics')}>Privacy policy</a></p>
+  <div class="consent-b">
+    <button type="button" data-consent="denied">Reject</button>
+    <button type="button" data-consent="granted">Accept</button>
+  </div>
+</div>
+<script is:inline define:vars={{ gaId: GA_ID, regions: consentRegions }}>
+  (function () {
+    if (location.hostname !== 'atlasfigures.com') return;
+    var KEY = 'af-consent';
+    var read = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    var write = function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} };
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    var denied = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+    gtag('consent', 'default', Object.assign({ analytics_storage: 'granted' }, denied));
+    gtag('consent', 'default', Object.assign({ analytics_storage: 'denied', region: regions, wait_for_update: 500 }, denied));
+    var saved = read();
+    if (saved === 'granted' || saved === 'denied') gtag('consent', 'update', { analytics_storage: saved });
+    gtag('js', new Date());
+    gtag('config', gaId);
+
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+      document.head.appendChild(s);
+    };
+    // Load after the page is ready so the tag never slows the first paint.
+    if (document.readyState === 'complete') setTimeout(load, 1200);
+    else window.addEventListener('load', function () { setTimeout(load, 1200); });
+
+    var box = document.getElementById('consent');
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var european = /^Europe\//.test(tz) || /^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)$/.test(tz);
+    var show = function () { if (box) box.hidden = false; };
+    if (!saved && european) show();
+    if (box) box.addEventListener('click', function (e) {
+      var v = e.target && e.target.getAttribute && e.target.getAttribute('data-consent');
+      if (!v) return;
+      write(v); gtag('consent', 'update', { analytics_storage: v }); box.hidden = true;
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('[data-consent-open]')) { e.preventDefault(); show(); }
+    });
+  })();
+</script>
+<style>
+  .consent {
+    position: fixed; z-index: 60; left: 16px; bottom: 16px; max-width: 380px;
+    background: #fff; color: var(--text, #17242e); border: 1px solid #d5dee3; border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(18, 59, 90, .18); padding: 14px 16px; font-size: 14px; line-height: 1.45;
+  }
+  .consent[hidden] { display: none; }
+  .consent-t { font-weight: 700; margin: 0 0 4px; }
+  .consent-x { margin: 0 0 12px; }
+  .consent-b { display: flex; gap: 8px; }
+  .consent-b button {
+    flex: 1; min-height: 44px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer;
+    border: 1px solid #123b5a; background: #fff; color: #123b5a;
+  }
+  .consent-b button[data-consent="granted"] { background: #123b5a; color: #fff; }
+  @media (max-width: 767px) {
+    /* Sits above the bottom tab bar, never over it. */
+    .consent { left: 8px; right: 8px; max-width: none; bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 8px); }
+  }
+</style>

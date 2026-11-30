@@ -51,7 +51,7 @@ const tfrTop = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
 const under = un.years.find((r) => r.fertility < 2.1)!.year;
 assertClaim(tfrTop.year === 1989 && under === 2095, 'fertility high 1989; under 2.1 from 2095');
 
-const title = `Burundi's Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M on Some of Africa's Most Crowded Land | AtlasFigures`;
+const title = `Burundi's Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Among Africa's Densest | AtlasFigures`;
 const description = `With ${int(c.densityPerKm2)} people per km² and ${millions(c.population)} in all (UN, ${CURRENT_YEAR}), Burundi is second in Africa's large countries only to Rwanda. Its UN series shows sharp breaks in 1972 and 1993.`;
 
 const factGroups = [

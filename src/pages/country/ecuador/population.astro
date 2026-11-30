@@ -52,7 +52,7 @@ assertClaim([...sam].sort((a: any, b: any) => at(b).population - at(a).populatio
 const times = c.population / y[1950].population;
 assertClaim(times > 5.1 && times < 5.3, 'about five times 1950');
 
-const title = `Ecuador Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): South America's Most Crowded Country | AtlasFigures`;
+const title = `Ecuador Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): South America's Densest | AtlasFigures`;
 const description = `No South American country is more densely settled than Ecuador, where the UN counts ${millions(c.population)} in ${CURRENT_YEAR}. Its 2020 fall in life expectancy was the second-largest anywhere; numbers peak in 2063.`;
 
 const factGroups = [

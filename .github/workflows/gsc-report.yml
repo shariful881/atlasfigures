@@ -1,0 +1,51 @@
+# Monthly Google Search Console report (owner, 30 Nov 2026).
+# Runs on the 4th of each month (Search Console data is final ~3 days after the month ends) and on demand.
+# Login without any stored key: GitHub OIDC -> Workload Identity pool "github" (only this repository may use it)
+# -> service account gsc-reader (Restricted, read-only user of the Search Console property).
+# The report is posted as a GitHub issue labelled "search-console" and kept as a run artifact.
+name: Search Console report
+
+on:
+  schedule:
+    - cron: '17 3 4 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Month to report, YYYY-MM (empty = last month)'
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1061128399624/locations/global/workloadIdentityPools/github/providers/atlasfigures-repo
+          service_account: gsc-reader@main-duality-189513.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/webmasters.readonly
+      - name: Build report
+        env:
+          GSC_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node scripts/tools/gsc-report.mjs "${{ inputs.month }}" > gsc-report.md && cat gsc-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gsc-report
+          path: gsc-report.md
+      - name: Post as issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="$(head -1 gsc-report.md | sed 's/^# //')"
+          gh label create search-console --color 1a73e8 --description "Monthly Search Console report" 2>/dev/null || true
+          gh issue create --title "$title" --body-file gsc-report.md --label search-console

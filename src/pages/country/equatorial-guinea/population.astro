@@ -44,7 +44,7 @@ assertClaim(since > 8.7 && since < 8.9, 'about 8.8 times 1950');
 const urbanHalf = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
 assertClaim(urbanHalf === 2009, 'urban majority 2009');
 
-const title = `Equatorial Guinea Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Ninefold Since 1950 Despite a 1970s Collapse | AtlasFigures`;
+const title = `Equatorial Guinea Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Ninefold Since 1950 | AtlasFigures`;
 const description = `Tallied at ${millions(c.population)} for ${CURRENT_YEAR} by the UN, Equatorial Guinea is nearly ninefold its 1950 count. Its ${dec((c.male / c.female) * 100, 1)} men per 100 women lead Africa's million-plus nations; the population shrank annually from 1970 to 1978.`;
 
 const factGroups = [

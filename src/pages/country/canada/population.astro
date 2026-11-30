@@ -50,7 +50,7 @@ assertClaim(c.population / y[1950].population > 2.8 && c.population / y[1950].po
 assertClaim(['DEU', 'ITA', 'JPN'].every((iso) => byYear(countryData(iso).years)[CURRENT_YEAR].growthRatePct < 0) && g7Growth.filter((g) => g.g < 0).length === 3, 'Germany, Italy and Japan shrinking; the other four growing');
 const usTimes = us.densityPerKm2 / c.densityPerKm2;
 
-const title = `Canada's Population Reaches ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}): Growth Driven by Immigration | AtlasFigures`;
+const title = `Canada's Population Hits ${(c.population / 1e6).toFixed(1)}M in ${CURRENT_YEAR}: Immigration-Led | AtlasFigures`;
 const description = `With about ${millions(c.population)} residents in ${CURRENT_YEAR}, Canada is the fastest-growing G7 country, with ${pct(migShare)} of its growth from migration. Density, fertility and the UN outlook for 2100.`;
 
 const factGroups = [

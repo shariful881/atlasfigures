@@ -56,7 +56,7 @@ const polAhead = un.years.filter((r) => r.year > CURRENT_YEAR && at(pol, r.year)
 assertClaim(at(pol, 2023).population > y[2023].population && at(pol, 2024).population > y[2024].population && at(pol, 2022).population < y[2022].population && at(pol, 2025).population < y[2025].population, 'Poland briefly larger in 2023 and 2024');
 assertClaim(polAhead === 2042 && un.years.filter((r) => r.year >= 2042).every((r) => at(pol, r.year).population > r.population), 'Poland larger from 2042 on');
 
-const title = `Ukraine Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, a Quarter Below the 1993 High | AtlasFigures`;
+const title = `Ukraine Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Shrunk a Quarter Since 1993 | AtlasFigures`;
 const description = `Ukraine's mid-${CURRENT_YEAR} population estimate, ${millions(c.population)}, is far below the ${millions(peak.population)} the UN records for ${peak.year}. Migration swings since 2022, fertility near one child per woman, and why the figures are uncertain.`;
 
 const factGroups = [

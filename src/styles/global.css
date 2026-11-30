@@ -73,7 +73,7 @@ p { margin: 0 0 1em; }
 .site-footer { margin-top: 96px; background: var(--ocean); color: #b7cad6; padding: 40px 0 56px; font-size: .9rem; }
 .site-footer a { color: #fff; }
 .site-footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
-.site-footer .foot-h { color: #fff; font-size: .95rem; margin: 0 0 8px; }
+.site-footer .foot-h { color: #fff; font-size: .95rem; font-weight: 700; margin: 0 0 8px; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin-bottom: 4px; }
 
@@ -213,7 +213,7 @@ dialog.sheet[open] { animation: sheet-up .25s ease-out; }
 .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 4px; }
 .sheet .sheet-body { padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; max-height: calc(85vh - 30px); }
 .sheet .sheet-head { display: flex; justify-content: space-between; align-items: center; }
-.sheet .sheet-head h2 { margin: 8px 0; }
+.sheet .sheet-head h2, .sheet .sheet-head .kf-title { margin: 8px 0; font-size: 1.15rem; font-weight: 700; color: var(--text); }
 .sheet .close { border: 0; background: var(--water-2); color: var(--ocean); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
 
 @media (max-width: 1023px) and (min-width: 768px) {
@@ -405,7 +405,7 @@ a.tile:hover { border-color: var(--contour); color: var(--text); }
 .facts-flag { width: 42px; height: 28px; border-radius: 4px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
 .facts-group { padding: 12px 20px 4px; }
 .facts-group + .facts-group { border-top: 1px solid var(--line); }
-.facts-group h3 { font-size: .78rem; font-weight: 700; color: var(--contour); margin: 0 0 6px; }
+.facts-group h3, .facts-group .kf-group { font-size: .78rem; font-weight: 700; color: var(--contour); margin: 0 0 6px; }
 .facts dl { display: block; margin: 0; }
 .facts .frow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px dashed #e8eef1; font-size: .93rem; }
 .facts .frow:last-child { border-bottom: 0; }
@@ -419,7 +419,7 @@ a.tile:hover { border-color: var(--contour); color: var(--text); }
 @media (max-width: 767px) {
   .facts-m { display: block; background: var(--surface); border-radius: var(--r-lg); padding: 14px 14px 12px; margin: 12px 0; }
   .facts-m-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .facts-m-head h2 { font-size: 1.05rem; margin: 0; flex: 1; }
+  .facts-m-head h2, .facts-m-head .kf-title { font-size: 1.05rem; font-weight: 700; margin: 0; flex: 1; }
   .facts-m-head .facts-sub { color: var(--text-3); font-weight: 600; }
   .facts-m .facts-flag { width: 34px; height: 23px; box-shadow: 0 0 0 1px var(--line); }
   .facts-m .fact-tiles { margin: 0 0 8px; }

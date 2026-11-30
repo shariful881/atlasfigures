@@ -48,7 +48,7 @@ const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
 const times = y[2100].population / c.population;
 assertClaim(peak.year === 2100 && times > 3.2 && times < 3.4, 'still growing 2100, about 3.3 times today');
 
-const title = `Central African Republic Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Youngest Population, Median Age Under 15 | AtlasFigures`;
+const title = `Central African Republic Population ${CURRENT_YEAR}: World's Youngest | AtlasFigures`;
 const description = `UN estimates for ${CURRENT_YEAR}: ${millions(c.population)} Central Africans; their median age, ${dec(c.medianAge, 1)}, is the world's lowest among nations topping one million. UN mortality estimates spike in 2009, 2019 and 2022; the files give no causes.`;
 
 const factGroups = [

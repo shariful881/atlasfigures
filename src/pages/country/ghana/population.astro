@@ -51,7 +51,7 @@ assertClaim(men1950 > 109 && men1950 < 110 && menNow < 100 && womenFrom === 1969
 const dens = [...waf].filter((d: any) => at(d).population >= 1e7).sort((a: any, b: any) => at(b).densityPerKm2 - at(a).densityPerKm2).map((d: any) => d.iso3);
 assertClaim(dens[0] === 'NGA' && dens[1] === 'GHA', 'second-densest of the big Western African countries after Nigeria');
 
-const title = `Ghana Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Smaller Families and an Urban Majority | AtlasFigures`;
+const title = `Ghana Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Smaller Families, Mostly Urban | AtlasFigures`;
 const description = `With ${millions(c.population)} inhabitants this year by UN estimate, Ghana is West Africa's second-largest nation. Fertility of ${dec(c.fertility, 2)} is the lowest among the region's big countries, and towns have held most Ghanaians since ${urbanHalf}.`;
 
 const factGroups = [

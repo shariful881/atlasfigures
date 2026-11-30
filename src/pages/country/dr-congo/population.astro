@@ -53,7 +53,7 @@ assertClaim(times > 9.4 && times < 9.5, 'about 9.5 times 1950');
 const pass400 = un.years.find((r) => r.population >= 400e6)!.year;
 assertClaim(pass400 >= 2090 && pass400 < 2100, 'passes 400 million in the 2090s');
 assertClaim(c.naturalChange > c.change && y[2050].fertility > 3 && y[2100].fertility > 2 && adders.slice(0, 3).join(',') === 'IND,NGA,PAK', 'growth from births; fertility above 3 in 2050, above 2 in 2100; only India, Nigeria, Pakistan add more');
-const title = `DR Congo's Population: ${(c.population / 1e6).toFixed(1)} Million (${CURRENT_YEAR}), Rising ${pct(c.growthRatePct)} Annually | AtlasFigures`;
+const title = `DR Congo's Population: ${(c.population / 1e6).toFixed(1)}M in ${CURRENT_YEAR}, Rising ${pct(c.growthRatePct)} a Year | AtlasFigures`;
 const description = `Mid-${CURRENT_YEAR} UN estimates put DR Congo at ${millions(c.population)}, half of its people below the age of ${dec(c.medianAge, 1)}. UN projections add over 300 million by 2100, more than any other country.`;
 
 const factGroups = [

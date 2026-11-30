@@ -45,7 +45,7 @@ const times = c.population / y[1950].population;
 assertClaim(times > 4.9 && times < 5.1, 'about five times 1950');
 
 assertClaim(un.years.filter((r) => r.year >= 2030).every((r) => r.netMigrants > 0) && c.naturalChange > c.netMigrants, 'net migration positive every year from 2030; births add more than migration now');
-const title = `South Africa Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Still Drawing Migrants | AtlasFigures`;
+const title = `South Africa Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Still Drawing Migrants | AtlasFigures`;
 const description = `Almost nine in ten residents of Southern Africa live in South Africa, home to ${millions(c.population)} at mid-${CURRENT_YEAR}. UN data on its migration, the fall and recovery of life expectancy, and growth to 2100.`;
 
 const factGroups = [

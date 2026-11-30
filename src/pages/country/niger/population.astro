@@ -57,7 +57,7 @@ assertClaim(waf2100.slice(0, 3).join() === 'NGA,CIV,NER', 'third in Western Afri
 const times = c.population / y[1950].population;
 assertClaim(times > 11 && times < 11.2 && un.years.every((r, i, a) => i === 0 || r.population > a[i - 1].population), 'eleven times 1950; rises every year');
 
-const title = `Niger Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Record Fertility and a Median Age of ${dec(c.medianAge, 1)} | AtlasFigures`;
+const title = `Niger Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Record Fertility | AtlasFigures`;
 const description = `From 1995 through 2018, no country had higher fertility than Niger. Half its ${millions(c.population)} people (UN, ${CURRENT_YEAR}) are under ${dec(c.medianAge, 1)}, and the total passes 50 million in ${fifty}.`;
 
 const factGroups = [

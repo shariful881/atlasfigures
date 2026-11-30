@@ -119,7 +119,11 @@ Every new page, section or change must follow all of them. Summary:
 - Google-certified IAB TCF CMP for EEA/UK/Switzerland; Privacy policy updated.
 - Ad slots reserve their height (CLS ≤ 0.1); never before H1/live counter/direct answer; mobile max one ad per
   screen, between cards; no sticky ads over the tab bar/app bar.
-- Analytics: cookieless only (Cloudflare Web Analytics). No other tracking without the owner's OK.
+- Analytics (owner, 30 Nov 2026): Google Analytics 4 (`G-35X8EF2DML`, `src/components/Analytics.astro`, only on
+  atlasfigures.com) with Google Consent Mode v2: EEA/UK/Switzerland analytics cookies off until "Accept"; ads storage
+  always denied; banner above the mobile tab bar. Privacy policy must describe it. No other tracking without the owner's OK.
+- Search Console: Domain property `sc-domain:atlasfigures.com` (DNS TXT in Cloudflare — never delete it). Monthly report
+  `gsc-report.yml` (4th of each month → GitHub issue "search-console"); login via Workload Identity, no key files.
 
 ## Quality
 - URLs never change once published (301 via Cloudflare only if unavoidable, after launch).
@@ -150,6 +154,15 @@ Every new page, section or change must follow all of them. Summary:
 - Country pages: Article + about Country + Dataset (with real CSV) + FAQPage. Hubs: CollectionPage + ItemList.
   Time/city pages: WebPage + about City. Never Event schema for holidays; never schema for content not shown.
 - JSON-LD dates are full ISO datetimes with time zone (e.g. 2026-11-25T12:00:00+06:00). UN WPP data licence = CC BY 3.0 IGO (verified); add `license` to Dataset only when verified.
-- Thin or "coming soon" pages: `noindex`. Staging (github.io) is noindex until launch on atlasfigures.com.
+- Thin or "coming soon" pages: `noindex`. **Launched 30 Nov 2026 (task 23):** atlasfigures.com is open to Google
+  (`deploy-cloudflare.yml` builds with PUBLIC_INDEXABLE=true; sitemap submitted in Search Console). From now on URLs never
+  change and the 3–5 countries a day pacing applies.
+- **SEO audit rules (30 Nov 2026, `scripts/check-seo.mjs` in `npm run check`):** rendered `<title>` ≤ 65 characters and
+  meta description 50–165. `Base.astro` shortens automatically (`src/lib/seo.ts`: drops " | AtlasFigures", then whole
+  trailing ", "/"; " parts of the title and whole trailing sentences of the description), but a title whose first part
+  after ": " is already too long fails — write it shorter. Keep a page-specific word right after the shared opening
+  ("<Country> Population 2026 (N M): <unique word>…") or check-unique fails. A real `404.html` must exist. Topic pages of
+  countries that have a hub get the hub breadcrumb automatically. The site lives at atlasfigures.com (Cloudflare);
+  the GitHub Pages address only redirects there (`scripts/build-redirect-site.mjs`); www → apex 301 in Cloudflare.
 - Do not add llms.txt, chunked "AI" pages, or nosnippet.
 - Before publishing: `npm run check` (build + uniqueness + site check), check JSON-LD, Lighthouse mobile ≥ 90 (Performance/SEO/Accessibility), screenshots at 1280px and 390px.
