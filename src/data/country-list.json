@@ -16,6 +16,8 @@
    "demonym": "Afghan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -49,6 +51,8 @@
    "demonym": "Algerian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -94,6 +98,8 @@
    "demonym": "Angolan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -139,6 +145,8 @@
    "demonym": "Argentine",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -266,6 +274,8 @@
    "demonym": "Bangladeshi",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -452,6 +462,8 @@
    "demonym": "Brazilian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -595,6 +607,8 @@
    "demonym": "Canadian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -676,6 +690,8 @@
    "demonym": "Chinese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -693,6 +709,8 @@
    "demonym": "Colombian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -909,6 +927,8 @@
    "demonym": "Congolese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -943,6 +963,8 @@
    "demonym": "Egyptian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1036,6 +1058,8 @@
    "demonym": "Ethiopian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1111,6 +1135,8 @@
    "demonym": "French",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1204,6 +1230,8 @@
    "demonym": "German",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1483,6 +1511,8 @@
    "demonym": "Indian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1500,6 +1530,8 @@
    "demonym": "Indonesian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1517,6 +1549,8 @@
    "demonym": "Iranian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1534,6 +1568,8 @@
    "demonym": "Iraqi",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1598,6 +1634,8 @@
    "demonym": "Italian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1631,6 +1669,8 @@
    "demonym": "Japanese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1696,6 +1736,8 @@
    "demonym": "Kenyan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2099,6 +2141,8 @@
    "demonym": "Mexican",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2204,6 +2248,8 @@
    "demonym": "Moroccan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2238,6 +2284,8 @@
    "demonym": "Myanmar",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2383,6 +2431,8 @@
    "demonym": "Nigerian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2494,6 +2544,8 @@
    "demonym": "Pakistani",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2591,6 +2643,8 @@
    "demonym": "Filipino",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2721,6 +2775,8 @@
    "demonym": "Russian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3069,6 +3125,8 @@
    "demonym": "South African",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3086,6 +3144,8 @@
    "demonym": "South Korean",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3119,6 +3179,8 @@
    "demonym": "Spanish",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3168,6 +3230,8 @@
    "capital": "Khartoum",
    "demonym": "Sudanese",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3282,6 +3346,8 @@
    "demonym": "Tanzanian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3299,6 +3365,8 @@
    "demonym": "Thai",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3408,6 +3476,8 @@
    "demonym": "Turkish",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3469,6 +3539,8 @@
    "demonym": "Ugandan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3486,6 +3558,8 @@
    "demonym": "Ukrainian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3520,6 +3594,8 @@
    "demonym": "British",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3537,6 +3613,8 @@
    "demonym": "American",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3646,6 +3724,8 @@
    "demonym": "Vietnamese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3690,6 +3770,8 @@
    "capital": "Sanaa",
    "demonym": "Yemeni",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },

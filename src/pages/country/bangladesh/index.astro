@@ -1,0 +1,96 @@
+---
+// Bangladesh country hub (task 160): every statistic AtlasFigures holds for Bangladesh, by topic, with links to
+// the topic pages and rankings. All figures come from the country profile (src/data/profiles/BGD.json), which
+// build-profiles makes from the generated data and check-profiles compares with it; nothing is typed by hand.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/bangladesh.json';
+import { profile, stat, ordinal } from '../../../lib/profile';
+import { countryIndex, assertClaim } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+// figures used in the text
+const pop = st('population', 'population'), dens = st('population', 'density'), life = st('population', 'lifeExp');
+const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), manuf = st('economy', 'manufGdp');
+const remit = st('trade', 'remit'), arable = st('farming', 'arable'), pm = st('environment', 'pm25');
+const healthGdp = st('health', 'healthGdp'), oop = st('health', 'oop'), u5 = st('health', 'u5');
+const net = st('internet', 'internet'), subs = st('internet', 'mobileSubs'), elec = st('internet', 'electricity');
+const lit = st('education', 'literacy'), co2pc = st('environment', 'co2pc'), labour = st('jobs', 'labourForce');
+
+// claims behind the sentences — the build fails if the data stop saying so
+const big = countryIndex.countries.filter((c) => c.population > 10e6).sort((a, b) => b.densityPerKm2 - a.densityPerKm2);
+assertClaim(big[0].iso3 === 'BGD' && big[0].densityPerKm2 > 2 * big[1].densityPerKm2, 'Bangladesh is more than twice as dense as any other country of over 10 million people');
+const second = big[1];
+assertClaim(arable.rank === 1, 'highest share of arable land in the world');
+assertClaim(remit.rank === 7 && manuf.rank === 12, 'seventh-largest remittances, twelfth-highest manufacturing share');
+assertClaim(healthGdp.rank === healthGdp.of! - 1 && healthGdp.rankBy === 'high', 'second-lowest health spending share of GDP');
+assertClaim(oop.rank === oop.of! - 1 && oop.rankBy === 'low', 'second-highest out-of-pocket share');
+assertClaim(pm.rank === pm.of! - 2 && pm.rankBy === 'low', 'third-worst PM2.5 exposure');
+assertClaim(pop.rank === 8 && countryIndex.countries.filter((c) => c.population > Number(pop.value)).length === 7 && subs.rank === 9 && labour.rank === 8, 'eighth by population and labour force, ninth by mobile subscriptions');
+assertClaim(Number(net.value) > 50 && Number(elec.value) > 99, 'more than half online, nearly everyone with electricity');
+const secondName = 'Taiwan';
+const denser = countryIndex.countries.filter((c) => c.densityPerKm2 > Number(dens.value));
+assertClaim(denser.length === dens.rank! - 1 && denser.every((c) => c.population / c.densityPerKm2 < 1200) && ['SGP', 'HKG', 'MLT'].every((x) => denser.some((c) => c.iso3 === x)), 'every denser place covers less than 1,200 km², among them Singapore, Hong Kong and Malta');
+assertClaim(second.iso3 === 'TWN', 'the next-densest of the large countries is Taiwan');
+
+const title = `Bangladesh Facts and Figures ${Y}: People, Economy, Health | AtlasFigures`;
+const description = `Bangladesh in ${Y}: ${pop.text} people (UN projection), ${dens.text} per km², GDP of ${gdp.text} (${gdp.year}) and the world's highest share of farmland under crops. ${p.sections.flatMap((s) => s.stats).filter((s) => s.status === 'live').length} figures, each with its source.`;
+
+const facts = (sec: string, id: string) => st(sec, id).text;
+assertClaim(facts('facts', 'currency').startsWith('Bangladeshi Taka (BDT'), 'currency is the taka');
+
+const faq = [
+  { q: 'Is Bangladesh among the ten most populous countries?', a: `Yes. With ${pop.text} people in ${Y} (UN projection), it is eighth: only seven countries or areas hold more.` },
+  { q: 'How many people live on each square kilometre of Bangladesh?', a: `${dens.text} in ${Y}. Bangladesh fits ${pop.text} people into ${facts('facts', 'landArea')} km² of land. Of all other nations whose population tops ten million, none comes near; ${secondName}, next in line, has fewer than half that density. At the same time ${arable.text} of that land is arable, the highest share in the world.` },
+  { q: 'What currency does Bangladesh use?', a: `The Bangladeshi taka (code BDT, sign ৳). In ${st('economy', 'fx').year} one US dollar bought ${st('economy', 'fx').text} taka on average, by the official rate the World Bank reports.` },
+  { q: 'How much does Bangladesh spend on health care?', a: `${healthGdp.text} of GDP in ${healthGdp.year}, about ${st('health', 'healthPc').text} per person. Only one country with figures spent a smaller share, and ${oop.text} of all health spending came straight from patients' pockets.` },
+  { q: 'What is the emergency number in Bangladesh?', a: `999. One call reaches the police, the fire service and ambulances through the National Emergency Service.` },
+];
+assertClaim(st('facts', 'emergency').text === '999', 'emergency number 999');
+const headline = `Bangladesh facts and figures ${Y}: people, economy, health, land and more`;
+
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Bangladesh at a glance: people, money, health and land"
+  headline={headline}
+  faq={faq}
+  faqTitle="Questions people ask about Bangladesh"
+  related={[
+    { href: '/country/bangladesh/population/', label: 'Bangladesh population: live count, births and migration' },
+    { href: '/country/bangladesh/economy/', label: 'Bangladesh economy: GDP, inflation and remittances' },
+    { href: '/country/bangladesh/health/', label: 'Bangladesh health: child deaths, vaccines and spending' },
+    { href: '/country/india/population/', label: "India's population" },
+    { href: '/country/myanmar/population/', label: "Myanmar's population" },
+    { href: '/rankings/population-density-by-country/', label: 'Population density, every country ranked' },
+    { href: '/rankings/remittances-by-country/', label: 'Remittances received, country by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Bangladesh has <strong>{pop.text} people</strong> in {Y} (UN projection) on {facts('facts', 'landArea')} km² of land, the most crowded large country on Earth. Output reached <strong>{gdp.text}</strong> in {gdp.year}, and Bangladeshis working abroad sent back {remit.text}.</Fragment>
+        <div class="story-block prose">
+          <h2>Is Bangladesh the most crowded large country?</h2>
+          <p>Yes, by a wide margin. At {dens.text} people for every km² in {Y}, it sits {ordinal(dens.rank!)} on Earth, and every place above it covers less than 1,200 km², among them Singapore, Hong Kong and Malta. Of the nations above ten million inhabitants, {secondName} comes next, at fewer than half the density.</p>
+        </div>
+        <div class="story-block prose">
+          <h2>What does Bangladesh's land feed?</h2>
+          <p>Nearly all of it is worked. Arable land, the ground under temporary crops, covers {arable.text} of Bangladesh, the largest share of any country, and farms of all kinds take up {st('farming', 'agriLand').text}. Yet with so many people that comes to only {st('farming', 'arablePc').text} hectares of cropland per person. Cereal yields of {st('farming', 'cereal').text} kg per hectare in {st('farming', 'cereal').year} put it {ordinal(st('farming', 'cereal').rank!)} of {st('farming', 'cereal').of}.</p>
+        </div>
+        <div class="story-block prose">
+          <h2>How does Bangladesh earn its living?</h2>
+          <p>Factories and workers abroad. Manufacturing made up {manuf.text} of GDP in {manuf.year}, the {ordinal(manuf.rank!)} highest share in the world, and Bangladeshis working in other countries sent home {remit.text}, the {ordinal(remit.rank!)} largest inflow of remittances anywhere. GDP per person was {gdpPc.text}, and {st('jobs', 'empAgri').text} of workers still had jobs in agriculture. The <a href={path('/country/bangladesh/economy/')}>economy page</a> follows the growth year by year.</p>
+        </div>
+        <div class="story-block prose">
+          <h2>Where does Bangladesh fall behind?</h2>
+          <p>In health spending and clean air. Public and private spending on health came to {healthGdp.text} of GDP in {healthGdp.year}, lower than in every country but one, and {oop.text} of it was paid by patients themselves. The air is among the dirtiest measured: fine particles (PM2.5) averaged {pm.text} micrograms per cubic metre in {pm.year}, third worst of {pm.of}. Child deaths have still fallen to {u5.text} per 1,000 births; the <a href={path('/country/bangladesh/health/')}>health page</a> shows how.</p>
+        </div>
+        <div class="story-block prose">
+          <h2>How connected are Bangladeshis?</h2>
+          <p>Mobile phones reach further than the internet. There were {subs.text} mobile subscriptions in {subs.year}, the {ordinal(subs.rank!)} most in the world, while internet users passed half the population, at {net.text}. Electricity now reaches {elec.text} of people, but only {st('internet', 'cleanCook').text} cook with clean fuels and technology, such as gas or electric stoves.</p>
+        </div>
+</CountryHub>
