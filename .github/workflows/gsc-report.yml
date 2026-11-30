@@ -8,8 +8,6 @@ name: Search Console report
 on:
   schedule:
     - cron: '17 3 4 * *'
-  push:  # TEMP: test run on the feature branch; removed before merge
-    branches: [analytics-gsc]
   workflow_dispatch:
     inputs:
       month:
@@ -45,7 +43,6 @@ jobs:
           name: gsc-report
           path: gsc-report.md
       - name: Post as issue
-        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
