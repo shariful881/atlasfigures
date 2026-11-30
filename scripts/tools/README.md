@@ -11,10 +11,10 @@ independent verify script, screenshots, and the owner's approval.
 | `new-ranking.mjs` | `indicator`/`indicators`: registers World Bank codes (indicator list, `LABELS`, `IndicatorKey`). `page`: scaffolds a ranking page wired to the data, CSV, checker, catalog card and sitemap; its text is marked WRITE and the build fails until it is written. | see the header of the file |
 | `shots.mjs` | 1280px and 390px screenshots of a batch, one contact sheet per width, full-length samples. | `node scripts/tools/shots.mjs /country/denmark/economy/ /country/finland/economy/ --out shots/142` |
 | `go-live.mjs` | The owner's go-live steps in one command (merge main → check → verify → push → PR → wait for `check` → merge → wait for deploy → fast-forward). Refuses without the owner's go-live words. | only after "live koro" |
-| `check-sources.mjs` | Has any source a new version, or is any unreachable? Reads `data/sources.json`. Runs weekly in `.github/workflows/watch-sources.yml`. | `node scripts/tools/check-sources.mjs` |
+| `check-sources.mjs` | Has any source a new version, or is any unreachable? Reads `data/sources.json`. Runs monthly (1st of each month) in `.github/workflows/watch-sources.yml`. | `node scripts/tools/check-sources.mjs` |
 | `fetch-file.sh` | Download one file from its main address, then backups of the same file; refuses error pages. For the new fetch workflows (tasks 150–157). | `fetch-file.sh -o out.csv --min-bytes 100000 --expect 'Area Code' URL1 URL2` |
 
-## Data updates (weekly)
+## Data updates (monthly)
 1. `watch-sources.yml` (Mondays) runs `check-sources.mjs`.
 2. New version of a source with `"autoFetch": true` → new branch `data-update-YYYYMMDD` from main, the source's
    fetch workflow runs there, starts the Check job, and opens a pull request into main (or an issue if Actions
