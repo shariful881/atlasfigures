@@ -43,7 +43,7 @@ assertClaim(un.years.filter((r) => r.year >= 1992).every((r) => r.naturalChange 
 const sr = (d: any) => at(d).male / at(d).female;
 assertClaim([...v1].sort((a: any, b: any) => sr(a) - sr(b)).findIndex((d: any) => d.iso3 === 'LVA') === 4, 'fifth-lowest sex ratio');
 
-const title = `Latvia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Shrunk Below Its 1950 Total Since a 1989 Peak | AtlasFigures`;
+const title = `Latvia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Back Below Its 1950 Total | AtlasFigures`;
 const description = `Latvia's mid-${CURRENT_YEAR} population, as estimated by the UN: ${millions(c.population)}. That trails the 1950 total and is roughly 69% of the 1989 high. Annual totals slid from 1990 through 2022, and burials have outpaced births annually after 1991.`;
 
 const factGroups = [

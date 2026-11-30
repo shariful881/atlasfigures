@@ -1,0 +1,31 @@
+---
+// Real "not found" page (SEO audit 30 Nov 2026, #1). Without it, Cloudflare Pages answered every
+// unknown address with the home page and status 200 (a soft 404). Cloudflare Pages and GitHub Pages
+// both serve this file with status 404. Never indexed, never in the sitemap.
+import Base from '../layouts/Base.astro';
+import { path } from '../site';
+---
+<Base title="Page not found | AtlasFigures" description="This address does not match any page on AtlasFigures. Search for a country, or start from the full list of countries and areas." noindex appTitle="Not found" back="/">
+  <div class="nf">
+    <p class="nf-code">404</p>
+    <h1>We couldn't find that page</h1>
+    <p class="answer">The address may be mistyped, or the page may have moved. Every country and area has a place in the A–Z list, and the search box finds any page by name.</p>
+    <ul class="nf-links">
+      <li><a href={path('/country/')}>All countries and areas, A–Z</a></li>
+      <li><a href={path('/rankings/')}>Rankings</a></li>
+      <li><a href={path('/population/world/')}>World population</a></li>
+      <li><a href={path('/time/')}>World clock</a></li>
+      <li><a href={path('/')}>Home page</a></li>
+    </ul>
+    <p class="note">Followed a broken link on our site? Please tell us through the <a href={path('/contact/')}>contact page</a> so we can fix it.</p>
+  </div>
+  <style>
+    .nf { max-width: 640px; margin: 48px auto; text-align: center; }
+    .nf-code { font-size: 4rem; font-weight: 800; color: var(--ocean); margin: 0; line-height: 1; }
+    .nf h1 { margin: 12px 0 8px; }
+    .nf .answer { margin: 0 auto 20px; }
+    .nf-links { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .nf-links a { display: inline-block; padding: 10px 16px; border-radius: 999px; background: var(--water-2); color: var(--ocean); font-weight: 700; text-decoration: none; }
+    .nf-links a:hover { background: var(--ocean); color: #fff; }
+  </style>
+</Base>

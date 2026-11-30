@@ -43,7 +43,7 @@ const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a)
 assertClaim(inTop.year === 2008 && outTop.year === 2019, 'inflow 2008, outflow 2019');
 assertClaim(un.years.filter((r) => r.year >= 2016).every((r) => r.fertility < 2.1) && y[2015].fertility >= 2.1, 'fertility under 2.1 from 2016');
 
-const title = `Bahrain Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Fourteenfold Growth Since 1950 on a Crowded Archipelago | AtlasFigures`;
+const title = `Bahrain Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Fourteenfold Since 1950 | AtlasFigures`;
 const description = `UN World Population Prospects puts Bahrain at ${millions(c.population)} in ${CURRENT_YEAR}: about ${int(c.densityPerKm2)} per km², a male-to-female ratio of ${dec((c.male / c.female) * 100, 1)} to 100, and close to fourteen times its 1950 size. No year in the series records more deaths than births.`;
 
 const factGroups = [

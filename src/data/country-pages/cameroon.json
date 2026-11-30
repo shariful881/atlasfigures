@@ -52,7 +52,7 @@
     },
     "health": {
       "published": "2026-11-27",
-      "updated": "2026-11-27",
+      "updated": "2026-11-30",
       "tableYears": [
         1990,
         1995,
@@ -72,6 +72,11 @@
           "date": "2026-11-27",
           "type": "new",
           "note": "Page published (task 175)."
+        },
+        {
+          "date": "2026-11-30",
+          "type": "correction",
+          "note": "Tobacco FAQ answered \"No\" (5.7% of adults, eighth lowest), not \"Yes\"; the 2023 spending per person is no longer written as if it were the 2000 figure."
         }
       ],
       "verification": {

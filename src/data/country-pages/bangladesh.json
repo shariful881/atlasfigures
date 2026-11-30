@@ -34,12 +34,17 @@
   "pages": {
     "hub": {
       "published": "2026-11-27",
-      "updated": "2026-11-27",
+      "updated": "2026-11-30",
       "changelog": [
         {
           "date": "2026-11-27",
           "type": "new",
           "note": "Page published (task 160)."
+        },
+        {
+          "date": "2026-11-30",
+          "type": "correction",
+          "note": "Comparison of population density now speaks of \"countries or areas\" above ten million people (it said \"nations\", which included Taiwan)."
         }
       ],
       "verification": {

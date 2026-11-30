@@ -44,7 +44,7 @@ assertClaim(un.years.every((r, i, a) => i === 0 || r.population > a[i - 1].popul
 assertClaim(c.worldRank === 49 && y[2100].worldRank === 29, '49th now, 29th in 2100');
 assertClaim(y[2050].urbanPct! < 50, 'still mostly rural in 2050');
 
-const title = `Madagascar Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Growth From Births Alone | AtlasFigures`;
+const title = `Madagascar Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Natural Increase Only | AtlasFigures`;
 const description = `Madagascar's UN-estimated ${CURRENT_YEAR} population: ${millions(c.population)}. Migration barely registers, so births drive all the growth; infant mortality stalled in the 2010s, and the UN sees ${millions(y[2100].population)} by 2100.`;
 
 const factGroups = [

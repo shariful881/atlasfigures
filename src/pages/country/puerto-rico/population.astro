@@ -45,7 +45,7 @@ assertClaim([...lac1].sort((a: any, b: any) => at(b).medianAge - at(a).medianAge
 const bLow = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.births < a.births ? b : a));
 assertClaim(bLow.year === 2022, 'fewest births 2022');
 
-const title = `Puerto Rico Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Island Births Below One per Woman, Steep Fall Ahead | AtlasFigures`;
+const title = `Puerto Rico Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Sub-One Fertility | AtlasFigures`;
 const description = `Puerto Rico: ${millions(c.population)} in ${CURRENT_YEAR} per UN tallies, down from the 2001 high. Women average ${dec(c.fertility, 2)} children. From 2014 on, yearly deaths have topped yearly births without a gap; 2100's projected total is ${millions(y[2100].population)}.`;
 
 const factGroups = [

@@ -47,7 +47,7 @@ const wasia = wpp.filter((d: any) => d.subregion === 'Western Asia').sort((a: an
 assertClaim(wasia.slice(0, 4).join(',') === 'TUR,IRQ,YEM,SAU', 'fourth-largest in Western Asia after Turkey, Iraq and Yemen');
 assertClaim(men > 145 && men < 155, 'about three men for every two women');
 
-const title = `Saudi Arabia Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, 20 Times Its 1950 Size | AtlasFigures`;
+const title = `Saudi Arabia Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Twentyfold Since 1950 | AtlasFigures`;
 const description = `Saudi Arabia's 1950 population of ${millions(y[1950].population)} has become ${millions(c.population)} in ${CURRENT_YEAR}, with ${int(Math.round(men))} males per 100 females. UN figures show growth continuing to 2100.`;
 
 const factGroups = [

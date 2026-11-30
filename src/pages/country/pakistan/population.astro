@@ -42,7 +42,7 @@ const perDayBirths = Math.round(c.births / 365 / 1000) * 1000;
 assertClaim(c.medianAge < 21, 'half of Pakistanis are younger than 21');
 assertClaim(y[2050].urbanPct! < 50, 'urban share still under half in 2050');
 
-const title = `Pakistan's Population, ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million and Set to Pass the US by ${passUsa} | AtlasFigures`;
+const title = `Pakistan's Population, ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, to Pass the US by ${passUsa} | AtlasFigures`;
 const description = `Pakistan, the ${ord(c.worldRank!)} most populous nation, had ${millions(c.population)} inhabitants in ${CURRENT_YEAR} and adds about ${millions(c.change)} a year. Why the numbers keep climbing, and the year it is projected to become third.`;
 
 const factGroups = [

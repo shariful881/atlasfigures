@@ -9,7 +9,15 @@ const countryFiles = import.meta.glob<any>('../data/countries/*.json', { eager: 
 const fromCountries = Object.values(countryFiles).flatMap((c: any) =>
   (c.changelog ?? []).filter((e: any) => e.type === 'correction')
     .map((e: any) => ({ date: e.date, page: `/country/${c.slug}/population/`, pageName: `${c.name} population`, change: e.change })));
-const corrections = [...fromCountries, ...siteCorrections]
+const TOPIC: Record<string, string> = { hub: '', health: 'health/', economy: 'economy/' };
+const pageFiles = import.meta.glob<any>('../data/country-pages/*.json', { eager: true, import: 'default' });
+const fromTopics = Object.values(pageFiles).flatMap((c: any) => Object.entries(c.pages ?? {}).flatMap(([k, pg]: [string, any]) =>
+  (pg.changelog ?? []).filter((e: any) => e.type === 'correction')
+    .map((e: any) => ({ date: e.date, page: `/country/${c.slug}/${TOPIC[k] ?? `${k}/`}`, pageName: k === 'hub' ? `${c.name} in figures` : `${c.name} ${k}`, change: e.note ?? e.change }))));
+const econFiles = import.meta.glob<any>('../data/economy/*.json', { eager: true, import: 'default' });
+const fromEconomy = Object.values(econFiles).flatMap((c: any) => (c.changelog ?? []).filter((e: any) => e.type === 'correction')
+  .map((e: any) => ({ date: e.date, page: `/country/${c.slug}/economy/`, pageName: `${c.name} economy`, change: e.note ?? e.change })));
+const corrections = [...fromCountries, ...fromTopics, ...fromEconomy, ...siteCorrections]
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.pageName.localeCompare(b.pageName)));
 const updated = corrections[0]?.date ?? '2026-11-25';
 ---

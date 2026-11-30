@@ -54,7 +54,7 @@ assertClaim(peak.year === 2078, 'peak 2078');
 assertClaim((pre.population - low.population) / pre.population > 0.23 && (pre.population - low.population) / pre.population < 0.27, 'about a quarter lost 1974–1979');
 assertClaim(un.years.filter((r) => r.year > 1979 && r.year <= CURRENT_YEAR).every((r) => r.population > y[r.year - 1].population) && c.population > 3 * low.population, 'rising every year since 1979; more than three times the 1979 low');
 
-const title = `Cambodia's Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Half a Century After the 1975–79 Collapse | AtlasFigures`;
+const title = `Cambodia's Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Recovered From 1975–79 | AtlasFigures`;
 const description = `Cambodia counts ${millions(c.population)} people (UN, ${CURRENT_YEAR}). Its UN series loses about a quarter of the population across the Khmer Rouge years (${millions(low.population)} by 1979), and the 1974 level regained only in 1988.`;
 
 const factGroups = [

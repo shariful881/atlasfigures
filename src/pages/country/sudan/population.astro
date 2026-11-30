@@ -43,7 +43,7 @@ assertClaim(y[2050].urbanPct! - c.urbanPct! < 1.5 && c.urbanPct! < 40, 'urban sh
 const times = c.population / y[1950].population;
 assertClaim(times > 8.4 && times < 8.8, 'about 8.6 times 1950');
 
-const title = `Sudan Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, the 2023 Outflow and UN Outlook to 2100 | AtlasFigures`;
+const title = `Sudan Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, the 2023 Outflow | AtlasFigures`;
 const description = `Sudan's ${CURRENT_YEAR} headcount, ${millions(c.population)} on UN figures, keeps rising. Departures in 2023 nearly froze growth for a year, yet the medium variant climbs to ${millions(y[2100].population)} in 2100.`;
 const pass100 = un.years.find((r) => r.population > 1e8)!.year;
 assertClaim(pass100 === 2062, 'passes 100 million in 2062, well before 2075');

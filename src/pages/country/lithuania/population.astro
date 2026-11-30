@@ -46,7 +46,7 @@ const sr = (d: any) => at(d).male / at(d).female;
 assertClaim([...l1].sort((a: any, b: any) => sr(a) - sr(b)).findIndex((d: any) => d.iso3 === 'LTU') === 9, 'tenth-lowest sex ratio');
 assertClaim(un.years.filter((r) => r.year >= 1988).every((r) => r.fertility < 2.1) && y[1987].fertility >= 2.1, 'under 2.1 since 1988');
 
-const title = `Lithuania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Baltic Republic a Quarter Below 1991, Arrivals Briefly Ahead | AtlasFigures`;
+const title = `Lithuania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Quarter Lost Since 1991 | AtlasFigures`;
 const description = `Lithuania's ${CURRENT_YEAR} population (UN): ${millions(c.population)}, about three quarters of the ${millions(peak.population)} tallied in 1991. Thirty straight years of net emigration (1989–2018) were followed by net arrivals over 2019–2024; deaths have topped births in each year since 1994.`;
 
 const factGroups = [

@@ -1,19 +1,28 @@
 ---
 import InfoPage from '../components/InfoPage.astro';
 import { path } from '../site';
+import countryList from '../data/country-list.json';
 ---
-<InfoPage title="About Us" heading="About AtlasFigures" slug="about" type="AboutPage" updated="2026-11-25"
+<InfoPage title="About Us" heading="About AtlasFigures" slug="about" type="AboutPage" updated="2026-11-30"
   description="AtlasFigures explains the world's population, time, economy and rankings country by country, with every figure sourced to the UN, World Bank and national statistics offices.">
-  <p>AtlasFigures explains the world in numbers, one country at a time. Each country gets its own page, written around what makes its figures different, rather than the same template with the numbers swapped.</p>
+  <p>AtlasFigures explains the world in numbers, one country at a time. Each country gets its own pages, written around what makes its figures different, rather than the same template with the numbers swapped.</p>
+
   <h2>What we cover</h2>
   <ul>
-    <li><a href={path('/population/')}>Population</a>: how many people live in each country, how crowded it is, and where it is heading by 2050.</li>
-    <li>Time: local time, time differences and holidays (coming soon).</li>
-    <li>Economy: income, growth and prices over time (coming soon).</li>
-    <li>Rankings: countries compared on hundreds of measures (coming soon).</li>
+    <li><a href={path('/country/')}>Countries and areas</a>: all {countryList.count} countries and areas in the UN's population data, A–Z, each with its population and links to its own pages.</li>
+    <li><a href={path('/population/')}>Population</a>: how many people live in each country, how fast that is changing, how old and how urban the population is, and the UN's projections.</li>
+    <li><a href={path('/economy/')}>Economy</a>: income, growth, prices, jobs, trade and remittances over time.</li>
+    <li><a href={path('/rankings/')}>Rankings</a>: countries compared on population, GDP, CO₂, internet use, health, education, land and more, with maps and downloadable data.</li>
+    <li><a href={path('/time/')}>Time</a>: the local time, sunrise and sunset in major cities, time differences between cities, a time converter, and holidays and countdowns.</li>
   </ul>
+
   <h2>How we work</h2>
-  <p>Every figure comes from an official or widely used source, such as the United Nations, the World Bank or a national statistics office, and every page lists its sources. Live counters are estimates built from official yearly figures; our <a href={path('/methodology/')}>methodology</a> explains exactly how.</p>
+  <p>We download the original data files from the publishers — the United Nations, the World Bank and others listed on our <a href={path('/sources/')}>sources page</a> — and build every figure on the site from those files with our own scripts. Nothing is typed in by hand. Before a page is published, its figures, its title and its description are checked against the original files, and automatic checks run again every time the site is rebuilt: if a sentence stops being true when new data arrives, the site will not publish until it is fixed.</p>
+  <p>Live counters are estimates built from official yearly figures, not real-time counts; our <a href={path('/methodology/')}>methodology</a> explains exactly how they work, along with how we round numbers and label projections.</p>
+
+  <h2>Independent and free</h2>
+  <p>AtlasFigures is independent: it is not part of any government, statistics office or international organization, and using their data does not mean they endorse our pages. The site is free to read, and the data behind each country page can be downloaded as a CSV file.</p>
+
   <h2>Who writes AtlasFigures</h2>
-  <p>Pages are researched and written by the AtlasFigures Editorial team. If you spot an error, please <a href={path('/corrections/')}>report it</a>: our corrections page explains what happens next and lists every correction we have made.</p>
+  <p>Pages are researched and written by the AtlasFigures Editorial team. If you spot an error, please <a href={path('/corrections/')}>report it</a>: our corrections page explains what happens next and lists every correction we have made. You can also reach us through the <a href={path('/contact/')}>contact page</a>.</p>
 </InfoPage>

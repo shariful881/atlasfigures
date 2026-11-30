@@ -51,7 +51,7 @@ assertClaim(urbanHalf === 1990, 'urban majority 1990');
 const since = c.population / y[1950].population;
 assertClaim(since > 4.6 && since < 4.8, 'about 4.7 times 1950');
 
-const title = `Paraguay Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Male-Majority Country With a 2021 Lifespan Slump | AtlasFigures`;
+const title = `Paraguay Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Men Outnumber Women | AtlasFigures`;
 const description = `UN figures show ${millions(c.population)} Paraguayans in ${CURRENT_YEAR}. Lifespans shrank by ${dec(y[2019].lifeExpectancy - y[2021].lifeExpectancy, 1)} years between 2019 and 2021 before recovering; men slightly outnumber women; and Paraguay moves back ahead of Nicaragua in 2069 on the projection.`;
 
 const factGroups = [

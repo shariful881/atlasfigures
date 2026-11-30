@@ -1,14 +1,44 @@
 ---
 import InfoPage from '../components/InfoPage.astro';
 import { path } from '../site';
+import countryList from '../data/country-list.json';
 ---
-<InfoPage title="Data Sources" heading="Sources" slug="sources" updated="2026-11-25"
-  description="The official data sources behind AtlasFigures: UN World Population Prospects 2024 and national statistics offices.">
-  <p>These are the sources currently used on AtlasFigures. Each page also lists the sources for its own figures.</p>
-  <h2>Population</h2>
+<InfoPage title="Data Sources and Licences" heading="Sources" slug="sources" updated="2026-11-30"
+  description="Every data source behind AtlasFigures — UN population and urbanization data, World Bank indicators, CO₂ and electricity data, time zones — with its licence.">
+  <p>These are all the sources AtlasFigures uses. We download the original files ourselves, keep a copy with its download date and checksum, and build every figure on the site from those files; nothing is typed in by hand. Each page also lists the sources for its own figures in its "Sources and methodology" section.</p>
+
+  <h2>Population and cities</h2>
   <ul>
-    <li><a href="https://population.un.org/wpp/">United Nations, Department of Economic and Social Affairs, Population Division: World Population Prospects 2024</a>. Population, density, fertility, median age, urban share, migration and projections to 2100. Licence: <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
+    <li><a href="https://population.un.org/wpp/">United Nations, Department of Economic and Social Affairs, Population Division: World Population Prospects 2024</a>, including the interim update of 19 January 2026. Population, growth, density, births, deaths, fertility, median age, life expectancy, migration, and projections to 2100 for {countryList.count} countries and areas. Licence: <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>.</li>
+    <li><a href="https://population.un.org/wup/">United Nations, Department of Economic and Social Affairs, Population Division: World Urbanization Prospects 2025</a> (file F15, urban share by national definition). Licence: CC BY 3.0 IGO.</li>
     <li><a href="https://bbs.portal.gov.bd/">Bangladesh Bureau of Statistics: Population and Housing Census 2022</a>. City populations in Bangladesh.</li>
   </ul>
-  <p>New sources are added here as new sections launch. See our <a href={path('/methodology/')}>methodology</a> for how the figures are used.</p>
+
+  <h2>Economy, health, education, work and land</h2>
+  <ul>
+    <li><a href="https://datacatalog.worldbank.org/search/dataset/0037712">The World Bank: World Development Indicators</a>. GDP, income per person, inflation, unemployment, remittances, trade, debt and more. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, checked for every indicator we use. Use of the data does not imply endorsement by the World Bank.</li>
+    <li>Some World Bank indicators are compiled by other organizations, and our pages name them: the International Labour Organization (modelled labour estimates), UNESCO Institute for Statistics (literacy, education spending), the UN Inter-agency Group for Child Mortality Estimation (child mortality), the Maternal Mortality Estimation Inter-Agency Group, the World Health Organization (Global Health Expenditure Database), the Food and Agriculture Organization (land and forest area), the International Telecommunication Union (internet and mobile) and UN DESA (international migrant stock).</li>
+  </ul>
+
+  <h2>Energy and CO₂</h2>
+  <ul>
+    <li><a href="https://doi.org/10.5281/zenodo.23667912">Global Carbon Project: fossil CO₂ emissions dataset, version 2026v11</a> (Andrew and Peters). Licence: CC BY 4.0.</li>
+    <li><a href="https://ember-energy.org/data/yearly-electricity-data/">Ember: Yearly Electricity Data</a>. Electricity generation by source. Licence: CC BY 4.0.</li>
+  </ul>
+
+  <h2>Country facts</h2>
+  <ul>
+    <li><a href="https://cldr.unicode.org">Unicode CLDR</a> (currencies, languages, calling codes). Licence: Unicode License v3.</li>
+    <li><a href="https://www.geonames.org">GeoNames</a>. Licence: CC BY 4.0.</li>
+    <li><a href="https://www.wikidata.org">Wikidata</a> structured data (not Wikipedia text). Licence: CC0 1.0.</li>
+  </ul>
+
+  <h2>Time, sunrise and holidays</h2>
+  <ul>
+    <li><a href="https://www.iana.org/time-zones">IANA time zone database</a>. Local time, UTC offsets and daylight-saving changes. Public domain.</li>
+    <li>Sunrise, sunset and solar noon are calculated with the <a href="https://gml.noaa.gov/grad/solcalc/">NOAA Global Monitoring Laboratory solar equations</a>.</li>
+    <li>Bangladesh public holidays: the Ministry of Public Administration's notification for 2027, as reported by the national news agency BSS and national newspapers. Islamic dates depend on the moon sighting; the Saudi Umm al-Qura calendar comes from the Unicode ICU library.</li>
+  </ul>
+
+  <p>See our <a href={path('/methodology/')}>methodology</a> for how the figures are calculated and checked, and the <a href={path('/corrections/')}>corrections page</a> for how to report an error.</p>
 </InfoPage>

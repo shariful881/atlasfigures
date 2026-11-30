@@ -54,7 +54,7 @@ const times = c.population / y[1950].population;
 assertClaim(wd.tableYears.includes(peak.year), 'peak year is a table row');
 assertClaim(times > 3.2 && times < 3.4, 'more than three times 1950');
 
-const title = `World Population ${CURRENT_YEAR}: ${(c.population / 1e9).toFixed(2)} Billion, Live Estimate and UN Projections | AtlasFigures`;
+const title = `World Population ${CURRENT_YEAR}: ${(c.population / 1e9).toFixed(2)} Billion, Live and UN-Projected | AtlasFigures`;
 const description = `About ${people(c.population)} people live on Earth in mid-${CURRENT_YEAR}, by UN estimate, and the total grows by roughly ${perDay(c.change)} a day. When it peaks, where growth happens, and how the figures are made.`;
 
 const factGroups = [

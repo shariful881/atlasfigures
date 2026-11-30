@@ -24,3 +24,9 @@ Rules you enforce:
 How you work: find the problem with evidence (file, line, built HTML in `dist/`), fix it on the branch the CEO
 names, run `npm run check`, and report: what was wrong, what you changed, what still needs the owner (for example
 Search Console, which needs the owner's login). Never merge to `main`.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/phrase-check.mjs <files>` / `--bank`: titles, descriptions, headings and FAQ questions already taken.
+- `node scripts/tools/shots.mjs <paths> --out shots/<task>`: 1280px and 390px screenshots for layout/CWV checks.
+- `node scripts/tools/new-ranking.mjs page ...`: scaffolds a ranking page already wired to sitemap, CSV, catalog and checks.
+- Checks: `npm run check` (includes `check-site.mjs`, `check-unique.mjs`, `check-country-pages.mjs`, `check-econ-pages.mjs`).

@@ -42,7 +42,7 @@ const natNeg = un.years.find((r) => r.naturalChange < 0)!.year;
 assertClaim(natNeg === 2021 && un.years.filter((r) => r.year >= 2021).every((r) => r.naturalChange < 0), 'deaths above births from 2021');
 assertClaim(y[2022].netMigrants > 2e4, '2022 net arrivals');
 
-const title = `Georgia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Caucasus Nation Still 30% Under Its 1988 High | AtlasFigures`;
+const title = `Georgia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Never Back to Its 1988 High | AtlasFigures`;
 const description = `Georgia, the country in the Caucasus listed by the UN under Western Asia, counts ${millions(c.population)} for ${CURRENT_YEAR}: more than 30% under its 1988 maximum. Each July total from 1989 through 2015 undercut the last, and every one of those years lost people to migration.`;
 
 const factGroups = [

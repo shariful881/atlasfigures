@@ -19,3 +19,8 @@ Rules (CLAUDE.md "Content" and "Google safety"):
 - Plain, factual English for readers, not for search engines. Nothing you cannot back with the named source.
 
 Report: pages written, any claim you dropped and why, phrase-check and check results.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/phrase-check.mjs <files>` while writing; `--bank` for headings/questions already taken.
+- `node scripts/tools/find-facts.mjs <ISO3...>`: facts with ready `assertClaim(...)` lines (helpers in `src/lib/claims.ts`, `src/lib/figures.ts`).
+- `npm run check` before you report.

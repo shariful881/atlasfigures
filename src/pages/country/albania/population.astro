@@ -49,7 +49,7 @@ assertClaim(urbanHalf === 2009, 'urban majority 2009');
 assertClaim(y[2100].population / c.population > 0.42 && y[2100].population / c.population < 0.44, '2100 about 43%');
 assertClaim(un.years.filter((r) => r.year >= 2002).every((r) => r.fertility < 2.1) && y[2001].fertility >= 2.1, 'under 2.1 from 2002');
 
-const title = `Albania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Adriatic Nation With Emigration Every Year Since 1989 | AtlasFigures`;
+const title = `Albania Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Net Emigration Since 1989 | AtlasFigures`;
 const description = `Albania counts ${millions(c.population)} this year (${CURRENT_YEAR}, UN), down from ${millions(peak.population)} (1991). Net emigration has occurred annually since 1989, while lifespans rose from ${dec(y[1950].lifeExpectancy, 1)} years (1950) to ${dec(c.lifeExpectancy, 1)}, the biggest gain in Europe.`;
 
 const factGroups = [

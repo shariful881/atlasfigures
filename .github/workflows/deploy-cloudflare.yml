@@ -9,8 +9,9 @@ name: Deploy to Cloudflare Pages (atlasfigures.com)
 # The account ID is not secret (it is in every dashboard URL); a CLOUDFLARE_ACCOUNT_ID
 # secret overrides it. Without the token the job is skipped and nothing changes.
 #
-# The site stays out of search (PUBLIC_INDEXABLE=false: noindex + closed robots.txt)
-# until task 23 ("open to Google") sets the repository variable PUBLIC_INDEXABLE=true.
+# Launched 30 Nov 2026 (task 23, owner: "aj theke site live"): atlasfigures.com is open to search
+# (PUBLIC_INDEXABLE=true: index meta + open robots.txt + sitemap). A repository variable PUBLIC_INDEXABLE=false
+# would close it again; previews on *.pages.dev stay noindex through public/_headers.
 
 on:
   push:
@@ -54,7 +55,7 @@ jobs:
         env:
           SITE_URL: https://atlasfigures.com
           SITE_BASE: /
-          PUBLIC_INDEXABLE: ${{ vars.PUBLIC_INDEXABLE || 'false' }}
+          PUBLIC_INDEXABLE: ${{ vars.PUBLIC_INDEXABLE || 'true' }}
       - name: Create the Pages project if it does not exist
         if: env.HAS_TOKEN == 'true'
         run: npx --yes wrangler@3 pages project create "$CF_PROJECT" --production-branch=main || true

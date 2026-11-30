@@ -47,7 +47,7 @@ assertClaim(c.births / y[2015].births > 0.72 && c.births / y[2015].births < 0.78
 const wasia = wpp.filter((d: any) => d.subregion === 'Western Asia').sort((a: any, b: any) => at(b).population - at(a).population).map((d: any) => d.iso3);
 assertClaim(wasia[0] === 'TUR' && un.region === 'Asia', 'UN places Turkey in Western Asia, where it is the most populous country');
 
-const title = `Turkey (Türkiye) Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)} Million, Peak Expected in ${peak.year} | AtlasFigures`;
+const title = `Turkey (Türkiye) Population ${CURRENT_YEAR}: ${(c.population / 1e6).toFixed(1)}M, Projected Peak ${peak.year} | AtlasFigures`;
 const description = `Listed by the UN as Türkiye, Turkey had ${millions(c.population)} inhabitants at mid-${CURRENT_YEAR}. Births are falling fast; a peak in ${peak.year} and a drop to ${millions(y[2100].population)} by 2100 are projected.`;
 
 const factGroups = [
