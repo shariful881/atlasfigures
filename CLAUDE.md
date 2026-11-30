@@ -119,7 +119,11 @@ Every new page, section or change must follow all of them. Summary:
 - Google-certified IAB TCF CMP for EEA/UK/Switzerland; Privacy policy updated.
 - Ad slots reserve their height (CLS ≤ 0.1); never before H1/live counter/direct answer; mobile max one ad per
   screen, between cards; no sticky ads over the tab bar/app bar.
-- Analytics: cookieless only (Cloudflare Web Analytics). No other tracking without the owner's OK.
+- Analytics (owner, 30 Nov 2026): Google Analytics 4 (`G-35X8EF2DML`, `src/components/Analytics.astro`, only on
+  atlasfigures.com) with Google Consent Mode v2: EEA/UK/Switzerland analytics cookies off until "Accept"; ads storage
+  always denied; banner above the mobile tab bar. Privacy policy must describe it. No other tracking without the owner's OK.
+- Search Console: Domain property `sc-domain:atlasfigures.com` (DNS TXT in Cloudflare — never delete it). Monthly report
+  `gsc-report.yml` (4th of each month → GitHub issue "search-console"); login via Workload Identity, no key files.
 
 ## Quality
 - URLs never change once published (301 via Cloudflare only if unavoidable, after launch).

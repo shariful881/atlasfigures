@@ -4,6 +4,7 @@ import fontUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grot
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Search from '../components/Search.astro';
+import Analytics from '../components/Analytics.astro';
 import { SITE_NAME, abs, path, organization, website, breadcrumbList, INFO_LINKS, ISSUES_URL, type Crumb } from '../site';
 import { seoTitle, seoDescription } from '../lib/seo';
 
@@ -158,6 +159,7 @@ const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
     </footer>
 
     <Search mode="overlay" />
+    <Analytics />
 
     <!-- Mobile tab bar (< 768px) -->
     <nav class="tabbar" aria-label="App sections">
