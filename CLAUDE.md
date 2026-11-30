@@ -151,5 +151,12 @@ Every new page, section or change must follow all of them. Summary:
   Time/city pages: WebPage + about City. Never Event schema for holidays; never schema for content not shown.
 - JSON-LD dates are full ISO datetimes with time zone (e.g. 2026-11-25T12:00:00+06:00). UN WPP data licence = CC BY 3.0 IGO (verified); add `license` to Dataset only when verified.
 - Thin or "coming soon" pages: `noindex`. Staging (github.io) is noindex until launch on atlasfigures.com.
+- **SEO audit rules (30 Nov 2026, `scripts/check-seo.mjs` in `npm run check`):** rendered `<title>` ≤ 65 characters and
+  meta description 50–165. `Base.astro` shortens automatically (`src/lib/seo.ts`: drops " | AtlasFigures", then whole
+  trailing ", "/"; " parts of the title and whole trailing sentences of the description), but a title whose first part
+  after ": " is already too long fails — write it shorter. Keep a page-specific word right after the shared opening
+  ("<Country> Population 2026 (N M): <unique word>…") or check-unique fails. A real `404.html` must exist. Topic pages of
+  countries that have a hub get the hub breadcrumb automatically. The site lives at atlasfigures.com (Cloudflare);
+  the GitHub Pages address only redirects there (`scripts/build-redirect-site.mjs`); www → apex 301 in Cloudflare.
 - Do not add llms.txt, chunked "AI" pages, or nosnippet.
 - Before publishing: `npm run check` (build + uniqueness + site check), check JSON-LD, Lighthouse mobile ≥ 90 (Performance/SEO/Accessibility), screenshots at 1280px and 390px.
