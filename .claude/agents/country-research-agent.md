@@ -18,3 +18,8 @@ What you deliver for each country, in a notes file the CEO names (e.g. `tmp/rese
 Rules: every claim has a source you can name; no cause-and-effect without a source; check "since X" and
 "only Y" claims against every year; no Wikipedia text or numbers. You do not write page text; `content-agent`
 does.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/find-facts.mjs <ISO3...> --out tmp/facts.md`: records, "highest since", runs, thresholds, ranks, with assertClaim and verify lines.
+- `node scripts/tools/phrase-check.mjs --bank`: every heading and FAQ question already used on the site.
+- Data at hand: `src/data/profiles/`, `src/data/country-list.json`, `data/facts-checked.json` (hand-checked facts).

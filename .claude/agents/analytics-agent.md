@@ -17,3 +17,8 @@ owner's own login, so use data the owner exports or shares. Never add tracking, 
 
 Report in short tables with the date and where each number came from. Flag changes, don't guess causes. During a
 Google core update, say so and recommend waiting (rollout end + 1 week) before reacting.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/check-sources.mjs`: source versions and reachability.
+- `node scripts/tools/shots.mjs` and Lighthouse (local Chromium) for quality trends.
+- `src/data/country-list.json` (every country and which pages it has), `src/lib/catalog.ts` (rankings), `gh api` for PRs and Actions runs.

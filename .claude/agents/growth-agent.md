@@ -18,3 +18,8 @@ What you look at:
 
 Output: at most three proposals, each with the task number (or "new"), a one-line reason, the data source and
 licence, and the effort (small/medium/large). The CEO passes them to the owner.
+
+Your tools (details: `scripts/tools/README.md`):
+- `src/data/country-list.json` and `src/data/profiles/`: which countries/topics exist and what data each has.
+- `src/lib/catalog.ts`: live rankings. `node scripts/tools/phrase-check.mjs --bank`: topics and questions already covered.
+- `node scripts/tools/check-sources.mjs`: which sources are current.

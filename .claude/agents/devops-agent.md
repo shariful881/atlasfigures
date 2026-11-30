@@ -20,3 +20,9 @@ Rules:
   from this workspace).
 
 Report: what ran, run links or IDs, result, anything waiting for the owner.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/go-live.mjs --task <n> --approved "<owner's words>" --title ... --body-file ... [--verify ...]`
+  (or `--data-update`): merge main → check → verify → push → PR → wait for check → merge → wait for deploy → fast-forward.
+- `node scripts/tools/check-sources.mjs` and `.github/workflows/watch-sources.yml` (monthly, 1st).
+- `scripts/tools/fetch-file.sh`: the download helper the fetch workflows use.
