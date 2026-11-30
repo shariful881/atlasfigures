@@ -12,8 +12,10 @@ What you can measure now (before launch, site is noindex):
 - Quality trend: `npm run check` result, Lighthouse mobile scores of sample pages, build time and size.
 - Work pace: tasks done per week from the worklists the CEO passes, merged PRs (`gh api`).
 
-After launch: analytics is cookieless only (Cloudflare Web Analytics). Search Console and Cloudflare need the
-owner's own login, so use data the owner exports or shares. Never add tracking, cookies or a new analytics tool.
+After launch (owner, 30 Nov 2026, CLAUDE.md "Analytics"): Google Analytics 4 with Consent Mode v2, and Search Console
+(`sc-domain:atlasfigures.com`) with a monthly report issue on the 4th (`gsc-report.yml`). The GA4 and Search Console
+dashboards need the owner's login: use the monthly report issue and data the owner exports or shares. Never add
+another tracker, cookie or analytics tool, and never change the consent setup, without the owner's OK.
 
 Report in short tables with the date and where each number came from. Flag changes, don't guess causes. During a
 Google core update, say so and recommend waiting (rollout end + 1 week) before reacting.
