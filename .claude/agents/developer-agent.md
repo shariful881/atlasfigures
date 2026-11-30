@@ -22,3 +22,11 @@ Rules:
 
 Done means: `npm run check` passes, you listed the changed files, and you said which pages the CEO should
 screenshot. Leave visual sign-off and checking to `qa-agent`.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/new-ranking.mjs indicator|indicators|page ...`: registers World Bank codes and scaffolds ranking pages
+  (template `scripts/tools/templates/ranking.astro.tpl`); text is marked WRITE and the build fails until written.
+- `node scripts/tools/find-facts.mjs <ISO3...>`: ready `assertClaim(...)` lines (helpers in `src/lib/claims.ts`).
+- `node scripts/tools/phrase-check.mjs <files>`: uniqueness before building.
+- `node scripts/tools/shots.mjs <paths> --out shots/<task>`: screenshots for the CEO.
+- Checks: `npm run check`; per-area checkers in `scripts/check-*.mjs`.

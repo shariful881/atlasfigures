@@ -20,3 +20,9 @@ Checklist (stop at the first blocker and report it):
 8. Lighthouse mobile ≥ 90 for Performance, SEO, Accessibility on a sample page.
 
 Report: PASS or a numbered list of problems with file/line or screenshot, and which check found each one.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/shots.mjs <paths> --out shots/<task>`: 1280px/390px contact sheets plus full-length samples.
+- `node scripts/tools/phrase-check.mjs <files>`: shared wording between pages.
+- `npm run check` (all `scripts/check-*.mjs`) and `python3 scripts/verify/<name>.py` (helpers `_un.py`, `_wdi.py`).
+- `node scripts/tools/check-sources.mjs`: whether the data on main is still the latest source version.

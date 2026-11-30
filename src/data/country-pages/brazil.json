@@ -57,7 +57,7 @@
     },
     "health": {
       "published": "2026-11-27",
-      "updated": "2026-11-27",
+      "updated": "2026-11-30",
       "tableYears": [
         1990,
         1995,
@@ -77,6 +77,11 @@
           "date": "2026-11-27",
           "type": "new",
           "note": "Page published (task 170)."
+        },
+        {
+          "date": "2026-11-30",
+          "type": "correction",
+          "note": "Measles vaccination: 2021 (73%) is now described as the lowest reading since 1989; the page wrongly said it was the weakest year since 1997, when coverage was 99%."
         }
       ],
       "verification": {

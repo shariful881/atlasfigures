@@ -132,7 +132,7 @@ const schema = countrySchema({
       <section class="panel" data-panel="story" aria-label="The story">
         <div class="story-block prose">
           <h2>What do the UN tables show for Kosovo between 1997 and 2000?</h2>
-          <p>The UN tables show the arithmetic, not the reasons: net migration of minus {int(-outTop.netMigrants)} in 1998, roughly 13% of the 1997 total, followed by {int(-y[1999].netMigrants)} in 1999. Totals declined across 1998, 1999 and 2000, to {millions(y[2000].population)} in 2000, and climbed again from 2001. Recorded life expectancy sank to {dec(y[1999].lifeExpectancy, 1)} in 1999 after {dec(y[1998].lifeExpectancy, 1)} in 1998. This page describes the series only and takes no position on events or status.</p>
+          <p>The UN tables show the arithmetic, not the reasons: net migration of minus {int(-outTop.netMigrants)} in 1998, equal to {pct(-outTop.netMigrants / y[1997].population * 100)} of the 1997 total, and minus {int(-y[1999].netMigrants)} in 1999. Totals declined across 1998, 1999 and 2000, to {millions(y[2000].population)} in 2000, and climbed again from 2001. Recorded life expectancy sank to {dec(y[1999].lifeExpectancy, 1)} in 1999 after {dec(y[1998].lifeExpectancy, 1)} in 1998. This page describes the series only and takes no position on events or status.</p>
         </div>
         <LineChart
           title="Kosovo (UN listing), 1950–2100: peak in 1997"
@@ -161,7 +161,7 @@ const schema = countrySchema({
         <DataTable
           id="data-h"
           title="Kosovo (UN listing): 1988, 1995, 1997–2001, 2024"
-          subtitle="Look at the 1998 and 1999 migration cells for the biggest minus figures."
+          subtitle="The table follows population and the other series through 1997–2001; net migration for every year, 1998 and 1999 included, is in the CSV."
           rows={rows as any}
           current={CURRENT_YEAR}
           source={BOTH}

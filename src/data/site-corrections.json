@@ -5,5 +5,12 @@
     "pageName": "Home",
     "type": "correction",
     "change": "The live world population counter started from 8,305,414,064 on 26 July 2026 and added 69 million a year. It now starts from the UN figure for 1 July 2026, 8,300,678,396, and adds the UN's projected 68,866,209 for 2026."
+  },
+  {
+    "date": "2026-11-30",
+    "page": "/population/world/",
+    "pageName": "Live population counters",
+    "type": "correction",
+    "change": "The text read out by screen readers and search engines under every live counter repeated the word \"estimated\", wrote the country name in lower case and gave the date as 2026-07-01. It now reads, for example, \"Estimated people in India now — about … on 1 July 2026 (UN projection)\"."
   }
 ]

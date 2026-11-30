@@ -50,7 +50,7 @@ const faq = [
   { q: 'Why did Nigeria\'s GDP fall so much in dollars?', a: `The dollar figure dropped from ${usd(v('gdp', 2022)!)} in 2022 to ${usd(v('gdp', 2024)!)} in 2024 while real GDP grew in both 2023 and 2024. A dollar total depends on the exchange rate used to convert the naira as well as on output.` },
   { q: 'What was Nigeria\'s inflation rate in 2024?', a: `${pct(i(2024))}, a 29-year high. It came down to ${pct(infl.value)} in ${L}.` },
   { q: 'How much do Nigerians abroad send home?', a: `${usd(rem!.value)} in ${L}, more than any other economy in Sub-Saharan Africa and ${ord(remRank)} worldwide.` },
-  { q: 'How much is Nigeria\'s GDP per person?', a: `${usdWhole(perHead)} for ${L}, ${ord(B.pcRank!)} of the ranked economies; converted with purchasing-power rates instead, ${intDollars(ppp!)}. GDP per person is an average of output, not a measure of what a typical household earns.` },
+  { q: 'How much is Nigeria\'s GDP per person?', a: `${usdWhole(perHead)} for ${L}, ${ord(B.pcRank!)} out of ${rankBy('gdpPerCapita', L).length} economies counted for that same year; converted with purchasing-power rates instead, ${intDollars(ppp!)}. GDP per person is an average of output, not a measure of what a typical household earns.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,

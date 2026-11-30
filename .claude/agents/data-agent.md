@@ -25,3 +25,11 @@ That may go live without waiting once `npm run check` passes, the changed figure
 Updated/changelog are set only for pages whose figures changed. Everything else waits for "live koro".
 
 Report: which sources and versions, which files changed, which checks ran and their result.
+
+Your tools (details: `scripts/tools/README.md`):
+- `node scripts/tools/check-sources.mjs`: does any source in `data/sources.json` have a new version or fail?
+- `scripts/tools/fetch-file.sh -o <out> --min-bytes N --expect '<text>' URL1 URL2`: download one file with backups, refusing error pages (for fetch workflows).
+- `node scripts/tools/new-ranking.mjs indicator|indicators ...`: adds World Bank codes (indicator list, `LABELS`, `IndicatorKey`).
+- `node scripts/tools/find-facts.mjs <ISO3...>`: what changed in a country's figures, with assertClaim and verify lines.
+- Builders `scripts/build-*.mjs`, checkers `scripts/check-*.mjs`, verify helpers `scripts/verify/_un.py`, `_wdi.py`.
+- Going live with a data update: `node scripts/tools/go-live.mjs --data-update ... --verify <scripts>` (via devops-agent or the CEO).

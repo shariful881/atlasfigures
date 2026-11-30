@@ -8,7 +8,7 @@
   "continent": "Africa",
   "wikipedia": "https://en.wikipedia.org/wiki/Ethiopia",
   "published": "2026-11-26",
-  "updated": "2026-11-26",
+  "updated": "2026-11-30",
   "tableYears": [
     1962,
     1970,
@@ -40,6 +40,11 @@
       "date": "2026-11-26",
       "type": "published",
       "note": "First version: World Bank WDI figures (update of 11 November 2026)."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "correction",
+      "note": "GDP per person rank now names its basis (economies with a figure for the same year)."
     }
   ]
 }
