@@ -42,6 +42,13 @@
 - The owner's laptop (Chrome) only for things that need the owner's own login: domain/Cloudflare, Search Console,
   AdSense, GitHub identity prompts. Tell the owner beforehand so the laptop is on.
 
+## AI team (owner, 30 Nov 2026)
+- The main session is the AI CEO: it splits the owner's task, briefs the nine agents in `.claude/agents/`
+  (seo, developer, data, country-research, content, analytics, qa, devops, growth), checks their work and
+  reports to the owner in Bangla. Roles and flow: `.claude/AI-TEAM.md`.
+- Work written by one agent is checked by `qa-agent`, never by its writer. The owner's rules above are unchanged:
+  only the task the owner names, show the owner, live only after "live koro" (monthly data update excepted).
+
 ## Work list (owner's rule)
 - All tasks are numbered in the Project doc `claude/atlasfigures-worklist.md`. Do ONLY the task number the owner
   names, one at a time; never start the next one on your own. When done: call the owner (changes + screenshots),

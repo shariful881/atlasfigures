@@ -15,7 +15,7 @@ independent verify script, screenshots, and the owner's approval.
 | `fetch-file.sh` | Download one file from its main address, then backups of the same file; refuses error pages. For the new fetch workflows (tasks 150–157). | `fetch-file.sh -o out.csv --min-bytes 100000 --expect 'Area Code' URL1 URL2` |
 
 ## Data updates (monthly)
-1. `watch-sources.yml` (Mondays) runs `check-sources.mjs`.
+1. `watch-sources.yml` (1st of each month) runs `check-sources.mjs`.
 2. New version of a source with `"autoFetch": true` → new branch `data-update-YYYYMMDD` from main, the source's
    fetch workflow runs there, starts the Check job, and opens a pull request into main (or an issue if Actions
    may not open pull requests).
