@@ -154,7 +154,9 @@ Every new page, section or change must follow all of them. Summary:
 - Country pages: Article + about Country + Dataset (with real CSV) + FAQPage. Hubs: CollectionPage + ItemList.
   Time/city pages: WebPage + about City. Never Event schema for holidays; never schema for content not shown.
 - JSON-LD dates are full ISO datetimes with time zone (e.g. 2026-11-25T12:00:00+06:00). UN WPP data licence = CC BY 3.0 IGO (verified); add `license` to Dataset only when verified.
-- Thin or "coming soon" pages: `noindex`. Staging (github.io) is noindex until launch on atlasfigures.com.
+- Thin or "coming soon" pages: `noindex`. **Launched 30 Nov 2026 (task 23):** atlasfigures.com is open to Google
+  (`deploy-cloudflare.yml` builds with PUBLIC_INDEXABLE=true; sitemap submitted in Search Console). From now on URLs never
+  change and the 3–5 countries a day pacing applies.
 - **SEO audit rules (30 Nov 2026, `scripts/check-seo.mjs` in `npm run check`):** rendered `<title>` ≤ 65 characters and
   meta description 50–165. `Base.astro` shortens automatically (`src/lib/seo.ts`: drops " | AtlasFigures", then whole
   trailing ", "/"; " parts of the title and whole trailing sentences of the description), but a title whose first part
