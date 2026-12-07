@@ -4,7 +4,6 @@
 // minimap, search and Share. Figures for the tooltip and card are read from the HTML table on the page
 // (#hw-table), so the map can never show a number the table does not. Artwork is original (procedural hexagons).
 import { hexWorld, LENS_ORDER, PLAIN, NO_DATA, UNLISTED } from '../lib/hexmap';
-import { CURRENT_YEAR } from '../lib/figures';
 import { path } from '../site';
 import Icon from './Icon.astro';
 
@@ -20,7 +19,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
   <div class="hw-yield">
     <div class="hw-turn">
       <span class="hw-who" data-who>World</span>
-      <span class="hw-turnlbl">Turn {CURRENT_YEAR}</span>
+      <span class="hw-turnlbl">Latest figures</span>
     </div>
     <ul class="hw-chips" aria-label="Figures for the world; pick one to colour the map by it">
       {hw.lenses.map((l) => (
@@ -45,6 +44,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       <rect fill="url(#hw-sea)" x={-W} y={-H} width={W * 3} height={H * 3} />
       <g id="hw-land">
         {hw.unlisted && <path class="hw-unl" d={hw.unlisted} fill={UNLISTED} data-unl />}
+        {hw.disputed.filter((d) => d.cells).map((d) => <path class="hw-unl" d={d.path} fill={UNLISTED} data-disp={d.key} />)}
         {onMap.map((p) => <path class="hw-c" d={p.path} fill={fill0(p)} data-iso3={p.iso3} data-c={LENS_ORDER.map((k) => p.cls[k] ?? '-').join('')} data-p={p.plain} />)}
         <path class="hw-borders" d={hw.borders} />
       </g>
@@ -84,13 +84,13 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
         <p class="hw-ls">Plain colours, no figures: each country or area differs from its neighbours.</p>
       </div>
       {hw.lenses.map((l) => (
-        <div class="hw-legend" data-legend={l.key} data-n={l.n} data-href={path(l.href)} data-label={l.label} data-year={l.year} hidden={l.key !== L0.key}>
+        <div class="hw-legend" data-legend={l.key} data-n={l.n} data-href={path(l.href)} data-label={l.label} data-year={l.year} data-proj={l.projection ? '1' : undefined} data-rlabel={l.rankLabel} data-rnote={l.rankNote || undefined} hidden={l.key !== L0.key}>
           <p class="hw-lt">{l.label}, {l.year}{l.projection ? ' (UN projection)' : ''}</p>
           <ul>
             {l.legend.map((g) => <li><span class="sw" style={`background:${g.color}`} data-col={g.color}></span>{g.label} <span class="ct">({g.count})</span></li>)}
             <li><span class="sw" style={`background:${NO_DATA}`}></span>No figure</li>
           </ul>
-          <p class="hw-ls">{l.unit} · Source: <a href={l.sourceUrl}>{l.source}</a></p>
+          <p class="hw-ls">{l.unit} · Source: <a href={l.sourceUrl}>{l.source}</a>{l.rankNote && ` · Ranks on this map are ${l.rankNote}.`}</p>
         </div>
       ))}
     </div>
@@ -99,6 +99,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
     <div class="hw-card" data-card role="dialog" aria-modal="false" aria-labelledby="hw-card-name" hidden>
       <button type="button" class="hw-x" data-close aria-label="Close">×</button>
       <p class="hw-cn" id="hw-card-name" data-cname></p>
+      <p class="hw-cnote" data-cnote hidden></p>
       <dl data-cvals></dl>
       <p class="hw-clinks" data-clinks></p>
     </div>
@@ -177,6 +178,8 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
   .hw-card :global(dd) { margin: 0; text-align: right; font-weight: 700; color: var(--ocean); white-space: nowrap; }
   .hw-card :global(dd small) { display: block; font-weight: 500; font-size: .74rem; color: #4f5c67; }
   .hw-card :global(.on) { color: var(--contour); }
+  .hw-card [hidden] { display: none; }
+  .hw-cnote { margin: 0; font-size: .9rem; color: var(--text-2); }
   .hw-clinks { margin: 8px 0 0; font-size: .84rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
   .hw-hint { margin: 0; padding: 8px 14px 10px; font-size: .8rem; color: #4f5c67; border-top: 1px solid var(--line); }
 
@@ -208,7 +211,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
 </style>
 
 <script>
-  type Lens = { key: string; label: string; year: string; n: string; href: string; colors: string[] };
+  type Lens = { key: string; label: string; year: string; n: string; href: string; colors: string[]; proj: boolean; rlabel: string; rnote: string };
   const root = document.querySelector<HTMLElement>('[data-hexworld]');
   if (root) init(root);
 
@@ -225,6 +228,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
     const lenses = new Map<string, Lens>();
     root.querySelectorAll<HTMLElement>('[data-legend][data-n]').forEach((el) => lenses.set(el.dataset.legend!, {
       key: el.dataset.legend!, label: el.dataset.label!, year: el.dataset.year!, n: el.dataset.n!, href: el.dataset.href!,
+      proj: el.dataset.proj === '1', rlabel: el.dataset.rlabel ?? '', rnote: el.dataset.rnote ?? '',
       colors: Array.from(el.querySelectorAll<HTMLElement>('[data-col]')).map((s) => s.dataset.col!),
     }));
 
@@ -244,6 +248,9 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       if (k === 'co2pc') return `${txt} t`;
       return txt;
     };
+    const rankText = (k: string, r: string) => { const L = lenses.get(k)!; return `${ordinal(Number(r))} of ${L.n}${L.rnote ? ` ${L.rnote}` : ''}`; };
+    const yearText2 = (L: Lens) => `${L.year}${L.proj ? ', UN projection' : ''}`;
+    const NEUTRAL = { disp: 'Disputed area — not assigned on this map', unl: 'No separate entry in the UN data' };
     const ordinal = (n: number) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
     // ---------- lens ----------
@@ -358,7 +365,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const r = svg.getBoundingClientRect(), k = start.vb.w / r.width, now = Array.from(pts.values());
       if (now.length === 1 && start.p.length === 1) {
-        const dx = now[0].x - start.p[0].x, dy = now[0].y - start.p[0].y;
+        const dx = now[0].x - start.p[0].x, dy = e.pointerType === 'touch' ? 0 : now[0].y - start.p[0].y;
         if (!moved && Math.abs(dx) + Math.abs(dy) > 5) { moved = true; svg.classList.add('dragging'); try { svg.setPointerCapture(e.pointerId); } catch {} tip.hidden = true; }
         if (moved) { vb.x = start.vb.x - dx * k; vb.y = start.vb.y - dy * k; vb.w = start.vb.w; apply(); }
       } else if (now.length === 2 && start.p.length === 2) {
@@ -374,8 +381,10 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId); svg.classList.remove('dragging');
       if (!moved && e.type === 'pointerup') {
-        const iso = (downEl as HTMLElement | null)?.dataset?.iso3;
-        if (iso) select(iso, false); else hideCard(false);
+        const ds = (downEl as HTMLElement | null)?.dataset;
+        if (ds?.iso3) select(ds.iso3, false);
+        else if (ds && (ds.disp != null || ds.unl != null)) showNeutral(ds.disp != null ? NEUTRAL.disp : NEUTRAL.unl);
+        else hideCard(false);
       }
       start = pts.size ? snap() : null;
     };
@@ -392,12 +401,16 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
 
     // ---------- hover tooltip, card, yield bar ----------
     function hover(e: PointerEvent) {
-      const iso = (e.target as HTMLElement).dataset?.iso3, row = iso && rows.get(iso);
-      if (!row) { tip.hidden = true; return; }
+      const ds = (e.target as HTMLElement).dataset ?? {}, iso = ds.iso3, row = iso && rows.get(iso);
+      const neutral = ds.disp != null ? NEUTRAL.disp : ds.unl != null ? NEUTRAL.unl : null;
+      if (!row && !neutral) { tip.hidden = true; return; }
       const L = lenses.get(lens);
       tip.innerHTML = '';
-      const b = document.createElement('b'); b.textContent = row.name; tip.append(b);
-      if (L) tip.append(`${L.label}: ${shown(lens, row.t[lens])}${row.r[lens] ? ` · ${ordinal(Number(row.r[lens]))}` : ''}`);
+      if (neutral) tip.append(neutral);
+      else if (row) {
+        const b = document.createElement('b'); b.textContent = row.name; tip.append(b);
+        if (L) tip.append(`${L.label}: ${shown(lens, row.t[lens])}${row.r[lens] ? ` · ${rankText(lens, row.r[lens])}` : ''}`);
+      }
       tip.hidden = false;
       const fr = frame.getBoundingClientRect(), tw = tip.offsetWidth;
       let x = e.clientX - fr.left + 14; if (x + tw > fr.width - 8) x = e.clientX - fr.left - tw - 14;
@@ -415,26 +428,36 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       const row = rows.get(iso3)!;
       card.hidden = false; tip.hidden = true;
       $('[data-cname]').textContent = row.name;
+      $('[data-cnote]').hidden = true; $('[data-cvals]').hidden = false; $('[data-clinks]').hidden = false;
       const dl = $('[data-cvals]'); dl.innerHTML = '';
       for (const k of ORDER) {
         const L = lenses.get(k)!;
         const dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = `${L.label}, ${L.year}`;
+        dt.textContent = `${L.label}, ${yearText2(L)}`;
         dd.textContent = shown(k, row.t[k]);
-        if (row.r[k]) { const s = document.createElement('small'); s.textContent = ` ${ordinal(Number(row.r[k]))} of ${L.n}`; dd.append(s); }
+        if (row.r[k]) { const s = document.createElement('small'); s.textContent = ` ${rankText(k, row.r[k])}`; dd.append(s); }
         if (k === lens) { dt.className = 'on'; dd.className = 'on'; }
         dl.append(dt, dd);
       }
       const links = $('[data-clinks]'); links.innerHTML = '';
       if (row.href) { const a = document.createElement('a'); a.href = row.href; a.textContent = `${row.name} page`; links.append(a); }
       const L = lenses.get(lens);
-      if (L) { const a = document.createElement('a'); a.href = L.href; a.textContent = `${L.label} ranking`; links.append(a); }
+      if (L) { const a = document.createElement('a'); a.href = L.href; a.textContent = L.rlabel; links.append(a); }
       // yield bar shows the selected place
       $('[data-who]').textContent = row.name;
       root.querySelectorAll<HTMLElement>('[data-yv]').forEach((v) => { v.textContent = shown(v.dataset.yv!, row.t[v.dataset.yv!]); });
-      root.querySelectorAll<HTMLElement>('[data-yy]').forEach((y) => { const k = y.dataset.yy!; y.textContent = row.r[k] ? `${ordinal(Number(row.r[k]))} of ${lenses.get(k)!.n}` : 'no figure'; });
+      root.querySelectorAll<HTMLElement>('[data-yy]').forEach((y) => { const k = y.dataset.yy!, L = lenses.get(k)!; y.textContent = `${row.r[k] ? rankText(k, row.r[k]) : 'no figure'}${L.proj ? ' · UN projection' : ''}`; });
       $('[data-reset]').hidden = false;
       status.textContent = `${row.name} selected`;
+    }
+    function showNeutral(text: string) {
+      if (sel) hideCard(false);
+      card.hidden = false; tip.hidden = true;
+      $('[data-cname]').textContent = text.startsWith('Disputed') ? 'Disputed area' : 'No separate entry';
+      const n = $('[data-cnote]'); n.textContent = text; n.hidden = false;
+      $('[data-cvals]').innerHTML = ''; $('[data-clinks]').innerHTML = '';
+      $('[data-cvals]').hidden = true; $('[data-clinks]').hidden = true;
+      status.textContent = text;
     }
     const yearText = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-yy]')).map((y) => [y.dataset.yy!, y.textContent!]));
     function hideCard(focusMap: boolean) {

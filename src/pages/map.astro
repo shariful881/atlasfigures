@@ -28,6 +28,14 @@ const listJoin = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', '
 assertClaim(onMap.length === N, 'every country or area in the UN list has at least one hexagon');
 assertClaim(top[0].iso3 === 'RUS' && top[0].cells > 2 * top[2].cells, 'Russia covers the most hexagons, more than twice the third');
 assertClaim(L.pop.projection, 'the 2026 population figures are UN projections');
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const nLenses = WORDS[hw.lenses.length], nShades = WORDS[L.pop.colors.length];
+assertClaim(hw.lenses.length === 6, 'the title says six data lenses');
+assertClaim(hw.lenses.every((l) => l.colors.length === L.pop.colors.length && l.legend.length === l.colors.length), 'every lens has the same number of shades');
+const drawn = hw.totalCells - hw.neutralCells;
+const dispCells = hw.disputed.reduce((a, d) => a + d.cells, 0);
+const esh = places.find((p) => p.iso3 === 'ESH')!, mar = places.find((p) => p.iso3 === 'MAR')!;
+assertClaim(hw.disputed.find((d) => d.key === 'crimea')!.cells > 0 && hw.disputed.find((d) => d.key === 'kashmir')!.cells > 0 && esh.cells > mar.cells / 3, 'Crimea and Kashmir are neutral; Western Sahara has its full territory');
 
 // leaders per lens (ties named together)
 const leaders = (k: (typeof LENS_ORDER)[number]) => {
@@ -68,14 +76,14 @@ const sortedRows = [...places].sort((a, b) => (b.values.pop?.v ?? 0) - (a.values
 >
   <article class="country-main map-page">
     <h1>The world in hexagons</h1>
-    <p class="answer">This map draws all <strong>{N} countries and areas</strong> in the UN's list as {int(hw.totalCells - hw.unlistedCells)} hexagon cells, from {top[0].cells} for {top[0].name} to a single cell each for {single} islands and other small places. Switch between six lenses to colour it by population, density, GDP per person, CO₂ per person, internet use or forest cover; the table below the map holds every figure.</p>
+    <p class="answer">This map draws all <strong>{N} countries and areas</strong> in the UN's list as {int(drawn)} hexagon cells, from {top[0].cells} for {top[0].name} to a single cell each for {single} smaller countries and areas. Switch between {nLenses} lenses to colour it by population, density, GDP per person, CO₂ per person, internet use or forest cover; the table below the map holds every figure.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source="UN World Population Prospects 2024, World Bank World Development Indicators, Global Carbon Project" /></div>
 
     <HexWorld />
 
     <section class="story-block prose">
       <h2>How is the hexagon map drawn?</h2>
-      <p>Each cell sits on a fixed grid of hexagons laid over a world map, and it takes the country or area whose outline holds the cell's centre. Islands and city-states too small to hold a centre get the nearest free sea cell, or one cell from the country around them, so even the smallest place in the UN list can be found and clicked. Land shown in a pale stone colour has no separate entry in the UN data; boundaries are for reference only and imply no position on any disputed territory.</p>
+      <p>Each cell sits on a fixed grid of hexagons laid over a world map, and it takes the country or area whose outline holds the cell's centre. Islands and city-states too small to hold a centre get the nearest free sea cell, or one cell from the country around them, so even the smallest place in the UN list can be found and clicked. Cells in a pale stone colour belong to no country on this map: {dispCells} cover areas whose control is disputed, such as Crimea and the Kashmir region{hw.unlistedCells ? `, and ${hw.unlistedCells} cover land with no separate entry in the UN data` : ''}. Western Sahara, an entry of its own in the UN data, takes every cell inside its whole territory. The grid and its colours are for reference only and imply no position on any boundary or territorial claim.</p>
     </section>
 
     <section class="story-block prose">
@@ -87,10 +95,10 @@ const sortedRows = [...places].sort((a, b) => (b.values.pop?.v ?? 0) - (a.values
       <h2>What does each lens show?</h2>
       <ul class="lens-list">
         {hw.lenses.map((l) => (
-          <li><b>{l.label}</b> ({l.year}{l.projection ? ', UN projection' : ''}): world figure {lensFigure(l.key, l.world.value)}; {l.n} places ranked. Highest: {listJoin(lead[l.key].map((p) => p.name))} at {lensFigure(l.key, lead[l.key][0].values[l.key]!.v)}. Source: {l.source}. Full list: <a href={path(l.href)}>{l.label} ranking</a>.</li>
+          <li><b>{l.label}</b> ({l.year}{l.projection ? ', UN projection' : ''}): world figure {lensFigure(l.key, l.world.value)}; {l.n} places ranked. Highest: {listJoin(lead[l.key].map((p) => p.name))} at {lensFigure(l.key, lead[l.key][0].values[l.key]!.v)}. Source: {l.source}. {l.rankNote ? `Ranks on this map are ${l.rankNote}; the linked page ranks totals. ` : 'Ranks match the ranking page. '}Full list: <a href={path(l.href)}>{l.rankLabel}</a>.</li>
         ))}
       </ul>
-      <p>Shades split the places that have a figure into five equal-sized groups, lightest to darkest, so each colour holds about a fifth of them; grey means no figure for that year. {popTop.name} has the most people but ranks {ord(popTopGdpRank!)} by GDP per person, which is why the map changes so much from one lens to the next. {withAll} places have a figure in all six lenses.</p>
+      <p>Shades split the places that have a figure into {nShades} equal-sized groups, lightest to darkest, so each colour holds about a fifth of them; grey means no figure for that year. {popTop.name} has the most people but ranks {ord(popTopGdpRank!)} by GDP per person, which is why the map changes so much from one lens to the next. {withAll} places have a figure in all {nLenses} lenses.</p>
     </section>
 
     <section class="tcard" aria-labelledby="hw-table-h">
@@ -136,7 +144,7 @@ const sortedRows = [...places].sort((a, b) => (b.values.pop?.v ?? 0) - (a.values
           <li><a href={energyMeta.gcb.url}>{energyMeta.gcb.name}</a> ({energyMeta.gcb.version}): fossil CO₂ per person ({L.co2pc.year}). Licence {energyMeta.gcb.licence}.</li>
           <li>Country outlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:50m (public domain), through the world-atlas package. The hexagon grid, colours and drawing are AtlasFigures' own.</li>
         </ul>
-        <p class="note">Each lens uses the same year and the same rules as its ranking page: population and density for {CURRENT_YEAR} for every place; GDP per person for the latest year with a World total; internet use for the latest year most economies report; CO₂ for the latest year at least nine in ten countries report; forest cover for the latest year of the forest area ranking. Places without a figure for that year are grey on the map and show a dash in the table; ranks are positions in the full ranking. The {N} places are the countries and areas of UN World Population Prospects. See our <a href={path('/methodology/')}>methodology</a> and the <a href={path('/rankings/')}>rankings</a>.</p>
+        <p class="note">Lens by lens: population and density use {CURRENT_YEAR} for every place, and GDP per person (latest year with a World total) and internet use (latest year most economies report) use the year of their ranking pages; for these four the ranks are the ranking pages' ranks. CO₂ per person uses the year of the CO₂ emissions ranking (latest year at least nine in ten countries report) and forest cover the year of the forest area ranking, but those two pages rank totals, so the ranks shown here, per person and by share of land, are this map's own. Places without a figure for that year are grey on the map and show a dash in the table. The {N} places are the countries and areas of UN World Population Prospects. See our <a href={path('/methodology/')}>methodology</a> and the <a href={path('/rankings/')}>rankings</a>.</p>
         <p class="note">Published <time datetime={PUBLISHED}>{longDate(PUBLISHED)}</time> · Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time> · By {PUBLISHER}</p>
         <p class="note report-error">Spotted an error? <a href={reportErrorUrl('World hex map', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
       </div>

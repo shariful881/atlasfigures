@@ -9,6 +9,9 @@
 //   3. yield bar = world figures from the data
 //   4. schema and dates: WebPage only (no schema for content not shown), Published/Updated = JSON-LD = sitemap
 //   5. links: home teaser links to /map/, the preview image exists, the page links every lens's ranking page
+//   6. ranks = ranking pages for population, density, GDP per person and internet; CO₂ per person and forest share
+//      are map-only ranks and must say so; their links say what the linked page ranks
+//   7. disputed areas (src/lib/hexmap.ts DISPUTED) are neutral and not clickable; Western Sahara keeps its territory
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'node-html-parser';
@@ -142,6 +145,37 @@ ok(img && img.getAttribute('width') && img.getAttribute('height') && img.getAttr
 for (const slug of ['population-by-country', 'population-density-by-country', 'gdp-per-capita-by-country', 'co2-emissions-by-country', 'internet-users-by-country', 'forest-area-by-country']) {
   ok(root.querySelectorAll('a').some((a) => a.getAttribute('href') === `${BASE}/rankings/${slug}/`), `map page does not link to /rankings/${slug}/`);
 }
+
+// ---------- 6. ranks = ranking pages (population, density, GDP per person, internet); CO₂ and forest are map-only ----------
+const PAGE_RANKS = { pop: 'population-by-country', dens: 'population-density-by-country', gdppc: 'gdp-per-capita-by-country', net: 'internet-users-by-country' };
+for (const [k, slug] of Object.entries(PAGE_RANKS)) {
+  const pg = parse(readFileSync(join(DIST, 'rankings', slug, 'index.html'), 'utf8'));
+  const pr = new Map(pg.querySelectorAll('tr[data-iso3][data-rank]').map((tr) => [tr.getAttribute('data-iso3'), tr.getAttribute('data-rank')]));
+  ok(pr.size > 100, `ranking page ${slug}: no ranked rows found`);
+  for (const tr of rows) {
+    const iso = tr.getAttribute('data-iso3'), r = tr.querySelector(`td[data-k="${k}"]`)?.getAttribute('data-r');
+    if (r || pr.has(iso)) ok(r === pr.get(iso), `rank ${k} ${iso}: map ${r ?? 'none'} ≠ /rankings/${slug}/ ${pr.get(iso) ?? 'none'}`);
+  }
+}
+for (const [k, words] of [['co2pc', 'per person'], ['forest', 'by share of land']]) {
+  const leg = root.querySelector(`[data-legend="${k}"]`);
+  ok(leg?.getAttribute('data-rnote') === words && text(leg).includes(`Ranks on this map are ${words}`), `lens ${k}: map-only rank not labelled "${words}"`);
+}
+const linkText = (slug) => root.querySelectorAll('a').filter((a) => a.getAttribute('href') === `${BASE}/rankings/${slug}/`).map(text);
+ok(linkText('co2-emissions-by-country').every((t) => /totals/.test(t) || !/CO₂/.test(t)) && linkText('co2-emissions-by-country').some((t) => /totals/.test(t)), 'CO₂ ranking link does not say it ranks totals');
+ok(linkText('forest-area-by-country').some((t) => t === 'Forest area ranking'), 'forest link does not say "Forest area ranking"');
+
+// ---------- 7. disputed areas: neutral, not clickable; Western Sahara whole ----------
+const hexSrc = readFileSync('src/lib/hexmap.ts', 'utf8');
+for (const key of ['crimea', 'kashmir', 'golan', 'abyei', 'halaib', 'kurils', 'ncyprus', 'somaliland']) ok(new RegExp(`key: '${key}'`).test(hexSrc), `DISPUTED list in src/lib/hexmap.ts lost "${key}"`);
+const disp = root.querySelectorAll('path[data-disp]');
+const cellsIn = (p) => (p.getAttribute('d').match(/z/g) || []).length;
+for (const key of ['crimea', 'kashmir']) ok(disp.some((p) => p.getAttribute('data-disp') === key && cellsIn(p) > 0), `disputed area ${key} has no neutral cell on the map`);
+ok(disp.every((p) => !p.getAttribute('data-iso3') && p.getAttribute('fill') === hexSrc.match(/UNLISTED = '([^']+)'/)?.[1]), 'a disputed cell is attributed to a country or not in the neutral colour');
+ok(/Disputed area — not assigned on this map/.test(readFileSync('src/components/HexWorld.astro', 'utf8')), 'disputed-area tooltip text missing');
+const cellsOf = (iso) => cellsIn(paths.find((p) => p.getAttribute('data-iso3') === iso));
+ok(cellsOf('ESH') * 3 > cellsOf('MAR'), `Western Sahara has ${cellsOf('ESH')} cells, Morocco ${cellsOf('MAR')}: the whole territory should be ESH`);
+ok(/imply no position on any boundary or territorial claim/.test(text(root.querySelector('article'))), 'reference-only sentence missing');
 
 if (problems.length) {
   console.log(`\n✗ Map check: ${problems.length} problem(s)\n`);
