@@ -83,11 +83,11 @@ const headline = `Venezuela health ${U}: more maternal deaths than in 1990 and a
   />
   <div class="story-block prose">
     <h2>How many Venezuelans did not have enough to eat?</h2>
-    <p>FAO's undernourishment estimate sat at {pct(undLow[0][1])} each year from 2009 to 2013, then jumped to {pct(undPeak[1])} by {undPeak[0]}. It has fallen every year since, reaching {und.text} in {und.year}.</p>
+    <p>FAO's undernourishment estimate was below {pct(undLow[0][1])} (FAO's lowest reporting level) each year from 2009 to 2013, then jumped to {pct(undPeak[1])} by {undPeak[0]}. It has fallen every year since, reaching {und.text} in {und.year}.</p>
   </div>
   <LineChart
     title="Undernourished share of Venezuelans since 2001"
-    subtitle="Percentage of Venezuela's population whose food intake falls short of energy needs, FAO."
+    subtitle="Percentage of Venezuela's population whose food intake falls short of energy needs, FAO; 2.5% stands for FAO's 'below 2.5%'."
     points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
     format="percent"
     highlight={und.year!}

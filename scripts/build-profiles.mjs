@@ -56,6 +56,8 @@ for (const c of list) {
       if (st.planned) return { label: st.label, status: 'planned', phase: st.planned, source: st.source };
       let value = null, year = null, rank = null, source = SRC[st.src], projection = false, text = null;
       if (st.src === 'list') {
+        // places outside the World Bank list (Taiwan, task 176): no World Bank classification behind these rows
+        if (!wdi[c.iso3]) source = 'UN World Population Prospects 2024 (country list)';
         value = st.key === 'iso' ? `${c.iso3} / ${c.iso2}` : c[st.key];
         text = value;
       } else if (st.src === 'wpp') {
