@@ -1,0 +1,72 @@
+---
+// Australia country hub (task 176). Every figure comes from the country profile (src/data/profiles/AUS.json), built
+// from the generated UN, World Bank, Global Carbon Project and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/australia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), stock = st('population', 'migrantStock'), migPct = st('population', 'migrantPct'), netMig = st('population', 'netMigrants');
+const dens = st('population', 'density'), life = st('population', 'lifeExp'), land = st('facts', 'landArea'), arable = st('farming', 'arablePc');
+const co2pc = st('environment', 'co2pc'), co2 = st('environment', 'co2'), ws = st('energy', 'wsShare'), parl = st('governance', 'womenParl');
+const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), net = st('internet', 'internet'), patN = st('education', 'patNres'), patR = st('education', 'patRes');
+
+assertClaim(fromTop(stock) === 9 && Number(migPct.value) > 29 && Number(migPct.value) < 33.4 && Number(netMig.value) > 0, 'ninth largest immigrant population, close to a third; net arrivals');
+assertClaim(fromBottom(dens) === 5 && fromTop(land) === 6 && fromTop(arable) === 2, 'fifth lowest density; sixth by land; second for arable land per person');
+assertClaim(fromTop(co2pc) === 13 && fromTop(co2) === 16 && fromTop(ws) === 14, 'CO2 per person 13th, total 16th; wind and solar 14th');
+assertClaim(fromTop(parl) === 10 && fromTop(gdp) === 15 && fromTop(patN) === 7, 'women MPs tenth; GDP 15th; non-resident patents seventh');
+
+const title = `Australia in Figures ${Y}: Migrants, Open Space, Carbon, Women MPs | AtlasFigures`;
+const description = `Overseas-born Australians formed ${migPct.text} of all residents in ${stock.year}, and each Australian emits ${co2pc.text} tonnes of fossil CO₂ a year, ${ordinal(fromTop(co2pc))} highest. Women hold ${parl.text} of seats in parliament.`;
+
+const faq = [
+  { q: `What was Australia's GDP worth in ${gdp.year}?`, a: `GDP reached ${gdp.text} for ${gdp.year}, placing Australia ${ordinal(fromTop(gdp))} of ${gdp.of}; per resident that is ${gdpPc.text}.` },
+  { q: 'What is the life expectancy of an Australian newborn?', a: `${life.text} years, according to the UN's estimate for ${Y}.` },
+  { q: 'Is nearly every Australian online?', a: `Close to it: ITU estimates for ${net.year} show ${net.text} of people going online.` },
+  { q: 'Do foreign applicants file many patents in Australia?', a: `Yes: ${int(Number(patN.value))} applications came from non-residents in ${patN.year}, ${ordinal(fromTop(patN))} of ${patN.of}, compared with ${int(Number(patR.value))} from residents.` },
+];
+const headline = `Australia in figures ${Y}: a nation of migrants on a vast, thinly settled continent`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Australia in figures: born overseas, spread thin, heavy on carbon"
+  headline={headline}
+  faq={faq}
+  faqTitle="Australia: four quick facts"
+  related={[
+    { href: '/country/australia/population/', label: 'Australia population: live count' },
+    { href: '/country/australia/economy/', label: 'Australia economy: GDP and trade' },
+    { href: '/country/australia/health/', label: 'Australia health: nurses, roads, tobacco' },
+    { href: '/country/indonesia/', label: 'Indonesia in figures' },
+    { href: '/country/japan/', label: 'Japan at a glance' },
+    { href: '/country/philippines/', label: 'Philippines data hub' },
+    { href: '/rankings/immigrant-population-by-country/', label: 'Immigrant population by country' },
+    { href: '/rankings/co2-emissions-by-country/', label: 'CO₂ emissions by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Australia counts <strong>{people(Number(pop.value))}</strong> inhabitants in {Y} (UN projection) on one of the largest land areas of any country. Almost a third were born overseas, and fossil CO₂ per head, <strong>{co2pc.text} tonnes</strong>, is among the highest in the world.</Fragment>
+  <div class="story-block prose">
+    <h2>What share of Australians were born overseas?</h2>
+    <p>Nearly a third. UN DESA puts the foreign-born population at {people(Number(stock.value))} in {stock.year}, {migPct.text} of residents and the {ordinal(fromTop(stock))} biggest immigrant community among {stock.of} countries and areas. The UN's {Y} projection adds {int(Number(netMig.value))} net arrivals on top of natural growth.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Australia have room to spare?</h2>
+    <p>Extremely. There are about {dens.text} people per km², and only four of {dens.of} countries and areas are more sparsely settled, across {land.text} km² of land, {ordinal(fromTop(land))} largest. Arable land works out at {arable.text} hectares per Australian, a figure topped by a single country among {arable.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much CO₂ does each Australian emit?</h2>
+    <p>Global Carbon Project data put fossil emissions at {co2pc.text} tonnes a head for {co2pc.year}, {ordinal(fromTop(co2pc))} on a list of {co2pc.of}; the national total of {co2.text} million tonnes ranks {ordinal(fromTop(co2))}. Wind and solar farms, meanwhile, produced {ws.text} of Australian power during {ws.year}, placing it {ordinal(fromTop(ws))} among {ws.of} countries already reported by Ember.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many seats in Australia's parliament do women hold?</h2>
+    <p>{parl.text} as of {parl.year}, tenth of {parl.of} national parliaments in the World Bank series. Population detail lives on <a href={path('/country/australia/population/')}>Australia's population counter</a>.</p>
+  </div>
+</CountryHub>

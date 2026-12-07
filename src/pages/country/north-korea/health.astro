@@ -1,0 +1,105 @@
+---
+// North Korea health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand. Missing series are named, never filled; numbers
+// only, no causes.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/north-korea.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), infant = st('infant'), und = st('undernour'), beds = st('beds'), doc = st('doctors'), measles = st('measles'), dpt = st('dpt');
+const mat = st('maternal'), tob = st('tobacco'), stunt = st('stunting');
+const U = u5.year!;
+const high = s.under5Mortality.filter(([y]) => y >= 1995 && y <= 2002).map(([, x]) => x);
+const uMin = s.under5Mortality.reduce((a, b) => (b[1] < a[1] ? b : a));
+const undLow = s.undernourishedPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const matTop = s.maternalMortality.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(v('under5Mortality', 1994) < 45 && v('under5Mortality', 1995) > 100 && high.every((x) => x > 95) && v('under5Mortality', 2003) < 35, 'under-five: 1994 under 45, 1995 over 100, above 95 to 2002, under 35 in 2003');
+assertClaim(uMin[0] === U && s.under5Mortality.filter(([, x]) => x === uMin[1]).length === 1, 'under-five lowest on record now');
+assertClaim(und.year === 2018 && s.undernourishedPct.at(-1)![0] === 2018 && fromTop(und) === 3 && undLow[0] === 2003, 'undernourishment third, series ends 2018, low in 2003');
+assertClaim(fromTop(beds) === 3 && beds.year === 2018 && doc.year === 2017, 'beds third (2018); doctors last 2017');
+assertClaim(s.healthSpendPctGdp.length === 0 && s.healthSpendPerCapita.length === 0 && s.outOfPocketPct.length === 0 && s.tbIncidence.length === 0, 'no spending or TB series');
+assertClaim(matTop[0] === 2002 && Number(mat.value) < matTop[1] && Number(mat.value) > v('maternalMortality', 1990), 'maternal peak 2002, now below it but above 1990');
+assertClaim(Number(tob.value) < v('tobaccoPct', 2000) / 1.9, 'tobacco roughly halved since 2000');
+
+const title = `North Korea Health ${U}: Child Mortality, Undernourishment, Beds | AtlasFigures`;
+const description = `North Korea's child death rate before five hit a record low in ${U}: ${u5.text} per thousand births. FAO's last estimate put undernourishment at ${und.text} (${und.year}); spending data are missing.`;
+
+const faq = [
+  { q: 'Are North Korean children vaccinated?', a: `WHO and UNICEF estimate ${measles.text} coverage for measles and ${dpt.text} for the third DPT dose in ${measles.year}.` },
+  { q: 'What happened to maternal mortality in North Korea?', a: `Per 100,000 live births, MMEIG modelling shows ${v('maternalMortality', 1990)} maternal deaths for 1990, a high of ${matTop[1]} in ${matTop[0]} and ${mat.text} in ${mat.year}.` },
+  { q: 'How common is tobacco among North Korean adults?', a: `WHO estimates ${tob.text} for ${tob.year}, around half the ${pct(v('tobaccoPct', 2000))} of 2000.` },
+  { q: 'Is child stunting measured in North Korea?', a: `The last survey in the World Bank file, from ${stunt.year}, found ${stunt.text} of under-fives stunted.` },
+];
+const headline = `North Korea health ${U}: child mortality at a record low, high undernourishment, no spending data`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="North Korea's health: a child-mortality record, food shortfalls and blank spending columns"
+  headline={headline}
+  tableTitle={`North Korean health figures for selected years to ${U}`}
+  tableSubtitle="Spending columns are blank because the World Bank has no values; every North Korean figure is in the CSV."
+  faq={faq}
+  faqTitle="Health in North Korea: more answers"
+  related={[
+    { href: '/country/north-korea/', label: 'North Korea in figures' },
+    { href: '/country/north-korea/population/', label: 'North Korea population' },
+    { href: '/country/south-korea/health/', label: 'South Korea health' },
+    { href: '/country/china/health/', label: 'China health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Fewer North Korean children die before five than at any point in UN IGME's series: <strong>{u5.text} per thousand births</strong> as of {U}. Undernourishment was <strong>{und.text}</strong> when last estimated ({und.year}), and the World Bank holds no health-spending or tuberculosis figures for the country.</Fragment>
+  <div class="story-block prose">
+    <h2>How did child mortality in North Korea change after 1990?</h2>
+    <p>The UN IGME series goes from {dec(v('under5Mortality', 1994), 1)} (1994) to {dec(v('under5Mortality', 1995), 1)} (1995) per thousand births, stays above 95 until 2002 and falls to {dec(v('under5Mortality', 2003), 1)} in 2003. The {U} value, {u5.text}, is the lowest in the series; infant mortality is {infant.text}.</p>
+  </div>
+  <LineChart
+    title="North Korea: under-five deaths per thousand births since 1990"
+    subtitle="Child deaths below age five per thousand North Korean live births, UN IGME."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>What share of North Koreans lack enough food?</h2>
+    <p>FAO's series, which stops in {und.year}, ends at {und.text} of the population, third highest of {und.of}. The minimum, {pct(undLow[1])}, came in {undLow[0]}.</p>
+  </div>
+  <LineChart
+    title={`Undernourishment in North Korea, 2001–${und.year}`}
+    subtitle="Share of North Koreans whose usual food intake is below energy needs, FAO estimates; no later values."
+    points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={und.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How well supplied with hospital beds is North Korea?</h2>
+    <p>Many: WHO data give {beds.text} beds per thousand North Koreans as of {beds.year}, third most of {beds.of} countries with a value. The newest doctor count, {doc.text} per thousand, dates from {doc.year}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Which health statistics are missing for North Korea?</h2>
+    <p>The World Bank files contain no North Korean health-spending figures (share of GDP, dollars per person or out-of-pocket share) and no tuberculosis incidence series, so those cells stay empty. Head counts by year: <a href={path('/country/north-korea/population/')}>the North Korea population page</a>.</p>
+  </div>
+</HealthTopic>

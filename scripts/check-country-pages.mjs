@@ -30,7 +30,10 @@ const HEALTH_DIGITS = [1, 1, 1, 0, 0, 1, 1];
 
 for (const c of pages) {
   const prof = JSON.parse(readFileSync(`src/data/profiles/${c.iso3}.json`, 'utf8'));
-  const wdi = JSON.parse(readFileSync(`src/data/wdi/countries/${c.iso3}.json`, 'utf8')).series;
+  // places outside the World Bank list (Taiwan) have no WDI file: a hub only, never a health page
+  const wdiFile = `src/data/wdi/countries/${c.iso3}.json`;
+  const wdi = existsSync(wdiFile) ? JSON.parse(readFileSync(wdiFile, 'utf8')).series : null;
+  if (!wdi) ok(!c.pages.health, `${c.slug}`, 'health page without World Bank data');
   for (const f of c.checkedFacts ?? []) {
     const chk = (c.factChecks ?? []).find((x) => x.fact === f);
     const st = prof.sections.find((x) => x.id === 'facts')?.stats.find((x) => x.id === f);
@@ -77,7 +80,7 @@ for (const c of pages) {
       if (ok(existsSync(csv), where, 'profile CSV not built')) {
         const rows = csvRows(readFileSync(csv, 'utf8'));
         ok(rows.length - 1 === want.length, where, `CSV has ${rows.length - 1} rows, page ${want.length}`);
-        rows.slice(1).forEach((r, i) => { const s = want[i]?.s; ok(s && r[1] === s.label && r[2] === String(s.value) && r[3] === s.text && r[5] === String(s.year ?? '') && r[7] === String(s.rank ?? ''), where, `CSV row ${i + 1} (${r[1]}) ≠ profile`); });
+        rows.slice(1).forEach((r, i) => { const s = want[i]?.s; ok(s && r[1] === ((want[i].key.startsWith('facts.') && c.labels?.[s.id]) || s.label) &&r[2] === String(s.value) && r[3] === s.text && r[5] === String(s.year ?? '') && r[7] === String(s.rank ?? ''), where, `CSV row ${i + 1} (${r[1]}) ≠ profile`); });
       }
     }
     if (topic === 'health') {

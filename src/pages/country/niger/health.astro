@@ -1,0 +1,99 @@
+---
+// Niger health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/niger.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, dec, pct } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), doc = st('doctors'), nur = st('nurses'), mal = st('malaria'), stunt = st('stunting');
+const hPc = st('healthPc'), mat = st('maternal'), measles = st('measles'), infant = st('infant');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m90 = v('maternalMortality', 1990);
+const malPeak = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const mPeak = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(fromTop(u5) === 2 && Number(u5.value) < u90 / 3 && 1000 / Number(u5.value) > 8.9 && 1000 / Number(u5.value) < 9.1, 'under-five second highest, under a third of 1990, about one in nine');
+assertClaim(fromBottom(doc) === 1, 'fewest doctors');
+assertClaim(fromTop(mal) === 7 && malPeak[0] === 2012 && Number(mal.value) < malPeak[1], 'malaria seventh, below its 2012 peak');
+assertClaim(fromTop(stunt) === 3 && Number(stunt.value) > 45 && fromBottom(hPc) === 6, 'stunting third highest; spending per person sixth lowest');
+assertClaim(Number(mat.value) / m90 > 0.33 && Number(mat.value) / m90 < 0.37, 'maternal deaths just over a third of 1990');
+assertClaim(mPeak[0] === 2015 && Number(measles.value) < mPeak[1], 'measles below its 2015 peak');
+
+const title = `Niger Health ${U}: Under-Five Mortality, Malaria, Doctor Shortage | AtlasFigures`;
+const description = `Niger's under-five mortality of ${u5.text} per thousand births is second only to one country (${U}), and its ${doc.text} doctors for each thousand people is the lowest ratio recorded.`;
+
+const faq = [
+  { q: 'What proportion of Nigerien toddlers are stunted?', a: `Nearly half: ${stunt.text} had low height for age in ${stunt.year}; two of ${stunt.of} surveyed countries had a higher share.` },
+  { q: 'How many dollars a year go on health per Nigerien?', a: `WHO's estimate is ${hPc.text} a person for ${hPc.year}; five of ${hPc.of} countries spent less.` },
+  { q: 'Is giving birth in Niger less dangerous than before?', a: `Yes, though the risk is still high. Modelled maternal mortality dropped from ${m90} (1990) to ${mat.text} (${mat.year}) per 100,000 babies born alive, just over a third of where it began.` },
+  { q: 'Has measles vaccination in Niger slipped?', a: `A little: ${measles.text} of Nigerien toddlers were protected in ${measles.year}, below Niger's ${mPeak[0]} best of ${pct(mPeak[1])}.` },
+];
+const headline = `Niger health ${U}: very high child mortality, the fewest doctors, heavy malaria`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Niger's health: child survival improving from a very low base"
+  headline={headline}
+  tableTitle={`Health in Niger by year, 1990–${U}`}
+  tableSubtitle="Twelve sample years; the full Nigerien record downloads as CSV."
+  faq={faq}
+  faqTitle="Health in Niger: further questions"
+  related={[
+    { href: '/country/niger/', label: 'Niger in figures' },
+    { href: '/country/niger/population/', label: 'Niger population' },
+    { href: '/country/nigeria/health/', label: 'Nigeria health' },
+    { href: '/country/mali/health/', label: 'Mali health' },
+    { href: '/country/burkina-faso/health/', label: 'Burkina Faso health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Of every thousand Nigerien babies, <strong>{u5.text}</strong> die before turning five ({U}) — roughly one-third of the rate in 1990, yet still the world's second worst. No country with data has fewer doctors per person, and malaria is rampant.</Fragment>
+  <div class="story-block prose">
+    <h2>What is the chance a Nigerien child dies before turning five?</h2>
+    <p>Roughly one in nine. UN IGME's estimate for {U} is {u5.text} per thousand, against {dec(u90, 1)} in 1990; only one of {u5.of} countries scores worse. Infants under twelve months die at {infant.text} per thousand.</p>
+  </div>
+  <LineChart
+    title={`Niger: child mortality before age five since 1990`}
+    subtitle="Deaths under five per thousand Nigerien babies born alive, UN IGME."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is there a doctor shortage in Niger?</h2>
+    <p>A severe one. WHO data give {doc.text} medical doctors per thousand inhabitants for {doc.year}, last of {doc.of} countries listed; nursing and midwifery staff add {nur.text} per thousand. Population totals sit on <a href={path('/country/niger/population/')}>the Niger population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How often do Nigeriens catch malaria?</h2>
+    <p>WHO reckons on {mal.text} infections a year for each thousand exposed residents ({mal.year}), ranking {ordinal(fromTop(mal))} of {mal.of} in that WHO series. That is down from a {malPeak[0]} high of {dec(malPeak[1], 1)}.</p>
+  </div>
+  <LineChart
+    title="Niger's malaria incidence, 2000 onward"
+    subtitle="WHO estimate of yearly infections per thousand Nigeriens living where malaria spreads."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

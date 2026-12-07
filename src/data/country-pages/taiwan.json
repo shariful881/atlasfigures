@@ -1,0 +1,58 @@
+{
+  "_about": "Editorial data for the Taiwan country hub (/country/taiwan/), written in task 176. Figures are never stored here: pages take them from src/data/profiles/TWN.json and the generated series.",
+  "slug": "taiwan",
+  "name": "Taiwan",
+  "demonym": "Taiwanese",
+  "capital": "Taipei",
+  "iso3": "TWN",
+  "wikipedia": "https://en.wikipedia.org/wiki/Taiwan",
+  "_neutral": "UN listing: China, Taiwan Province of China. Neutral wording: 'country or area', 'Seat of government' instead of 'Capital' (as on the population page); no position on status. The World Bank WDI does not cover Taiwan, so there is no health page.",
+  "labels": {
+    "capital": "Seat of government"
+  },
+  "checkedFacts": [
+    "driving",
+    "emergency"
+  ],
+  "factChecks": [
+    {
+      "fact": "driving",
+      "value": "Right",
+      "wikidata": "Right",
+      "checkedOn": "2026-12-07",
+      "against": "RAC, Driving on the left or right across the world: Taiwan – R",
+      "url": "https://www.rac.co.uk/drive/travel/advice/driving-on-the-left-or-right-across-the-world/",
+      "label": "driving on the right",
+      "sourceName": "RAC"
+    },
+    {
+      "fact": "emergency",
+      "value": "110 police, 119 fire and ambulance",
+      "wikidata": "110, 112, 119",
+      "checkedOn": "2026-12-07",
+      "against": "FCDO Taiwan travel advice, Getting help: ambulance and fire 119, police 110; Smartraveller gives the same numbers",
+      "url": "https://www.gov.uk/foreign-travel-advice/taiwan/getting-help",
+      "label": "emergency numbers 110 police, 119 fire and ambulance",
+      "sourceName": "UK FCDO travel advice"
+    }
+  ],
+  "pages": {
+    "hub": {
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "changelog": [
+        {
+          "date": "2026-12-07",
+          "type": "new",
+          "note": "Page published (task 176)."
+        }
+      ],
+      "verification": {
+        "checkedOn": "2026-12-07",
+        "checkedBy": "Claude (task 176)",
+        "what": "Every statistic row (value, year, world rank) on the page, every number in the text, title, description and JSON-LD, and every claim in the story and FAQ (ranks, comparisons, trends, our counts, data gaps); the build also asserts each claim (assertClaim); driving side and emergency numbers by hand (factChecks)",
+        "against": "Original UN WPP 2024, UN WUP 2025 and World Bank WDI files read by scripts/verify/batch-176.py (independent of the site code); energy rows by check-energy and country facts by check-facts against their original files"
+      }
+    }
+  }
+}

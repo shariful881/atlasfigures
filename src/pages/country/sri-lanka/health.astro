@@ -1,0 +1,106 @@
+---
+// Sri Lanka health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/sri-lanka.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), oop = st('oop'), stunt = st('stunting'), beds = st('beds'), tb = st('tb'), mat = st('maternal'), measles = st('measles');
+const hGdp = st('healthGdp'), hPc = st('healthPc'), neo = st('neonatal');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m00 = v('malariaIncidence', 2000), tb00 = v('tbIncidence', 2000), m90 = v('maternalMortality', 1990);
+const malZero = s.malariaIncidence.filter(([y]) => y >= 2012);
+const uMin = s.under5Mortality.reduce((a, b) => (b[1] < a[1] ? b : a));
+const oopTop = s.outOfPocketPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const oopLow = s.outOfPocketPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const stLow = s.stuntingPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const stAfter = s.stuntingPct.filter(([y]) => y >= stLow[0]).map(([, x]) => x);
+
+assertClaim(malZero.length === 13 && malZero.every(([, x]) => x === 0) && v('malariaIncidence', 2011) > 0, 'malaria zero every year since 2012');
+assertClaim(uMin[0] === U && Number(u5.value) / u90 > 0.24 && Number(u5.value) / u90 < 0.27, 'under-five record low, about a quarter of 1990');
+assertClaim(oopTop[0] === oop.year && fromTop(oop) === 24 && oopLow[0] === 2020, 'out-of-pocket at its series high, 24th; low in 2020');
+assertClaim(stLow[0] === 2021 && stAfter.every((x, i) => i === 0 || x > stAfter[i - 1]) && stunt.year === 2024, 'stunting lowest in 2021, higher each year since');
+assertClaim(fromTop(beds) === 42 && Number(tb.value) < tb00 / 2 && Number(mat.value) < m90 / 3, 'beds 42nd; TB under half of 2000; maternal under a third of 1990');
+
+const title = `Sri Lanka Health ${U}: Zero Malaria, Child Survival, Rising Costs | AtlasFigures`;
+const description = `WHO's malaria estimate for Sri Lanka has been zero since 2012. Child mortality hit a low of ${u5.text} per thousand in ${U}, but families now pay ${oop.text} of health costs directly.`;
+
+const faq = [
+  { q: 'Has TB become less common in Sri Lanka?', a: `Yes, over the long run: ${tb.text} per 100,000 Sri Lankans fell ill with TB in ${tb.year} by WHO's estimate, against ${tb00} in 2000.` },
+  { q: 'Is maternal mortality in Sri Lanka low?', a: `Relative to 100,000 live births, MMEIG estimates ${mat.text} maternal deaths in ${mat.year} and ${m90} in 1990.` },
+  { q: 'Do Sri Lankan infants get their measles vaccine?', a: `Nearly all do: ${measles.text} of children aged 12–23 months were covered in ${measles.year}.` },
+  { q: 'What is Sri Lanka\'s total health expenditure?', a: `${hGdp.text} of GDP in ${hGdp.year}, or ${hPc.text} per person, WHO figures show.` },
+];
+const headline = `Sri Lanka health ${U}: zero malaria estimates, record child survival, more costs paid by families`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Sri Lanka's health: no malaria recorded, children surviving, patients paying more"
+  headline={headline}
+  tableTitle={`Sri Lankan health data, 1990 through ${U}`}
+  tableSubtitle="Twelve years on show here; download the CSV for each Sri Lankan year."
+  faq={faq}
+  faqTitle="Sri Lankan health: quick answers"
+  related={[
+    { href: '/country/sri-lanka/', label: 'Sri Lanka in figures' },
+    { href: '/country/sri-lanka/population/', label: 'Sri Lanka population' },
+    { href: '/country/india/health/', label: 'India health' },
+    { href: '/country/nepal/health/', label: 'Nepal health' },
+    { href: '/country/bangladesh/health/', label: 'Bangladesh health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Sri Lanka records <strong>no malaria cases</strong> in WHO's estimates for every year since 2012, and under-five mortality reached a record low of <strong>{u5.text} per thousand</strong> in {U}. Yet patients' own payments, {oop.text} of all health outlays, are higher than at any point in the WHO series.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Sri Lanka still record malaria?</h2>
+    <p>No. WHO's incidence estimate for Sri Lanka has been zero in each year from 2012, after {dec(m00, 1)} cases per thousand people at risk in 2000.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How low is child mortality in Sri Lanka?</h2>
+    <p>The lowest it has been: the {U} rate of {u5.text} per thousand is about a quarter of the {dec(u90, 1)} UN IGME estimated for 1990. Neonatal mortality stands at {neo.text}. <a href={path('/country/sri-lanka/population/')}>Sri Lanka's population page</a> has the head count.</p>
+  </div>
+  <LineChart
+    title="Under-five mortality in Sri Lanka since 1990"
+    subtitle="Sri Lanka's under-five mortality rate, UN IGME; deaths per thousand born alive."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Sri Lankans paying more for care out of pocket?</h2>
+    <p>Yes. Direct payments rose from {pct(oopLow[1])} of current health spending in {oopLow[0]} to {oop.text} in {oop.year}, a peak for Sri Lanka in WHO's data and {ordinal(fromTop(oop))} highest worldwide among {oop.of}.</p>
+  </div>
+  <LineChart
+    title="Sri Lankan health costs met directly by patients, 2000 onward"
+    subtitle="What Sri Lankan households pay directly, in per cent of current health spending; WHO estimates."
+    points={s.outOfPocketPct.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="percent"
+    highlight={oop.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is child stunting creeping up in Sri Lanka?</h2>
+    <p>It has risen in each survey year since {stLow[0]}, when it was {pct(stLow[1])}, to {stunt.text} in {stunt.year}. Hospital beds number {beds.text} per thousand people, {ordinal(fromTop(beds))} of {beds.of}.</p>
+  </div>
+</HealthTopic>
