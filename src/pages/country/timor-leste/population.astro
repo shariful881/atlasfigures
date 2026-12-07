@@ -1,0 +1,232 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import tls from '../../../data/countries/timor-leste.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: the lowest median age and the highest
+// fertility in South-Eastern Asia (UN subregion); mid-year totals fell about a fifth from 1998 to 2000 (net outflow
+// in 1999, net inflows 2000–2002), 1998 level regained in 2005; life expectancy 22.9 in 1978, second-lowest anywhere
+// that year after Cambodia; UN projection peak in 2076. Counts only; the UN files give no causes.
+const PAGE = '/country/timor-leste/population/';
+const un = countryData(tls.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (tls.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const sea = wpp.filter((d: any) => d.subregion === 'South-Eastern Asia');
+const youngest = [...sea].sort((a: any, b: any) => at(a).medianAge - at(b).medianAge)[0];
+const mostKids = [...sea].sort((a: any, b: any) => at(b).fertility - at(a).fertility)[0];
+assertClaim(sea.length === 11, 'eleven countries in the subregion');
+assertClaim(youngest.iso3 === 'TLS' && mostKids.iso3 === 'TLS', 'lowest median age and highest fertility in South-Eastern Asia');
+assertClaim(dec(c.fertility, 2) !== dec(at(sea.find((d: any) => d.iso3 === 'KHM')).fertility, 2), 'rounded fertility differs from the runner-up');
+
+// 1998–2000 dip
+const lostShare = 1 - y[2000].population / y[1998].population;
+assertClaim(lostShare > 0.2 && lostShare < 0.22, 'about a fifth lower, mid-1998 to mid-2000');
+assertClaim(y[1999].population < y[1998].population && y[2000].population < y[1999].population && y[2001].population > y[2000].population, 'two lower mid-years, 1999 and 2000');
+assertClaim(un.years.filter((r) => r.year > 1950 && r.year <= CURRENT_YEAR).every((r) => r.population >= y[r.year - 1].population || r.year === 1999 || r.year === 2000), 'no other mid-year fall up to now');
+const back = un.years.find((r) => r.year > 1998 && r.population > y[1998].population)!;
+assertClaim(back.year === 2005, 'back above 1998 in 2005');
+const returnIn = y[2000].netMigrants + y[2001].netMigrants + y[2002].netMigrants;
+assertClaim(y[1999].netMigrants < 0 && [2000, 2001, 2002].every((n) => y[n].netMigrants > 0), 'outflow 1999, inflows 2000–2002');
+
+// 1970s life expectancy
+const le78 = [...wpp].sort((a: any, b: any) => at(a, 1978).lifeExpectancy - at(b, 1978).lifeExpectancy).slice(0, 2).map((d: any) => d.iso3).join();
+assertClaim(le78 === 'KHM,TLS', 'second-lowest life expectancy in 1978');
+const leLow = un.years.filter((r) => r.year <= 1990).reduce((a, b) => (b.lifeExpectancy < a.lifeExpectancy ? b : a));
+assertClaim(leLow.year === 1978, 'lowest life expectancy in 1978');
+assertClaim(y[1999].lifeExpectancy < y[1998].lifeExpectancy && y[1999].lifeExpectancy < y[2000].lifeExpectancy, 'second trough 1999');
+
+// future
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2076, 'UN projection peak 2076');
+const sub21 = un.years.find((r) => r.fertility < 2.1)!;
+assertClaim(sub21.year === 2038 && un.years.filter((r) => r.year >= 2038).every((r) => r.fertility < 2.1), 'below 2.1 from 2038');
+assertClaim(c.births > 3 * c.deaths, 'births more than three times deaths');
+
+const title = `Timor-Leste Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Youngest in South-East Asia | AtlasFigures`;
+const description = `Timor-Leste (East Timor) has ${millions(c.population)} people this year by UN data; half are under ${dec(c.medianAge, 1)}, a younger profile than any South-Eastern Asian neighbour. Charts cover the 1998–2000 dip and a UN projection peak in ${peak.year}.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: tls.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: millionsShort(c.population) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Births this year', value: int(c.births) },
+];
+
+const rows = displayRows(un.years, tls.tableYears);
+
+const faq = [
+  { q: 'Are East Timor and Timor-Leste one and the same?', a: `Yes. Timor-Leste is how the UN lists the country, and East Timor is its English name; both refer to the state whose capital is Dili, home to ${millions(c.population)} people by the UN's ${CURRENT_YEAR} estimate.` },
+  { q: 'What is the yearly birth total in Timor-Leste?', a: `Around ${int(c.births)} in ${CURRENT_YEAR}, against roughly ${int(c.deaths)} deaths, so births run at more than three times the death toll.` },
+  { q: 'By how much did the Timorese headcount drop between 1998 and 2000?', a: `By about a fifth: the mid-year total went from ${int(y[1998].population)} to ${int(y[2000].population)}. The 1998 figure was surpassed again in ${back.year}. No cause accompanies these UN numbers.` },
+  { q: 'In what year could Timor-Leste reach its largest size?', a: `${peak.year}, reaching ${millions(peak.population)} along the medium-variant path; the 2100 figure is lower, ${millions(y[2100].population)}.` },
+  { q: 'Is the Timorese population still expanding fast?', a: `It adds about ${pct(c.growthRatePct)} a year in ${CURRENT_YEAR}, roughly ${int(c.change)} people, well below the 2.6–2.8% rates of the early 1990s.` },
+];
+assertClaim(y[1991].growthRatePct >= 2.6 && y[1994].growthRatePct <= 2.8 && [1991, 1992, 1993, 1994].every((n) => y[n].growthRatePct >= 2.6 && y[n].growthRatePct < 2.85), 'early 1990s growth 2.6–2.8%');
+
+const schema = countrySchema({
+  page: PAGE, slug: tls.slug, name: tls.name, wikipedia: tls.wikipedia,
+  headline: `Timor-Leste's ${millions(c.population)}: South-Eastern Asia's youngest median age; a dip from 1998 to 2000; a UN projection peak in ${peak.year}`,
+  description,
+  datasetName: 'Timor-Leste (East Timor) population and life expectancy, 1950–2100',
+  datasetDescription: `Mid-year population of Timor-Leste for selected years from 1950 to ${CURRENT_YEAR}, including 1973–1978 and 1998–2002, carried on along the medium-variant path to 2100, plus births per woman, median age, persons per km², net migration, global rank and the urban percentage (national definition, through 2050).`,
+  temporalCoverage: '1950/2100',
+  published: tls.published, updated: tls.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Timor-Leste"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: 'Timor-Leste', href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Timor-Leste (East Timor): South-East Asia's most youthful people</h1>
+        <LiveCounter
+          label="Timor-Leste: residents by the UN model"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Runs forward from the UN World Population Prospects 2024 mid-${CURRENT_YEAR} value, gaining roughly ${int(c.change / 365)} each day`}
+        />
+        <p class="answer">
+          Timor-Leste, widely known as East Timor, stands at <strong>{millions(c.population)}</strong> Timorese in UN data for {CURRENT_YEAR}, with half aged under <strong>{dec(c.medianAge, 1)}</strong>: no South-Eastern Asian neighbour has a younger midpoint.
+        </p>
+        <div class="dates"><span>Updated <time datetime={tls.updated}>{longDate(tls.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Timor-Leste" code="tl" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How young is Timor-Leste next to its South-East Asian neighbours?</h2>
+          <p>Younger than any of them. Its median age of {dec(c.medianAge, 1)} years and its {dec(c.fertility, 2)} births per woman are, respectively, the lowest and the highest among the {sea.length} South-Eastern Asian countries the UN lists for {CURRENT_YEAR}. Cradles still far outpace coffins: about {int(c.births)} births this year against some {int(c.deaths)} deaths. Dili is the capital, and {pct(c.urbanPct!)} of Timorese dwell in localities the country's own yardstick counts as urban.</p>
+        </div>
+        <LineChart
+          title="Timor-Leste headcount since 1950, with the 1999–2000 notch"
+          subtitle="Persons at 1 July each year; the UN projection is dashed."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>How deep was the Timorese dip of 1998–2000?</h2>
+          <p>A sharp notch in an otherwise rising line. The 1 July total slipped from {int(y[1998].population)} in 1998 to {int(y[2000].population)} in 2000, roughly a fifth lower, the only years before now in which the mid-year count went down. Net migration for 1999 stands at minus {int(-y[1999].netMigrants)}; the three following years show net inflows adding up to {int(returnIn)}. The total passed its 1998 mark again in {back.year}. The UN tables carry the counts but no explanation.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Did Timorese life expectancy collapse in the late 1970s?</h2>
+          <p>In the UN reconstruction it did: from {dec(y[1973].lifeExpectancy, 1)} years in 1973 down to {dec(y[1978].lifeExpectancy, 1)} in 1978, a level that only Cambodia undercut anywhere in the world that year. It was back to {dec(y[1980].lifeExpectancy, 1)} by 1980; today the figure is {dec(c.lifeExpectancy, 1)}. These are modelled estimates; the files do not attribute them to any event.</p>
+        </div>
+        <LineChart
+          title="Timorese lifespans at birth, 1950–2050"
+          subtitle="Two troughs stand out, 1978 and 1999; later years are UN projection (dashed)."
+          points={rows.filter((r) => r.year <= 2050).map((r) => ({ x: r.year, y: Math.round(y[r.year].lifeExpectancy * 10) / 10, projection: r.projection }))}
+          unit="years"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>When might Timor-Leste's growth run out?</h2>
+          <p>Not for half a century, on the medium variant. Fertility is expected to dip under 2.1 in {sub21.year}, yet the momentum of a young population carries the total up to {millions(peak.population)} by its {peak.year} crest; 2100 then shows {millions(y[2100].population)}.</p>
+        </div>
+        <RelatedPages iso3={tls.iso3} name={tls.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Selected Timorese years, from the 1973 slump to the 2076 crest"
+          subtitle="Rows picked to show both troughs, the 2038 fertility turn and the projected 2076 high."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${tls.slug}-population.csv`)}
+          csvName={`${tls.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Timor-Leste in brief: readers' questions</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{tls.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={tls.published}>{longDate(tls.published)}</time> · Updated <time datetime={tls.updated}>{longDate(tls.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl('Timor-Leste population', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Timor-Leste" code="tl" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

@@ -1,0 +1,223 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import mus from '../../../data/countries/mauritius.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: the most densely settled African country
+// above one million people in every year since 1950; peak 2015, lower at mid-year every year since; net departures
+// every year from 1987 to 2100; fertility the lowest of any African country or area every year since 2008, under
+// 2.1 since 1997; highest median age of African countries above one million; 2100 projection under half of today.
+const PAGE = '/country/mauritius/population/';
+const un = countryData(mus.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (mus.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const africa = wpp.filter((d: any) => d.region === 'Africa');
+const af1m = africa.filter((d: any) => at(d).population >= 1e6);
+const densest = (n: number) => [...af1m].sort((a: any, b: any) => at(b, n).densityPerKm2 - at(a, n).densityPerKm2)[0].iso3;
+assertClaim(un.years.filter((r) => r.year <= CURRENT_YEAR).every((r) => densest(r.year) === 'MUS'), 'densest African 1M+ country every year 1950–2026');
+const denser = africa.filter((d: any) => at(d).densityPerKm2 > c.densityPerKm2).map((d: any) => d.iso3);
+assertClaim(denser.join() === 'MYT' && at(africa.find((d: any) => d.iso3 === 'MYT')).population < 1e6, 'only Mayotte (under a million) is denser');
+
+const peak = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2015, 'peak 2015');
+assertClaim(un.years.filter((r) => r.year >= 2016).every((r) => r.population < y[r.year - 1].population), 'lower at mid-year every year from 2016 to 2100');
+assertClaim(un.years.filter((r) => r.year >= 1987).every((r) => r.netMigrants < 0) && y[1986].netMigrants > 0, 'net departures every year 1987–2100');
+assertClaim(y[2022].naturalChange < 0 && y[2023].naturalChange > 0 && y[2024].naturalChange > 0 && un.years.filter((r) => r.year >= 2025).every((r) => r.naturalChange < 0) && un.years.filter((r) => r.year < 2022).every((r) => r.naturalChange > 0), 'deaths over births in 2022 and every year from 2025');
+
+const lowestTfr = (n: number) => [...africa].sort((a: any, b: any) => at(a, n).fertility - at(b, n).fertility)[0].iso3;
+assertClaim(un.years.filter((r) => r.year >= 2008).every((r) => lowestTfr(r.year) === 'MUS') && lowestTfr(2007) !== 'MUS', 'lowest fertility in Africa every year since 2008');
+assertClaim(un.years.filter((r) => r.year >= 1997).every((r) => r.fertility < 2.1) && y[1996].fertility >= 2.1, 'below 2.1 since 1997');
+assertClaim([...af1m].sort((a: any, b: any) => at(b).medianAge - at(a).medianAge)[0].iso3 === 'MUS', 'oldest median age among African 1M+ countries');
+const left = y[2100].population / c.population;
+assertClaim(left > 0.45 && left < 0.5, '2100 under half of today');
+assertClaim(y[2100].population > y[1950].population, '2100 still above 1950');
+assertClaim(y[1950].fertility > 6, 'six-plus children in 1950');
+
+const title = `Mauritius Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Crowded Isle Past Its Peak | AtlasFigures`;
+const description = `Mauritius: ${millions(c.population)} islanders as of ${CURRENT_YEAR} (UN estimate) and ${int(c.densityPerKm2)} per km², the densest African country above a million. Its total has eased every year since a ${peak.year} high.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: mus.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: millionsShort(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+];
+
+const rows = displayRows(un.years, mus.tableYears);
+
+const faq = [
+  { q: 'Is Mauritius the most crowded country in Africa?', a: `Among African nations above one million residents, yes, and it has held that place in every year since 1950. Its ${int(c.densityPerKm2)} people per km² are exceeded in Africa only by Mayotte, an area of under a million.` },
+  { q: 'When did the Mauritian population start to fall?', a: `The ${peak.year} count was the high point; this year's is ${int(peak.population - c.population)} lower. Every 1 July figure from 2016 on comes in lower than its predecessor, a run the UN projects through 2100.` },
+  { q: 'How low is Mauritian fertility next to the rest of Africa?', a: `Lower than anywhere else on the continent: ${dec(c.fertility, 2)} as this year's total fertility, the minimum among African countries and areas, a position Mauritius has held since 2008.` },
+  { q: 'Is migration taking people away from Mauritius?', a: `On balance, yes, in each year since 1987; for ${CURRENT_YEAR} the net outflow is ${int(-c.netMigrants)}. The series does not record why.` },
+  { q: 'What population does the UN foresee for Mauritius in 2100?', a: `About ${int(Math.round(y[2100].population / 1e3))} thousand, under half of the present figure, with half the islanders aged over ${dec(y[2100].medianAge, 1)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: mus.slug, name: mus.name, wikipedia: mus.wikipedia,
+  headline: `Mauritius at ${millions(c.population)}: ${int(c.densityPerKm2)} people per km², Africa's densest million-plus country; shrinking since ${peak.year}`,
+  description,
+  datasetName: 'Mauritius population, density and fertility, 1950–2100',
+  datasetDescription: `Mauritian mid-year totals for picked years from 1950, including 1986–1987, 1996–1997 and 2015–2016, followed by the medium-variant outlook to 2100; also net migration, rank in the world, persons per km², fertility, median years and the urban share on the national definition (to 2050).`,
+  temporalCoverage: '1950/2100',
+  published: mus.published, updated: mus.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Mauritius"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: 'Mauritius', href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Mauritius: Africa's most densely settled million-plus nation, now slowly shrinking</h1>
+        <LiveCounter
+          label="Mauritius: islanders by UN estimate"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Counts down from the UN World Population Prospects 2024 figure for 1 July ${CURRENT_YEAR}, about ${int(-c.change / 365)} fewer each day`}
+        />
+        <p class="answer">
+          Mauritius squeezes <strong>{millions(c.population)}</strong> people (UN, {CURRENT_YEAR}) into its land at <strong>{int(c.densityPerKm2)}</strong> per km²; its numbers have slipped each year since peaking in {peak.year}.
+        </p>
+        <div class="dates"><span>Updated <time datetime={mus.updated}>{longDate(mus.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Mauritius" code="mu" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Just how densely populated is Mauritius?</h2>
+          <p>More so than any other African nation above the million mark, and that has been true in each year of the UN series since 1950. Some {millions(c.population)} residents share {int(un.landAreaKm2)} km², giving {int(c.densityPerKm2)} per km² today, up from {int(y[1950].densityPerKm2)} in 1950. Across all African countries and areas only Mayotte, with fewer than a million inhabitants, is packed more tightly.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Since when has the Mauritian population been falling?</h2>
+          <p>Since {peak.year}, its high point (the {CURRENT_YEAR} total is {int(peak.population - c.population)} lower). From 2016 every mid-year total has been below the one before, and the UN medium variant extends the decline all the way to 2100. Two currents feed it: emigration has outweighed immigration in every year since 1987, while deaths outnumbered births in 2022 and are projected to do so again in every year from 2025.</p>
+        </div>
+        <LineChart
+          title="Mauritian population from 1950, peak in 2015, projection to 2100"
+          subtitle="Mid-year totals; the slide after 2015 continues in the dashed UN projection."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Does Mauritius have Africa's lowest fertility rate?</h2>
+          <p>It does: {dec(c.fertility, 2)} births per woman, the least of all African countries and areas in the UN data, and the lowest on the continent in each year since 2008. The rate has stayed below the 2.1 replacement mark since 1997, having been {dec(y[1950].fertility, 2)} in 1950. A median age of {dec(c.medianAge, 1)} makes Mauritius the oldest of Africa's million-plus countries by that measure.</p>
+        </div>
+        <LineChart
+          title="Mauritian fertility since 1950, children per woman"
+          subtitle="From six-plus children to Africa's lowest level; dashed segment is projected."
+          points={rows.map((r) => ({ x: r.year, y: Math.round(y[r.year].fertility * 100) / 100, projection: r.projection }))}
+          unit="births per woman"
+          refLine={{ y: 2.1, label: 'replacement, 2.1' }}
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>How many people might Mauritius have in 2100?</h2>
+          <p>Around {int(Math.round(y[2100].population / 1e3))} thousand, below half the current count yet still a little above the {int(Math.round(y[1950].population / 1e3))} thousand of 1950. Along the way the UN has {millions(y[2050].population)} for 2050, and the median age climbing to {dec(y[2100].medianAge, 1)} by the century's end.</p>
+        </div>
+        <RelatedPages iso3={mus.iso3} name={mus.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Mauritius rows: the 1987 and 1997 turning points and the 2015 peak"
+          subtitle="Pairs of years bracket each shift: net migration in 1986–87, fertility in 1996–97, the total in 2015–16."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${mus.slug}-population.csv`)}
+          csvName={`${mus.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Quick Mauritius answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{mus.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={mus.published}>{longDate(mus.published)}</time> · Updated <time datetime={mus.updated}>{longDate(mus.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl('Mauritius population', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Mauritius" code="mu" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

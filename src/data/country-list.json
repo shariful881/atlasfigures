@@ -835,9 +835,11 @@
    "unSubregion": "Western Asia",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Nicosia",
+   "demonym": "Cypriot",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "CZE",
@@ -1030,9 +1032,11 @@
    "unSubregion": "Northern Europe",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Tallinn",
+   "demonym": "Estonian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SWZ",
@@ -1044,9 +1048,11 @@
    "unSubregion": "Southern Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Mbabane",
+   "demonym": "Swazi",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "ETH",
@@ -2119,9 +2125,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Port Louis",
+   "demonym": "Mauritian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MYT",
@@ -3398,9 +3406,11 @@
    "unSubregion": "South-Eastern Asia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Dili",
+   "demonym": "Timorese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "TGO",
