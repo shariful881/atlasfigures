@@ -1,0 +1,496 @@
+---
+// Hexagon world map (task 201). Server-rendered SVG in the default lens, so the first view needs no script; the
+// script (bundled, deferred) adds lenses, hover tooltip, tap/click card, zoom and pan (mouse, touch, keyboard),
+// minimap, search and Share. Figures for the tooltip and card are read from the HTML table on the page
+// (#hw-table), so the map can never show a number the table does not. Artwork is original (procedural hexagons).
+import { hexWorld, LENS_ORDER, PLAIN, NO_DATA, UNLISTED } from '../lib/hexmap';
+import { CURRENT_YEAR } from '../lib/figures';
+import { path } from '../site';
+import Icon from './Icon.astro';
+
+const hw = hexWorld();
+const { W, H } = hw;
+const L0 = hw.lenses[0];
+const onMap = hw.places.filter((p) => p.path);
+const fill0 = (p: (typeof onMap)[number]) => (p.cls.pop == null ? NO_DATA : L0.colors[p.cls.pop]);
+const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
+---
+<section class="hexworld" data-hexworld data-w={W} data-h={H} data-plain={PLAIN.join(' ')} data-nodata={NO_DATA} aria-labelledby="hw-title">
+  <p id="hw-title" class="visually-hidden">Hexagon world map with {hw.lenses.length} lenses</p>
+  <div class="hw-yield">
+    <div class="hw-turn">
+      <span class="hw-who" data-who>World</span>
+      <span class="hw-turnlbl">Turn {CURRENT_YEAR}</span>
+    </div>
+    <ul class="hw-chips" aria-label="Figures for the world; pick one to colour the map by it">
+      {hw.lenses.map((l) => (
+        <li>
+          <button type="button" class="hw-chip" data-lens-btn={l.key} aria-pressed={l.key === L0.key ? 'true' : 'false'}>
+            <span class="k">{l.short}</span>
+            <span class="v" data-yv={l.key} data-world={l.world.text}>{l.world.text}</span>
+            <span class="y" data-yy={l.key}>{l.year}{l.projection ? ', UN projection' : ''}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="hw-reset" data-reset hidden>Back to world</button>
+  </div>
+
+  <div class="hw-frame" data-frame>
+    <svg class="hw-map" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`World map in ${onMap.length} hexagon groups, coloured by ${L0.label.toLowerCase()} (${L0.year}). The same figures are in the table below the map.`} data-svg>
+      <defs>
+        <pattern id="hw-sea" width="14" height="24" patternUnits="userSpaceOnUse"><path d="M7 0L14 4V12L7 16L0 12V4ZM7 16V24" fill="none" stroke="#b9d4e1" stroke-width="1" /></pattern>
+      </defs>
+      <rect class="hw-sea0" x={-W} y={-H} width={W * 3} height={H * 3} />
+      <rect fill="url(#hw-sea)" x={-W} y={-H} width={W * 3} height={H * 3} />
+      <g id="hw-land">
+        {hw.unlisted && <path class="hw-unl" d={hw.unlisted} fill={UNLISTED} data-unl />}
+        {onMap.map((p) => <path class="hw-c" d={p.path} fill={fill0(p)} data-iso3={p.iso3} data-c={LENS_ORDER.map((k) => p.cls[k] ?? '-').join('')} data-p={p.plain} />)}
+        <path class="hw-borders" d={hw.borders} />
+      </g>
+      <path class="hw-sel" d="" data-sel />
+      <g class="hw-labels" aria-hidden="true">
+        {labels.map((p) => <text x={p.label!.x} y={p.label!.y} font-size={p.label!.fs} data-fs={p.label!.fs} class={p.label!.big ? 'lb' : 'ls'}>{p.name}</text>)}
+      </g>
+    </svg>
+
+    <div class="hw-tools">
+      <div class="hw-search" role="search">
+        <label class="visually-hidden" for="hw-q">Find a country or area on the map</label>
+        <input id="hw-q" type="search" placeholder="Find a country" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hw-opts" aria-autocomplete="list" data-q />
+        <ul id="hw-opts" class="hw-opts" role="listbox" aria-label="Matching countries and areas" hidden data-opts></ul>
+      </div>
+      <button type="button" class="hw-btn" data-share aria-label="Share this map view"><Icon name="share" /></button>
+    </div>
+    <div class="hw-zoom" role="group" aria-label="Zoom the map">
+      <button type="button" class="hw-btn" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" class="hw-btn" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" class="hw-btn" data-zoom="reset" aria-label="Show the whole world">⟲</button>
+    </div>
+
+    <div class="hw-mini" aria-hidden="true" data-mini>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><rect class="hw-sea0" width={W} height={H} /><use href="#hw-land" /><rect class="hw-view" x="0" y="0" width={W} height={H} data-view /></svg>
+    </div>
+
+    <button type="button" class="hw-lens-open" data-lens-open aria-expanded="false" aria-controls="hw-lenses">Lenses · <span data-lens-name>{L0.label}</span></button>
+    <div class="hw-lenses" id="hw-lenses" data-lenses>
+      <p class="hw-lh">Lenses <button type="button" class="hw-lclose" data-lens-close aria-label="Close lenses">×</button></p>
+      <div class="hw-lbtns" role="group" aria-label="Colour the map by">
+        <button type="button" data-lens-btn="plain" aria-pressed="false">Countries</button>
+        {hw.lenses.map((l) => <button type="button" data-lens-btn={l.key} aria-pressed={l.key === L0.key ? 'true' : 'false'}>{l.label}</button>)}
+      </div>
+      <div class="hw-legend" data-legend="plain" hidden>
+        <p class="hw-lt">Countries and areas</p>
+        <p class="hw-ls">Plain colours, no figures: each country or area differs from its neighbours.</p>
+      </div>
+      {hw.lenses.map((l) => (
+        <div class="hw-legend" data-legend={l.key} data-n={l.n} data-href={path(l.href)} data-label={l.label} data-year={l.year} hidden={l.key !== L0.key}>
+          <p class="hw-lt">{l.label}, {l.year}{l.projection ? ' (UN projection)' : ''}</p>
+          <ul>
+            {l.legend.map((g) => <li><span class="sw" style={`background:${g.color}`} data-col={g.color}></span>{g.label} <span class="ct">({g.count})</span></li>)}
+            <li><span class="sw" style={`background:${NO_DATA}`}></span>No figure</li>
+          </ul>
+          <p class="hw-ls">{l.unit} · Source: <a href={l.sourceUrl}>{l.source}</a></p>
+        </div>
+      ))}
+    </div>
+
+    <div class="hw-tip" data-tip hidden></div>
+    <div class="hw-card" data-card role="dialog" aria-modal="false" aria-labelledby="hw-card-name" hidden>
+      <button type="button" class="hw-x" data-close aria-label="Close">×</button>
+      <p class="hw-cn" id="hw-card-name" data-cname></p>
+      <dl data-cvals></dl>
+      <p class="hw-clinks" data-clinks></p>
+    </div>
+    <p class="hw-status visually-hidden" role="status" aria-live="polite" data-status></p>
+  </div>
+  <p class="hw-hint">Drag to move the map; zoom with + and −, a double click, a pinch or Ctrl + scroll. Click or tap a country for its figures, or find it by name. On a keyboard, focus the map and use the arrow keys, + and −.</p>
+</section>
+
+<style>
+  .hexworld { --sea: #cfe4ee; margin: 18px 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .hw-yield { display: flex; align-items: stretch; gap: 10px; padding: 10px 12px; background: var(--ocean); color: #fff; }
+  .hw-turn { display: flex; flex-direction: column; justify-content: center; min-width: 92px; padding-right: 10px; border-right: 1px solid rgba(255,255,255,.18); }
+  .hw-who { font-weight: 800; font-size: 1rem; line-height: 1.2; }
+  .hw-turnlbl { font-size: .75rem; color: #c9dbe6; }
+  .hw-chips { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .hw-chips::-webkit-scrollbar { display: none; }
+  .hw-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 104px; height: 100%; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+  .hw-chip:hover { background: rgba(255,255,255,.14); }
+  .hw-chip[aria-pressed="true"] { background: #fff; color: var(--ocean); border-color: #fff; }
+  .hw-chip .k { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .85; }
+  .hw-chip .v { font-size: 1rem; font-weight: 800; white-space: nowrap; }
+  .hw-chip .y { font-size: .7rem; opacity: .8; white-space: nowrap; }
+  .hw-reset { align-self: center; border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: var(--ocean); font: 600 .85rem var(--font); cursor: pointer; white-space: nowrap; }
+
+  .hw-frame { position: relative; aspect-ratio: 16 / 8.2; max-height: 78vh; min-height: 420px; width: 100%; background: var(--sea); touch-action: pan-y; overflow: hidden; outline-offset: -3px; }
+  .hw-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .hw-map.dragging { cursor: grabbing; }
+  .hw-sea0 { fill: var(--sea); }
+  .hw-c { stroke: rgba(255,255,255,.6); stroke-width: 1.1; stroke-linejoin: round; transition: fill .25s; }
+  .hw-c:hover { filter: brightness(1.06); }
+  .hw-unl { stroke: rgba(255,255,255,.6); stroke-width: 1.1; }
+  .hw-borders { fill: none; stroke: #4b5d6b; stroke-opacity: .75; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+  .hw-sel { fill: rgba(255,255,255,.18); stroke: var(--ocean); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+  .hw-labels text { font-family: var(--font); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; fill: #1d3346; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+  .hw-labels .ls { display: none; }
+  .hw-frame.z2 .hw-labels .ls { display: inline; }
+
+  .hw-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ocean); font: 700 1.15rem/1 var(--font); cursor: pointer; box-shadow: 0 2px 8px rgba(18,59,90,.12); }
+  .hw-btn:hover { background: var(--water-2); }
+  .hw-btn :global(svg) { width: 20px; height: 20px; }
+  .hw-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 3; }
+  .hw-search { position: relative; }
+  .hw-search input { width: 220px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font: 500 .95rem var(--font); color: var(--text); box-shadow: 0 2px 8px rgba(18,59,90,.12); }
+  .hw-opts { position: absolute; top: 44px; left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(18,59,90,.18); max-height: 260px; overflow-y: auto; }
+  .hw-opts li { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: .92rem; color: var(--ocean); }
+  .hw-opts li[aria-selected="true"], .hw-opts li:hover { background: var(--water-2); }
+  .hw-zoom { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+
+  .hw-mini { position: absolute; left: 12px; bottom: 12px; width: 200px; aspect-ratio: var(--mini-ar, 2.2); border-radius: 10px; overflow: hidden; border: 2px solid var(--surface); box-shadow: 0 2px 10px rgba(18,59,90,.2); background: var(--sea); z-index: 2; cursor: pointer; touch-action: none; }
+  .hw-mini svg { width: 100%; height: 100%; display: block; }
+  .hw-view { fill: rgba(18,59,90,.1); stroke: var(--live); stroke-width: 14; vector-effect: non-scaling-stroke; }
+  .hw-mini .hw-view { stroke-width: 2; }
+
+  .hw-lenses { position: absolute; right: 12px; bottom: 12px; width: 236px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 8px; box-shadow: 0 4px 18px rgba(18,59,90,.16); z-index: 3; }
+  .hw-lh { margin: 0 0 6px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .hw-lbtns { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hw-lbtns button { border: 1px solid var(--line); background: var(--surface); color: var(--ocean); border-radius: 999px; padding: 2px 9px; font: 600 .74rem var(--font); cursor: pointer; min-height: 28px; }
+  .hw-lbtns button[aria-pressed="true"] { background: var(--ocean); color: #fff; border-color: var(--ocean); }
+  .hw-legend { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .hw-legend[hidden] { display: none; }
+  .hw-lt { margin: 0 0 4px; font-weight: 700; font-size: .85rem; color: var(--ocean); }
+  .hw-legend ul { list-style: none; margin: 0; padding: 0; font-size: .74rem; color: var(--text-2); }
+  .hw-legend li { display: flex; align-items: center; gap: 6px; line-height: 1.4; }
+  .hw-legend .sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(18,59,90,.15); flex: none; }
+  .hw-legend .ct { color: #4f5c67; }
+  .hw-ls { margin: 4px 0 0; font-size: .74rem; color: #4f5c67; line-height: 1.35; }
+  .hw-lens-open, .hw-lclose { display: none; }
+
+  .hw-tip { position: absolute; z-index: 4; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: var(--ocean); color: #fff; font-size: .85rem; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 14px rgba(18,59,90,.25); }
+  .hw-tip :global(b) { display: block; }
+  .hw-card { position: absolute; left: 64px; top: 12px; width: 290px; max-height: calc(100% - 24px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 10px; box-shadow: 0 8px 26px rgba(18,59,90,.22); z-index: 5; }
+  .hw-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: none; font-size: 1.4rem; color: var(--text-2); cursor: pointer; border-radius: 50%; }
+  .hw-cn { margin: 0 30px 6px 0; font-weight: 800; color: var(--ocean); font-size: 1.1rem; line-height: 1.2; }
+  .hw-card dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: .84rem; line-height: 1.3; }
+  .hw-card :global(dt) { color: var(--text-2); }
+  .hw-card :global(dd) { margin: 0; text-align: right; font-weight: 700; color: var(--ocean); white-space: nowrap; }
+  .hw-card :global(dd small) { display: block; font-weight: 500; font-size: .74rem; color: #4f5c67; }
+  .hw-card :global(.on) { color: var(--contour); }
+  .hw-clinks { margin: 8px 0 0; font-size: .84rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .hw-hint { margin: 0; padding: 8px 14px 10px; font-size: .8rem; color: #4f5c67; border-top: 1px solid var(--line); }
+
+  @media (max-width: 767px) {
+    .hexworld { margin: 12px -4px 8px; border: 0; border-radius: var(--r-lg); }
+    .hw-yield { padding: 8px; gap: 8px; flex-wrap: wrap; }
+    .hw-turn { min-width: 0; flex-direction: row; align-items: baseline; gap: 8px; border-right: 0; padding-right: 0; width: 100%; }
+    .hw-chip { min-width: 96px; padding: 5px 8px; }
+    .hw-chip .v { font-size: .92rem; }
+    .hw-reset { position: absolute; right: 8px; top: 8px; padding: 4px 10px; font-size: .78rem; }
+    .hw-yield { position: relative; }
+    .hw-frame { aspect-ratio: auto; height: min(68svh, 560px); min-height: 380px; max-height: none; }
+    .hw-tools { top: 8px; right: 8px; left: 8px; }
+    .hw-search { flex: 1; }
+    .hw-search input { width: 100%; height: 44px; font-size: 16px; }
+    .hw-btn { width: 44px; height: 44px; }
+    .hw-zoom { top: 60px; right: 8px; left: auto; }
+    .hw-mini { width: 112px; left: 8px; bottom: 56px; }
+    .hw-lens-open { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 44px; border: 0; border-radius: 12px; background: var(--ocean); color: #fff; font: 700 .92rem var(--font); z-index: 3; box-shadow: 0 2px 10px rgba(18,59,90,.25); }
+    .hw-lenses { display: none; left: 0; right: 0; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding: 14px 14px 12px; max-height: 75%; overflow-y: auto; z-index: 6; }
+    .hw-frame.lens-open .hw-lenses { display: block; background: var(--surface); }
+    .hw-lh { display: flex; justify-content: space-between; align-items: center; }
+    .hw-lclose { display: block; width: 40px; height: 40px; margin: -10px -8px -10px 0; border: 0; background: none; font-size: 1.5rem; color: var(--text-2); cursor: pointer; }
+    .hw-lbtns button { min-height: 40px; padding: 6px 12px; font-size: .85rem; }
+    .hw-card { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 70%; border-radius: 18px 18px 0 0; z-index: 7; }
+    .hw-tip { display: none; }
+    .hw-hint { font-size: .78rem; }
+  }
+</style>
+
+<script>
+  type Lens = { key: string; label: string; year: string; n: string; href: string; colors: string[] };
+  const root = document.querySelector<HTMLElement>('[data-hexworld]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const W = Number(root.dataset.w), H = Number(root.dataset.h);
+    const PLAIN = (root.dataset.plain ?? '').split(' '), NODATA = root.dataset.nodata ?? '#ccc';
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const frame = $('[data-frame]'), svg = $<SVGSVGElement>('[data-svg]'), tip = $('[data-tip]'), card = $('[data-card]');
+    const selPath = $<SVGPathElement>('[data-sel]'), view = $<SVGRectElement>('[data-view]'), mini = $('[data-mini]');
+    const status = $('[data-status]');
+    const cells = Array.from(root.querySelectorAll<SVGPathElement>('path[data-iso3]'));
+    const pathOf = new Map(cells.map((p) => [p.dataset.iso3!, p]));
+    const ORDER = ['pop', 'dens', 'gdppc', 'co2pc', 'net', 'forest'];
+    const lenses = new Map<string, Lens>();
+    root.querySelectorAll<HTMLElement>('[data-legend][data-n]').forEach((el) => lenses.set(el.dataset.legend!, {
+      key: el.dataset.legend!, label: el.dataset.label!, year: el.dataset.year!, n: el.dataset.n!, href: el.dataset.href!,
+      colors: Array.from(el.querySelectorAll<HTMLElement>('[data-col]')).map((s) => s.dataset.col!),
+    }));
+
+    // Figures from the HTML table (same numbers as the page shows)
+    type Row = { iso3: string; name: string; href: string | null; t: Record<string, string>; r: Record<string, string> };
+    const rows = new Map<string, Row>();
+    document.querySelectorAll<HTMLTableRowElement>('#hw-table tbody tr[data-iso3]').forEach((tr) => {
+      const th = tr.querySelector('th')!, a = th.querySelector('a');
+      const t: Record<string, string> = {}, r: Record<string, string> = {};
+      tr.querySelectorAll<HTMLElement>('td[data-k]').forEach((td) => { t[td.dataset.k!] = td.textContent!.trim(); r[td.dataset.k!] = td.dataset.r ?? ''; });
+      rows.set(tr.dataset.iso3!, { iso3: tr.dataset.iso3!, name: th.textContent!.trim(), href: a?.getAttribute('href') ?? null, t, r });
+    });
+    const shown = (k: string, txt: string) => {
+      if (!txt || txt === '–') return '—';
+      if (k === 'pop') { const v = Number(txt.replace(/,/g, '')); return v >= 1e9 ? `${(v / 1e9).toFixed(2)} billion` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : `${txt} people`; }
+      if (k === 'dens') return `${txt} per km²`;
+      if (k === 'co2pc') return `${txt} t`;
+      return txt;
+    };
+    const ordinal = (n: number) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+    // ---------- lens ----------
+    let lens = 'pop';
+    function setLens(k: string, announce = true) {
+      lens = k;
+      const idx = ORDER.indexOf(k), L = lenses.get(k);
+      for (const p of cells) {
+        if (k === 'plain') { p.setAttribute('fill', PLAIN[Number(p.dataset.p)] ?? PLAIN[0]); continue; }
+        const c = p.dataset.c!.charAt(idx);
+        p.setAttribute('fill', c === '-' ? NODATA : L!.colors[Number(c)]);
+      }
+      root.querySelectorAll<HTMLElement>('[data-lens-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lensBtn === k)));
+      root.querySelectorAll<HTMLElement>('[data-legend]').forEach((g) => { g.hidden = g.dataset.legend !== k; });
+      $('[data-lens-name]').textContent = k === 'plain' ? 'Countries' : L!.label;
+      if (sel) showCard(sel);
+      if (announce) status.textContent = `Map coloured by ${k === 'plain' ? 'country' : L!.label.toLowerCase()}`;
+    }
+    root.querySelectorAll<HTMLElement>('[data-lens-btn]').forEach((b) => b.addEventListener('click', () => { setLens(b.dataset.lensBtn!); frame.classList.remove('lens-open'); $('[data-lens-open]').setAttribute('aria-expanded', 'false'); }));
+    const lensOpen = $('[data-lens-open]');
+    $('[data-lens-close]').addEventListener('click', () => { frame.classList.remove('lens-open'); lensOpen.setAttribute('aria-expanded', 'false'); lensOpen.focus(); });
+    lensOpen.addEventListener('click', () => { const o = frame.classList.toggle('lens-open'); lensOpen.setAttribute('aria-expanded', String(o)); if (o) hideCard(false); });
+
+    // ---------- view (zoom / pan via viewBox) ----------
+    let vb = { x: 0, y: 0, w: W, h: H };
+    let lastZ = 0;
+    const labelEls = Array.from(root.querySelectorAll<SVGTextElement>('.hw-labels text'));
+    const aspect = () => { const r = frame.getBoundingClientRect(); return r.width / Math.max(1, r.height); };
+    function fit() {
+      // the visible box keeps the frame's shape; never smaller than 1/10 of the world, never far off the map
+      const a = aspect();
+      vb.w = Math.min(Math.max(W, H * a) * 1.8, Math.max(W / 10, vb.w));
+      vb.h = vb.w / a;
+      const mx = Math.max(0, (vb.w - W) / 2) + vb.w * 0.25, my = Math.max(0, (vb.h - H) / 2) + vb.h * 0.25; // a little slack so edges can be pulled clear of the panels
+      vb.x = Math.min(W - vb.w + mx, Math.max(-mx, vb.x));
+      vb.y = Math.min(H - vb.h + my, Math.max(-my, vb.y));
+    }
+    function apply() {
+      fit();
+      svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      frame.classList.toggle('z2', frame.clientWidth / vb.w > (frame.clientWidth < 600 ? 0.6 : 0.95));
+      // labels keep a readable size on screen whatever the zoom: 9–17 px by country size
+      const ppu = frame.clientWidth / vb.w;
+      if (ppu !== lastZ) { lastZ = ppu; const small = frame.clientWidth < 600; labelEls.forEach((t) => { const fs = Number(t.dataset.fs) - 7; t.setAttribute('font-size', ((small ? 7.5 + fs * 0.3 : 9 + fs * 0.45) / ppu).toFixed(1)); }); }
+      view.setAttribute('x', String(Math.max(0, vb.x))); view.setAttribute('y', String(Math.max(0, vb.y)));
+      view.setAttribute('width', String(Math.min(W, vb.w))); view.setAttribute('height', String(Math.min(H, vb.h)));
+    }
+    function home() {
+      const a = aspect();
+      if (a > 1.2) {
+        // wide frame: fit the world into the part not covered by the lens panel on the right
+        const fw = frame.clientWidth, fh = frame.clientHeight, panel = fw >= 768 ? 290 : 0;
+        const k = Math.max(W / Math.max(200, fw - panel - 24), H / fh);
+        vb = { w: fw * k, h: fh * k, x: (W - (fw - panel) * k) / 2, y: 0 };
+        vb.y = (H - vb.h) / 2;
+      }
+      else { // tall phone frame: full height, centred on Africa and Europe; drag sideways for the rest
+        vb = { x: 0, y: 0, w: H * a, h: H }; vb.x = W * 0.53 - vb.w / 2;
+      }
+      apply();
+    }
+    function zoom(f: number, cx?: number, cy?: number) {
+      if (cx == null || cy == null) { cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
+      const nw = vb.w / f, k = nw / vb.w;
+      vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.w = nw; vb.h = nw / aspect(); apply();
+    }
+    const toSvg = (cx: number, cy: number) => { const r = svg.getBoundingClientRect(); return { x: vb.x + (cx - r.left) / r.width * vb.w, y: vb.y + (cy - r.top) / r.height * vb.h }; };
+    function focusOn(iso3: string) {
+      const p = pathOf.get(iso3); if (!p) return;
+      const b = p.getBBox(), a = aspect(), pad = 60;
+      let w = Math.max(b.width + pad * 2, (b.height + pad * 2) * a, W / 7);
+      vb = { x: b.x + b.width / 2 - w / 2, y: 0, w, h: w / a };
+      vb.y = b.y + b.height / 2 - vb.h / 2;
+      if (window.matchMedia('(max-width: 767px)').matches) vb.y += vb.h * 0.22; // keep it above the card sheet
+      apply();
+    }
+    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.zoom === 'reset') home(); else zoom(b.dataset.zoom === 'in' ? 1.6 : 1 / 1.6);
+    }));
+    svg.addEventListener('dblclick', (e) => { const p = toSvg(e.clientX, e.clientY); zoom(e.shiftKey ? 1 / 1.8 : 1.8, p.x, p.y); });
+    svg.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return; // plain scrolling keeps scrolling the page
+      e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, p.x, p.y);
+    }, { passive: false });
+    frame.tabIndex = 0;
+    frame.setAttribute('aria-label', 'Hexagon world map. Arrow keys move, plus and minus zoom, 0 shows the whole world, Escape closes the country card.');
+    frame.addEventListener('keydown', (e) => {
+      if (e.target !== frame) return;
+      const step = vb.w * 0.1;
+      const k = e.key;
+      if (k === 'ArrowLeft') vb.x -= step; else if (k === 'ArrowRight') vb.x += step;
+      else if (k === 'ArrowUp') vb.y -= step; else if (k === 'ArrowDown') vb.y += step;
+      else if (k === '+' || k === '=') return zoom(1.4), e.preventDefault();
+      else if (k === '-' || k === '_') return zoom(1 / 1.4), e.preventDefault();
+      else if (k === '0') return home(), e.preventDefault();
+      else if (k === 'Escape') return hideCard(true);
+      else return;
+      e.preventDefault(); apply();
+    });
+
+    // drag to pan, two fingers to pinch, a tap without movement selects
+    const pts = new Map<number, { x: number; y: number }>();
+    let start: { vb: typeof vb; p: { x: number; y: number }[] } | null = null, moved = false, downEl: Element | null = null;
+    const snap = () => ({ vb: { ...vb }, p: Array.from(pts.values()).map((p) => ({ ...p })) });
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      downEl = e.target as Element; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; start = snap();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !start) { if (e.pointerType === 'mouse') hover(e); return; }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const r = svg.getBoundingClientRect(), k = start.vb.w / r.width, now = Array.from(pts.values());
+      if (now.length === 1 && start.p.length === 1) {
+        const dx = now[0].x - start.p[0].x, dy = now[0].y - start.p[0].y;
+        if (!moved && Math.abs(dx) + Math.abs(dy) > 5) { moved = true; svg.classList.add('dragging'); try { svg.setPointerCapture(e.pointerId); } catch {} tip.hidden = true; }
+        if (moved) { vb.x = start.vb.x - dx * k; vb.y = start.vb.y - dy * k; vb.w = start.vb.w; apply(); }
+      } else if (now.length === 2 && start.p.length === 2) {
+        moved = true;
+        const d0 = Math.hypot(start.p[0].x - start.p[1].x, start.p[0].y - start.p[1].y), d1 = Math.hypot(now[0].x - now[1].x, now[0].y - now[1].y);
+        const m0x = (start.p[0].x + start.p[1].x) / 2 - r.left, m0y = (start.p[0].y + start.p[1].y) / 2 - r.top;
+        const m1x = (now[0].x + now[1].x) / 2 - r.left, m1y = (now[0].y + now[1].y) / 2 - r.top;
+        const f = d1 / Math.max(d0, 1), cx = start.vb.x + m0x * k, cy = start.vb.y + m0y * k;
+        vb.w = start.vb.w / f; vb.x = cx - m1x * k / f; vb.y = cy - m1y * k / f; apply();
+      }
+    });
+    const end = (e: PointerEvent) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId); svg.classList.remove('dragging');
+      if (!moved && e.type === 'pointerup') {
+        const iso = (downEl as HTMLElement | null)?.dataset?.iso3;
+        if (iso) select(iso, false); else hideCard(false);
+      }
+      start = pts.size ? snap() : null;
+    };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') tip.hidden = true; });
+
+    // minimap: click or drag to move the view there
+    let miniDown = false;
+    const miniGo = (e: PointerEvent) => { const r = mini.getBoundingClientRect(); vb.x = (e.clientX - r.left) / r.width * W - vb.w / 2; vb.y = (e.clientY - r.top) / r.height * H - vb.h / 2; apply(); };
+    mini.style.setProperty('--mini-ar', String(W / H));
+    mini.addEventListener('pointerdown', (e) => { miniDown = true; mini.setPointerCapture(e.pointerId); miniGo(e); });
+    mini.addEventListener('pointermove', (e) => { if (miniDown) miniGo(e); });
+    mini.addEventListener('pointerup', () => { miniDown = false; });
+
+    // ---------- hover tooltip, card, yield bar ----------
+    function hover(e: PointerEvent) {
+      const iso = (e.target as HTMLElement).dataset?.iso3, row = iso && rows.get(iso);
+      if (!row) { tip.hidden = true; return; }
+      const L = lenses.get(lens);
+      tip.innerHTML = '';
+      const b = document.createElement('b'); b.textContent = row.name; tip.append(b);
+      if (L) tip.append(`${L.label}: ${shown(lens, row.t[lens])}${row.r[lens] ? ` · ${ordinal(Number(row.r[lens]))}` : ''}`);
+      tip.hidden = false;
+      const fr = frame.getBoundingClientRect(), tw = tip.offsetWidth;
+      let x = e.clientX - fr.left + 14; if (x + tw > fr.width - 8) x = e.clientX - fr.left - tw - 14;
+      tip.style.left = `${x}px`; tip.style.top = `${Math.max(8, e.clientY - fr.top - 46)}px`;
+    }
+    let sel: string | null = null;
+    function select(iso3: string, zoomTo: boolean) {
+      if (!rows.has(iso3)) return;
+      sel = iso3; frame.classList.remove('lens-open');
+      selPath.setAttribute('d', pathOf.get(iso3)?.getAttribute('d') ?? '');
+      if (zoomTo) focusOn(iso3);
+      showCard(iso3);
+    }
+    function showCard(iso3: string) {
+      const row = rows.get(iso3)!;
+      card.hidden = false; tip.hidden = true;
+      $('[data-cname]').textContent = row.name;
+      const dl = $('[data-cvals]'); dl.innerHTML = '';
+      for (const k of ORDER) {
+        const L = lenses.get(k)!;
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = `${L.label}, ${L.year}`;
+        dd.textContent = shown(k, row.t[k]);
+        if (row.r[k]) { const s = document.createElement('small'); s.textContent = ` ${ordinal(Number(row.r[k]))} of ${L.n}`; dd.append(s); }
+        if (k === lens) { dt.className = 'on'; dd.className = 'on'; }
+        dl.append(dt, dd);
+      }
+      const links = $('[data-clinks]'); links.innerHTML = '';
+      if (row.href) { const a = document.createElement('a'); a.href = row.href; a.textContent = `${row.name} page`; links.append(a); }
+      const L = lenses.get(lens);
+      if (L) { const a = document.createElement('a'); a.href = L.href; a.textContent = `${L.label} ranking`; links.append(a); }
+      // yield bar shows the selected place
+      $('[data-who]').textContent = row.name;
+      root.querySelectorAll<HTMLElement>('[data-yv]').forEach((v) => { v.textContent = shown(v.dataset.yv!, row.t[v.dataset.yv!]); });
+      root.querySelectorAll<HTMLElement>('[data-yy]').forEach((y) => { const k = y.dataset.yy!; y.textContent = row.r[k] ? `${ordinal(Number(row.r[k]))} of ${lenses.get(k)!.n}` : 'no figure'; });
+      $('[data-reset]').hidden = false;
+      status.textContent = `${row.name} selected`;
+    }
+    const yearText = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-yy]')).map((y) => [y.dataset.yy!, y.textContent!]));
+    function hideCard(focusMap: boolean) {
+      sel = null; card.hidden = true; selPath.setAttribute('d', '');
+      $('[data-who]').textContent = 'World';
+      root.querySelectorAll<HTMLElement>('[data-yv]').forEach((v) => { v.textContent = v.dataset.world!; });
+      root.querySelectorAll<HTMLElement>('[data-yy]').forEach((y) => { y.textContent = yearText.get(y.dataset.yy!)!; });
+      $('[data-reset]').hidden = true;
+      if (focusMap) frame.focus();
+    }
+    $('[data-close]').addEventListener('click', () => hideCard(true));
+    $('[data-reset]').addEventListener('click', () => { hideCard(false); home(); });
+
+    // ---------- search ----------
+    const q = $<HTMLInputElement>('[data-q]'), opts = $('[data-opts]');
+    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const names = Array.from(rows.values()).filter((r) => pathOf.has(r.iso3)).map((r) => ({ iso3: r.iso3, name: r.name, f: fold(r.name) }));
+    let matches: typeof names = [], active = -1;
+    function render() {
+      opts.innerHTML = '';
+      matches.forEach((m, i) => { const li = document.createElement('li'); li.id = `hw-o-${m.iso3}`; li.setAttribute('role', 'option'); li.textContent = m.name; li.setAttribute('aria-selected', String(i === active)); li.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(i); }); opts.append(li); });
+      opts.hidden = !matches.length; q.setAttribute('aria-expanded', String(matches.length > 0));
+      if (active >= 0) q.setAttribute('aria-activedescendant', `hw-o-${matches[active].iso3}`); else q.removeAttribute('aria-activedescendant');
+    }
+    function pick(i: number) { const m = matches[i]; if (!m) return; q.value = m.name; matches = []; active = -1; render(); select(m.iso3, true); }
+    q.addEventListener('input', () => {
+      const s = fold(q.value.trim());
+      matches = s ? names.filter((n) => n.f.startsWith(s)).concat(names.filter((n) => !n.f.startsWith(s) && n.f.includes(s))).slice(0, 8) : [];
+      active = matches.length ? 0 : -1; render();
+    });
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && matches.length) { active = (active + 1) % matches.length; render(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp' && matches.length) { active = (active - 1 + matches.length) % matches.length; render(); e.preventDefault(); }
+      else if (e.key === 'Enter') { pick(Math.max(0, active)); e.preventDefault(); }
+      else if (e.key === 'Escape') { matches = []; render(); }
+    });
+    q.addEventListener('blur', () => setTimeout(() => { matches = []; render(); }, 150));
+
+    // ---------- share ----------
+    $('[data-share]').addEventListener('click', async () => {
+      const u = new URL(location.href); u.search = ''; u.hash = '';
+      u.searchParams.set('lens', lens); if (sel) u.searchParams.set('c', sel);
+      const url = u.toString();
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: document.title, url }); return; }
+        await navigator.clipboard.writeText(url); status.textContent = 'Link to this map view copied';
+        flash('Link copied');
+      } catch { flash(url); }
+    });
+    function flash(text: string) { tip.textContent = text; tip.hidden = false; tip.style.left = '12px'; tip.style.top = '60px'; setTimeout(() => { tip.hidden = true; }, 2200); }
+
+    // ---------- start ----------
+    home();
+    new ResizeObserver(() => apply()).observe(frame);
+    const params = new URLSearchParams(location.search);
+    const pl = params.get('lens'); if (pl && (pl === 'plain' || lenses.has(pl))) setLens(pl, false);
+    const pc = params.get('c')?.toUpperCase(); if (pc && rows.has(pc) && pathOf.has(pc)) select(pc, true);
+  }
+</script>
