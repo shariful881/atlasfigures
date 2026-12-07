@@ -167,12 +167,13 @@ ok(linkText('forest-area-by-country').some((t) => t === 'Forest area ranking'), 
 
 // ---------- 7. disputed areas: neutral, not clickable; Western Sahara whole ----------
 const hexSrc = readFileSync('src/lib/hexmap.ts', 'utf8');
-for (const key of ['crimea', 'kashmir', 'golan', 'abyei', 'halaib', 'kurils', 'ncyprus', 'somaliland']) ok(new RegExp(`key: '${key}'`).test(hexSrc), `DISPUTED list in src/lib/hexmap.ts lost "${key}"`);
+for (const key of ['crimea', 'kashmir', 'golan', 'abyei', 'halaib', 'kurils', 'ncyprus']) ok(new RegExp(`key: '${key}'`).test(hexSrc), `DISPUTED list in src/lib/hexmap.ts lost "${key}"`);
 const disp = root.querySelectorAll('path[data-disp]');
 const cellsIn = (p) => (p.getAttribute('d').match(/z/g) || []).length;
 for (const key of ['crimea', 'kashmir']) ok(disp.some((p) => p.getAttribute('data-disp') === key && cellsIn(p) > 0), `disputed area ${key} has no neutral cell on the map`);
 ok(disp.every((p) => !p.getAttribute('data-iso3') && p.getAttribute('fill') === hexSrc.match(/UNLISTED = '([^']+)'/)?.[1]), 'a disputed cell is attributed to a country or not in the neutral colour');
 ok(/Disputed area — not assigned on this map/.test(readFileSync('src/components/HexWorld.astro', 'utf8')), 'disputed-area tooltip text missing');
+ok(/Somaliland: 'SOM'/.test(hexSrc) && !/key: 'somaliland'/.test(hexSrc) && !disp.some((p) => p.getAttribute('data-disp') === 'somaliland'), 'Somaliland cells must belong to Somalia (SOM), which UN WPP counts it in');
 const cellsOf = (iso) => cellsIn(paths.find((p) => p.getAttribute('data-iso3') === iso));
 ok(cellsOf('ESH') * 3 > cellsOf('MAR'), `Western Sahara has ${cellsOf('ESH')} cells, Morocco ${cellsOf('MAR')}: the whole territory should be ESH`);
 ok(/imply no position on any boundary or territorial claim/.test(text(root.querySelector('article'))), 'reference-only sentence missing');

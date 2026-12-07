@@ -150,7 +150,9 @@ const POINTS: Record<string, [number, number]> = { GIB: [-5.35, 36.14], BES: [-6
 //  - Areas whose control is disputed between two entries of the UN list get the neutral colour and belong to no
 //    country: owner "D:<key>". The polygons are coarse lon/lat outlines (a cell is about 300 km wide), used only to
 //    decide which cell centres fall inside; they are not drawn and imply no position on any boundary.
-//  - Natural Earth's separately drawn northern Cyprus, Somaliland and Siachen Glacier are neutral too.
+//  - Natural Earth's separately drawn northern Cyprus and Siachen Glacier are neutral too.
+//  - Areas inside one UN entry's recognised borders that the UN counts in that entry stay with it (Somaliland →
+//    Somalia; Transnistria, Abkhazia and South Ossetia are not drawn separately by Natural Earth anyway).
 // scripts/check-map.mjs checks that this list keeps its required areas and that no disputed cell is clickable.
 export const WESTERN_SAHARA_NORTH = 27 + 40 / 60;
 export const DISPUTED: { key: string; owners: string[]; poly: [number, number][]; note: string }[] = [
@@ -165,9 +167,8 @@ export const DISPUTED: { key: string; owners: string[]; poly: [number, number][]
   { key: 'halaib', owners: ['EGY', 'SDN'], note: "Hala'ib Triangle (Egypt / Sudan)", poly: [[34.0, 22.0], [36.9, 22.0], [35.7, 23.15], [35.2, 22.8]] },
   { key: 'kurils', owners: ['RUS', 'JPN'], note: 'southern Kuril Islands (Russia / Japan)', poly: [[145.4, 43.3], [149.0, 44.8], [148.7, 45.6], [146.5, 45.0], [145.3, 43.9]] },
   { key: 'ncyprus', owners: [], note: 'northern Cyprus (drawn separately by Natural Earth)', poly: [] },
-  { key: 'somaliland', owners: [], note: 'Somaliland (drawn separately by Natural Earth)', poly: [] },
 ];
-const NE_NEUTRAL: Record<string, string> = { 'N. Cyprus': 'D:ncyprus', Somaliland: 'D:somaliland', 'Siachen Glacier': 'D:kashmir' };
+const NE_NEUTRAL: Record<string, string> = { 'N. Cyprus': 'D:ncyprus', Somaliland: 'SOM', 'Siachen Glacier': 'D:kashmir' };
 const inPoly = (lon: number, lat: number, poly: [number, number][]) => {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

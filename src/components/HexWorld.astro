@@ -449,6 +449,16 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       root.querySelectorAll<HTMLElement>('[data-yy]').forEach((y) => { const k = y.dataset.yy!, L = lenses.get(k)!; y.textContent = `${row.r[k] ? rankText(k, row.r[k]) : 'no figure'}${L.proj ? ' · UN projection' : ''}`; });
       $('[data-reset]').hidden = false;
       status.textContent = `${row.name} selected`;
+      reveal();
+    }
+    // phones: the card is a sheet at the bottom of the map; scroll it into view if it opened below the screen
+    function reveal() {
+      if (!matchMedia('(max-width: 767px)').matches) return;
+      requestAnimationFrame(() => {
+        const r = card.getBoundingClientRect(), tab = document.querySelector('.tabbar')?.getBoundingClientRect().height ?? 0;
+        const over = r.bottom - (innerHeight - tab - 8);
+        if (over > 0) window.scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
     }
     function showNeutral(text: string) {
       if (sel) hideCard(false);
@@ -458,6 +468,7 @@ const labels = onMap.filter((p) => p.label).sort((a, b) => b.cells - a.cells);
       $('[data-cvals]').innerHTML = ''; $('[data-clinks]').innerHTML = '';
       $('[data-cvals]').hidden = true; $('[data-clinks]').hidden = true;
       status.textContent = text;
+      reveal();
     }
     const yearText = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-yy]')).map((y) => [y.dataset.yy!, y.textContent!]));
     function hideCard(focusMap: boolean) {
