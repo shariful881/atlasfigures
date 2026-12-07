@@ -1,0 +1,86 @@
+---
+// Venezuela country hub (task 176). Every figure comes from the country profile (src/data/profiles/VEN.json) or the
+// World Bank WDI files; none typed by hand. Several World Bank series stop early or are missing: the page says so and
+// never fills them. Numbers only, no causes.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/venezuela.json';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { econData, valueIn, usd } from '../../../lib/econ';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), urban = st('population', 'urban'), migStock = st('population', 'migrantStock'), migPct = st('population', 'migrantPct');
+const netMig = st('population', 'netMigrants'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const prot = st('environment', 'protLand'), fPct = st('environment', 'forestPct'), fArea = st('environment', 'forestArea');
+const hydro = st('energy', 'hydroShare'), fossil = st('energy', 'fossilShare'), ws = st('energy', 'wsShare');
+const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), growth = st('economy', 'growth'), infl = st('economy', 'inflation'), ppp = st('economy', 'gdpPpp');
+const remit = st('trade', 'remit'), remitPct = st('trade', 'remitPct');
+const g24 = valueIn(s.gdp, 2024)!;
+const status = (sec: string, id: string) => p.sections.find((x) => x.id === sec)!.stats.find((x) => x.id === id)!.status;
+const zeroKeys = ['agriPctGdp', 'industryPctGdp', 'manufPctGdp', 'servicesPctGdp', 'householdConsPctGdp'] as const;
+const natural = Number(births.value) - Number(deaths.value);
+// urban share among South America's countries and areas (UN WPP subregion, 2026 values from UN WUP 2025)
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const saUrban = wpp.filter((d: any) => d.subregion === 'South America').map((d: any) => ({ iso3: d.iso3, u: d.years.find((r: any) => r.year === Y).urbanPct })).sort((a: any, b: any) => b.u - a.u).map((d: any) => d.iso3);
+assertClaim(saUrban.slice(0, 4).join() === 'URY,ARG,CHL,VEN', 'fourth most urban in South America, after Uruguay, Argentina and Chile');
+
+assertClaim(Number(prot.value) > 50 && fromTop(prot) === 3 && Number(fPct.value) > 50 && fromTop(fArea) === 15, 'over half the land protected, third; forest over half, area 15th');
+assertClaim(fromTop(hydro) === 8 && Number(ws.value) < 0.05 && Math.abs(Number(hydro.value) + Number(fossil.value) - 100) < 0.05, 'hydro eighth; remainder fossil; no wind or solar to speak of');
+assertClaim(gdp.year === 2025 && g24 > Number(gdp.value) && Number(growth.value) > 0, 'dollar GDP below 2024 while real growth positive');
+assertClaim(infl.year === 2016 && ppp.year === 2011 && ['budget', 'revenue', 'tax'].every((id) => status('economy', id) === 'no-data'), 'inflation ends 2016, PPP 2011, no budget figures');
+assertClaim(zeroKeys.every((k) => s[k].at(-1)![0] === 2011 && s[k].filter(([y]) => y >= 1991).length === 21 && s[k].filter(([y]) => y >= 1991).every(([, x]) => x === 0)), 'sector shares and household consumption 0 for 1991–2011, where they end');
+assertClaim(Number(netMig.value) < 0 && natural > 0, 'net emigration; births exceed deaths');
+
+const title = `Venezuela in Figures ${Y}: Protected Land, Hydropower, Data Gaps | AtlasFigures`;
+const description = `${prot.text} of Venezuela's land is protected, a share only two countries beat, and hydro plants supply ${hydro.text} of its power. Several World Bank economic series stop early.`;
+
+const faq = [
+  { q: 'Is Venezuela one of the most urbanised countries in South America?', a: `Yes: at ${urban.text} for ${urban.year} (counted by the national definition in the UN's 2025 urbanization prospects) it comes fourth among the continent's countries and areas, fractionally behind Chile and after Uruguay and Argentina.` },
+  { q: 'Do Venezuelans receive money from relatives abroad?', a: `Yes: inflows of personal remittances came to ${remit.text} during ${remit.year}, as much as ${remitPct.text} of GDP.` },
+  { q: 'How many foreign-born people live in Venezuela?', a: `UN DESA counted about ${people(Number(migStock.value))} immigrants for ${migStock.year}, equal to ${migPct.text} of all residents.` },
+  { q: 'Does Venezuela lose population through migration?', a: `On the UN's ${Y} projection, yes: departures outnumber arrivals by ${int(-Number(netMig.value))}, while births top deaths by ${int(natural)}.` },
+];
+const headline = `Venezuela in figures ${Y}: protected forests, a hydro grid and gaps in the economic record`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Venezuela in figures: parks, dams and an incomplete economic record"
+  headline={headline}
+  faq={faq}
+  faqTitle="Venezuela: a few more answers"
+  related={[
+    { href: '/country/venezuela/population/', label: 'Venezuela population: live count' },
+    { href: '/country/venezuela/health/', label: 'Venezuela health: mothers, hunger, vaccines' },
+    { href: '/country/colombia/', label: 'Colombia in figures' },
+    { href: '/country/brazil/', label: 'Brazil at a glance' },
+    { href: '/country/peru/', label: 'Peru data hub' },
+    { href: '/rankings/forest-area-by-country/', label: 'Forest area by country' },
+    { href: '/rankings/renewable-electricity-by-country/', label: 'Renewable electricity by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Venezuela's {Y} head count, on UN projections, is <strong>{people(Number(pop.value))}</strong>, {urban.text} of them urban. Legally protected areas cover <strong>{prot.text}</strong> of the land, rivers drive nearly all electricity, and several headline economic series end years before today.</Fragment>
+  <div class="story-block prose">
+    <h2>How much of Venezuela is a protected area?</h2>
+    <p>More than half the national territory on land, {prot.text} as of {prot.year}; just two of {prot.of} countries and areas protect a bigger slice. Forest clothes {fPct.text} of the country, some {int(Number(fArea.value))} km², which places Venezuela {ordinal(fromTop(fArea))} for wooded area.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What powers Venezuela's grid?</h2>
+    <p>Falling water. Hydroelectric stations generated {hydro.text} of the country's electricity in {hydro.year}, {ordinal(fromTop(hydro))} of {hydro.of} on Ember's list for dependence on hydro; thermal plants burning fossil fuels made the remaining {fossil.text}, and wind and solar registered {ws.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Did Venezuela's economy shrink in dollar terms in 2025?</h2>
+    <p>Yes, measured at current prices: Venezuela's {gdp.year} economic output of {gdp.text} (that is {gdpPc.text} a head) fell short of the {usd(g24)} recorded a year earlier. In constant prices, which remove the effect of price changes, the World Bank records growth of {growth.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Which Venezuelan economic statistics are missing?</h2>
+    <p>Quite a few. The World Bank's consumer-price inflation series ends with {infl.year} (when it read {infl.text}), income at purchasing-power parity ends with {ppp.year}, and there are no government budget, revenue or tax figures. Shares of GDP by sector and household consumption are entered as 0.0% for every year from 1991 to 2011, where those series stop; the data tab reproduces them as published, but they should not be read as actual shares. Population figures are complete: see <a href={path('/country/venezuela/population/')}>Venezuela's population counter</a>.</p>
+  </div>
+</CountryHub>

@@ -1,0 +1,77 @@
+---
+// Taiwan hub (task 176). Every figure comes from the profile (src/data/profiles/TWN.json), built from the generated
+// UN, Ember and Global Carbon Project data and the facts sources; none typed by hand. Neutral wording as on the
+// population page: the UN lists this area as "China, Taiwan Province of China"; the page compares "countries or
+// areas", shows "Seat of government" (pg.labels) and takes no position on status. The World Bank WDI does not cover
+// Taiwan, so there is no economy, health or education data and no health page.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/taiwan.json';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { hasEconData } from '../../../lib/econ';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const live = (sec: string) => p.sections.find((x) => x.id === sec)!.stats.filter((x) => x.status === 'live').length;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const fert = st('population', 'fertility'), age = st('population', 'medianAge'), life = st('population', 'lifeExp'), dens = st('population', 'density'), urban = st('population', 'urban');
+const fossil = st('energy', 'fossilShare'), ren = st('energy', 'renShare'), gen = st('energy', 'gen'), co2pc = st('environment', 'co2pc'), co2 = st('environment', 'co2');
+const calling = st('facts', 'calling'), tld = st('facts', 'tld'), unName = st('facts', 'unName');
+
+const ratio = Number(deaths.value) / Number(births.value);
+assertClaim(!hasEconData(pg.iso3) && ['economy', 'trade', 'jobs', 'health', 'education'].every((sec) => live(sec) === 0), 'no World Bank data: economy, trade, jobs, health and education empty');
+assertClaim(Number(grow.value) < 0 && ratio > 1.65 && ratio < 1.75, 'shrinking; about 1.7 deaths per birth');
+assertClaim(fromTop(fossil) === 12 && fromTop(gen) === 18, 'fossil share 12th; generation 18th');
+assertClaim(fromTop(co2pc) === 23 && fromTop(co2) === 26 && fromTop(dens) === 18, 'CO2 per person 23rd, total 26th; density 18th');
+
+const title = `Taiwan in Figures ${Y}: Population, Power, Carbon, Data Coverage | AtlasFigures`;
+const description = `Deaths in Taiwan outnumber births about 1.7 to one in ${Y} (UN projection). Fossil fuels made ${fossil.text} of its electricity in ${fossil.year}; World Bank indicators do not cover Taiwan.`;
+
+const faq = [
+  { q: 'How tightly packed is Taiwan\'s population?', a: `${ordinal(fromTop(dens))} of ${dens.of} countries or areas in ${Y}, at ${dens.text} inhabitants per km².` },
+  { q: 'What proportion of Taiwan\'s residents are urban?', a: `${urban.text} in ${urban.year}, as defined in Taiwan's own statistics (UN World Urbanization Prospects 2025).` },
+  { q: 'What lifespan can a baby born in Taiwan expect?', a: `${life.text} years, the UN's ${Y} figure for life expectancy at birth.` },
+  { q: 'What is the dialling code for Taiwan?', a: `${calling.text}; the internet domain is ${tld.text}.` },
+];
+const headline = `Taiwan in figures ${Y}: a shrinking population and a fossil-heavy power supply`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Taiwan in figures: more deaths than births, power mostly from fossil fuels"
+  headline={headline}
+  faq={faq}
+  faqTitle="Taiwan: four further questions"
+  related={[
+    { href: '/country/taiwan/population/', label: 'Taiwan population: live count' },
+    { href: '/country/japan/', label: 'Japan in figures' },
+    { href: '/country/south-korea/', label: 'South Korea at a glance' },
+    { href: '/country/philippines/', label: 'Philippines data hub' },
+    { href: '/country/china/', label: 'China in figures' },
+    { href: '/rankings/co2-emissions-by-country/', label: 'CO₂ emissions by country' },
+    { href: '/rankings/population-density-by-country/', label: 'Population density by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Taiwan enters {Y} with a UN-projected <strong>{people(Number(pop.value))}</strong> inhabitants (the UN's tables call it {unName.text}), a total that is shrinking {grow.text.replace('-', '')} a year. Most of its electricity, <strong>{fossil.text}</strong>, is generated from fossil fuels.</Fragment>
+  <div class="story-block prose">
+    <h2>Does the World Bank publish figures for Taiwan?</h2>
+    <p>No. Taiwan is absent from the World Development Indicators, the World Bank database behind this site's economy, trade, jobs, health and education statistics, so those sections are missing here. Everything shown comes from the UN population and urbanisation datasets, Ember, the Global Carbon Project and the fixed-fact sources listed below.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Taiwan's population shrinking naturally?</h2>
+    <p>Yes, by a wide margin: the UN projects {deaths.text} deaths against {births.text} births for {Y}, a natural decrease of {int(Number(deaths.value) - Number(births.value))}, or about 1.7 deaths for every birth. A total fertility rate of {fert.text} sits alongside a median age of {age.text} years. Follow the count on <a href={path('/country/taiwan/population/')}>the Taiwan population counter</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much of Taiwan's electricity comes from fossil fuels?</h2>
+    <p>{fossil.text} in {fossil.year}; of the {fossil.of} countries or areas with Ember data for that year, eleven leaned on fossil generation more heavily. Renewables supplied {ren.text} of a total output of {gen.text} TWh, {ordinal(fromTop(gen))} largest in that group.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much CO₂ does Taiwan emit per person?</h2>
+    <p>{co2pc.text} tonnes per inhabitant in {co2pc.year}, counting fossil fuels and cement (Global Carbon Project), {ordinal(fromTop(co2pc))} of {co2pc.of} countries or areas. Total emissions came to {co2.text} million tonnes, {ordinal(fromTop(co2))} on the same list.</p>
+  </div>
+</CountryHub>

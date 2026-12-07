@@ -1,0 +1,76 @@
+---
+// North Korea country hub (task 176). Every figure comes from the country profile (src/data/profiles/PRK.json) or
+// the World Bank WDI files; none typed by hand. The World Bank publishes almost no economic data for North Korea:
+// the page says so and never fills the gap. Numbers only, no causes.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/north-korea.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+const live = (sec: string) => p.sections.find((x) => x.id === sec)!.stats.filter((x) => x.status === 'live').map((x) => x.id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const urban = st('population', 'urban'), stock = st('population', 'migrantStock'), migPct = st('population', 'migrantPct');
+const lfpF = st('jobs', 'lfpF'), lfpM = st('jobs', 'lfpM'), agri = st('jobs', 'empAgri');
+const fPct = st('environment', 'forestPct'), hydro = st('energy', 'hydroShare'), mob = st('internet', 'mobile'), patR = st('education', 'patRes');
+
+assertClaim(live('economy').join() === 'fdi' && live('trade').length === 0 && live('jobs').length > 0, 'economy: only FDI; no trade figures; ILO labour data present');
+assertClaim(fromTop(lfpF) === 6 && fromTop(agri) === 20, "women's participation sixth; farm jobs 20th");
+assertClaim(fromTop(fPct) === 24 && Number(fPct.value) > 62 && Number(fPct.value) < 200 / 3 && fromTop(hydro) === 26, 'forest share 24th, close to two-thirds; hydro 26th');
+assertClaim(fromBottom(mob) === 2 && s.internetPct.at(-1)![0] === 2004 && s.internetPct.every(([, x]) => x === 0), 'mobile second lowest; internet series ends 2004, all zeros');
+assertClaim(fromTop(patR) === 13 && Number(births.value) > Number(deaths.value), 'resident patents 13th; births above deaths');
+
+const title = `North Korea in Figures ${Y}: Missing GDP, Women at Work, Forests | AtlasFigures`;
+const description = `The World Bank publishes no GDP, price or trade figures for North Korea. In ILO estimates ${lfpF.text} of its women are economically active, and woodland covers ${fPct.text} of its land.`;
+
+const faq = [
+  { q: 'Do North Korean residents file patents?', a: `Yes: ${int(Number(patR.value))} applications by residents in ${patR.year}, ${ordinal(fromTop(patR))} of ${patR.of} countries in the WIPO series published by the World Bank.` },
+  { q: 'Is North Korea\'s population still growing naturally?', a: `Narrowly. The UN projects ${births.text} births against ${deaths.text} deaths for ${Y}.` },
+  { q: 'Do most North Koreans live in urban areas?', a: `Yes, ${urban.text} for ${urban.year}, as North Korea itself defines urban areas (UN World Urbanization Prospects 2025).` },
+  { q: 'Does North Korea have any immigrants?', a: `Very few: UN DESA's figure for ${stock.year} is ${int(Number(stock.value))} people born abroad, about ${migPct.text} of all residents.` },
+];
+const headline = `North Korea in figures ${Y}: labour, forests and power data, but no GDP`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="North Korea in figures: what the data show, and what they leave out"
+  headline={headline}
+  faq={faq}
+  faqTitle="North Korea: other questions"
+  related={[
+    { href: '/country/north-korea/population/', label: 'North Korea population: live count' },
+    { href: '/country/north-korea/health/', label: 'North Korea health: child survival, food, beds' },
+    { href: '/country/south-korea/', label: 'South Korea in figures' },
+    { href: '/country/china/', label: 'China at a glance' },
+    { href: '/country/japan/', label: 'Japan data hub' },
+    { href: '/country/russia/', label: 'Russia in figures' },
+    { href: '/rankings/female-labor-force-participation-by-country/', label: 'Women in the labour force by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">North Korea's population, by the UN's {Y} projection, is <strong>{people(Number(pop.value))}</strong>, increasing a slow {grow.text} a year. International economic statistics on the country are almost absent, but labour, forest and electricity figures exist, and they show <strong>{lfpF.text}</strong> of women in the workforce.</Fragment>
+  <div class="story-block prose">
+    <h2>Is there GDP data for North Korea?</h2>
+    <p>No. The World Bank's World Development Indicators hold no North Korean figures for GDP, income per person, inflation, exports or imports, so those rows are missing from the data tab. Its economy section has a single World Bank series, inflows of foreign direct investment, next to the ILO's modelled labour statistics.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How large is the female workforce in North Korea?</h2>
+    <p>{lfpF.text} for {lfpF.year} in ILO modelling, {ordinal(fromTop(lfpF))} of {lfpF.of}; for men the equivalent rate is {lfpM.text}. Farming accounts for {agri.text} of all jobs, which ranks {ordinal(fromTop(agri))}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is North Korea heavily wooded?</h2>
+    <p>Close to two-thirds of the land, {fPct.text} as of {fPct.year}, {ordinal(fromTop(fPct))} of {fPct.of} by share. Rivers matter for power as well: hydro plants supplied {hydro.text} of electricity in {hydro.year}, {ordinal(fromTop(hydro))} on Ember's list of {hydro.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many mobile phone subscriptions does North Korea have?</h2>
+    <p>ITU data record {mob.text} mobile-cellular subscriptions for every 100 people in {mob.year}; just one of {mob.of} countries reports fewer. The internet-user series ends in 2004 and shows zero for every year it covers, so there is no current estimate. The live estimate runs on <a href={path('/country/north-korea/population/')}>North Korea's population counter</a>.</p>
+  </div>
+</CountryHub>

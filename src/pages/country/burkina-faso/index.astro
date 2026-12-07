@@ -1,0 +1,73 @@
+---
+// Burkina Faso country hub (task 176). Every figure comes from the country profile (src/data/profiles/BFA.json),
+// built from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/burkina-faso.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const water = st('environment', 'waterBasic'), san = st('environment', 'sanBasic'), elec = st('internet', 'electricity'), ws = st('energy', 'wsShare');
+const out = st('education', 'outSchool'), comp = st('education', 'priComp'), pov = st('economy', 'pov300'), gdpPc = st('economy', 'gdpPc');
+const lfpF = st('jobs', 'lfpF'), infl = st('economy', 'inflation');
+
+assertClaim(fromBottom(water) === 4 && Math.abs(Number(water.value) - 50) < 0.5 && fromBottom(san) === 18, 'basic water about half, fourth lowest; sanitation 18th lowest');
+assertClaim(fromBottom(elec) === 8 && Number(elec.value) > 33 && Number(elec.value) < 34.5 && fromTop(ws) === 45, 'electricity about a third, eighth lowest; wind and solar 45th');
+assertClaim(fromTop(out) === 9 && fromBottom(comp) === 7 && Number(comp.value) > 50 && Number(comp.value) < 53, 'out of school ninth; completion seventh lowest, just over half');
+assertClaim(fromTop(pov) === 15 && fromBottom(gdpPc) === 19, 'extreme poverty 15th; GDP per head 19th lowest');
+assertClaim(fromTop(lfpF) === 25 && Number(infl.value) < 0 && fromBottom(infl) === 6, "women's participation 25th; prices fell, sixth lowest");
+
+const title = `Burkina Faso in Figures ${Y}: Water, Electricity, Schools, Poverty | AtlasFigures`;
+const description = `Basic drinking water reaches ${water.text} of people in Burkina Faso and electricity ${elec.text}, both among the ten lowest shares. ${people(Number(out.value))} children are out of primary school.`;
+
+const faq = [
+  { q: 'How many Burkinabè women are economically active?', a: `ILO modelling puts the participation rate of women aged 15+ at ${lfpF.text} for ${lfpF.year}, ${ordinal(fromTop(lfpF))} of ${lfpF.of}.` },
+  { q: `Was there deflation in Burkina Faso during ${infl.year}?`, a: `A mild one: consumer prices slipped ${infl.text.replace('-', '')}, and only five of ${infl.of} economies had steeper declines.` },
+  { q: 'How does GDP per Burkinabè compare with other countries?', a: `${ordinal(fromBottom(gdpPc))} from the bottom of ${gdpPc.of}, with ${gdpPc.text} per person in ${gdpPc.year}.` },
+  { q: 'How fast is the Burkinabè population increasing?', a: `At ${grow.text} a year; the ${Y} projection pairs ${births.text} births with ${deaths.text} deaths.` },
+];
+const headline = `Burkina Faso in figures ${Y}: half without basic water, a third with electricity`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Burkina Faso in figures: water points, power lines and empty school desks"
+  headline={headline}
+  faq={faq}
+  faqTitle="Burkina Faso: four more facts"
+  related={[
+    { href: '/country/burkina-faso/population/', label: 'Burkina Faso population: live count' },
+    { href: '/country/burkina-faso/economy/', label: 'Burkina Faso economy: GDP and prices' },
+    { href: '/country/burkina-faso/health/', label: 'Burkina Faso health: malaria, spending, children' },
+    { href: '/country/mali/', label: 'Mali in figures' },
+    { href: '/country/niger/', label: 'Niger at a glance' },
+    { href: '/country/ghana/', label: 'Ghana data hub' },
+    { href: '/country/cote-divoire/', label: "Côte d'Ivoire in figures" },
+    { href: '/rankings/literacy-rate-by-country/', label: 'Literacy rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Burkina Faso numbers <strong>{people(Number(pop.value))}</strong> inhabitants in {Y} on UN projections, a figure rising {grow.text} annually. Only about half have a basic drinking-water source and roughly a third have electricity, while extreme poverty and the number of children out of school rank among the highest anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>Can every Burkinabè reach a basic drinking-water source?</h2>
+    <p>No, only about half: {water.text} in {water.year}, with three of {water.of} countries and areas below it (WHO/UNICEF JMP). Basic sanitation is scarcer, at {san.text}, {ordinal(fromBottom(san))} lowest.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Burkinabè have electricity?</h2>
+    <p>About a third, {elec.text} as of {elec.year}, which ranks eighth from the bottom among {elec.of}. Of the power that is generated, solar and wind produced {ws.text} in {ws.year}, a share that ranks {ordinal(fromTop(ws))} among {ws.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many children in Burkina Faso miss school?</h2>
+    <p>In {out.year} the number of primary-age children out of the classroom reached {people(Number(out.value))}, the {ordinal(fromTop(out))} biggest total among {out.of}. Only just over half, {comp.text}, completed primary school, seventh lowest of {comp.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How widespread is extreme poverty in Burkina Faso?</h2>
+    <p>In {pov.year}, {pov.text} of Burkinabè had less than $3.00 a day to live on, a rate exceeded in only fourteen of {pov.of} surveyed countries. Growth and age structure: <a href={path('/country/burkina-faso/population/')}>the Burkina Faso population counter</a>.</p>
+  </div>
+</CountryHub>

@@ -1,0 +1,224 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import est from '../../../data/countries/estonia.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: high point 1990; lower at mid-year in every
+// year 1991–2014; higher every year 2015–2023, with net arrivals in 2022 equal to 3.0% of the 2021 population
+// (second among European countries above one million, after Czechia); 2023 total the highest since 2003; UN
+// projection falls every year 2024–2100; deaths above births every year since 1991 except 2010; 74.3 men per 100
+// women in 1950, the lowest in Europe that year. Counts only; no causes.
+const PAGE = '/country/estonia/population/';
+const un = countryData(est.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (est.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const sr = (r: any) => (r.male / r.female) * 100;
+
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 1990, 'all-time high 1990');
+const lower = (n: number) => y[n].population < y[n - 1].population;
+assertClaim(Array.from({ length: 24 }, (_, i) => 1991 + i).every(lower) && !lower(2015), 'lower every year 1991–2014');
+assertClaim(Array.from({ length: 9 }, (_, i) => 2015 + i).every((n) => !lower(n)), 'higher every year 2015–2023');
+assertClaim(un.years.filter((r) => r.year >= 2024).every((r) => lower(r.year)), 'UN projection lower every year 2024–2100');
+const since = un.years.filter((r) => r.year < 2023 && r.population > y[2023].population).reduce((a, b) => (b.year > a.year ? b : a));
+assertClaim(since.year === 2003, '2023 total highest since 2003');
+
+const inflow22 = y[2022].netMigrants / y[2021].population * 100;
+const eu1m = wpp.filter((d: any) => d.region === 'Europe' && at(d).population >= 1e6);
+const share22 = (d: any) => at(d, 2022).netMigrants / at(d, 2021).population;
+assertClaim([...eu1m].sort((a: any, b: any) => share22(b) - share22(a)).slice(0, 2).map((d: any) => d.iso3).join() === 'CZE,EST', 'second-largest 2022 inflow share in Europe (1M+)');
+assertClaim(y[2022].netMigrants === Math.max(...un.years.map((r) => r.netMigrants)), '2022 the largest net inflow in the series');
+assertClaim(y[1992].netMigrants === Math.min(...un.years.map((r) => r.netMigrants)), '1992 the largest net outflow');
+
+assertClaim(un.years.filter((r) => r.year >= 1991 && r.year !== 2010).every((r) => r.naturalChange < 0) && y[2010].naturalChange > 0 && y[1990].naturalChange > 0, 'deaths above births every year since 1991 except 2010');
+const sr50 = [...wpp.filter((d: any) => d.region === 'Europe')].sort((a: any, b: any) => sr(at(a, 1950)) - sr(at(b, 1950)))[0];
+assertClaim(sr50.iso3 === 'EST', 'lowest sex ratio in Europe in 1950');
+assertClaim(sr(c) > sr(y[1950]) && sr(y[2100]) > sr(c), 'ratio climbing');
+
+const title = `Estonia Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Shy of Its 1990 Record | AtlasFigures`;
+const description = `For ${CURRENT_YEAR} the UN reckons Estonia's residents at ${millions(c.population)}; the 1990 record was ${millions(peak.population)}. A 2015–2023 upturn peaked after record net arrivals in 2022; UN projections show a decline from 2024.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: est.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: millionsShort(c.population) },
+  { label: 'Men per 100 women', value: dec(sr(c), 1) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, est.tableYears);
+
+const faq = [
+  { q: 'What was the highest population Estonia ever reached?', a: `${millions(peak.population)}, reached at mid-1990. This year's total is ${int(peak.population - c.population)} people below that.` },
+  { q: 'How big was the 2022 influx into Estonia?', a: `Net arrivals came to ${int(y[2022].netMigrants)}, or ${pct(inflow22)} of the 2021 population: the highest in the UN's Estonian series and, relative to size, second only to Czechia among European countries above one million. The data give no reasons.` },
+  { q: 'Is natural decrease the norm in Estonia now?', a: `It has been since 1991, 2010 aside, when births edged ahead. For ${CURRENT_YEAR}, ${int(c.deaths)} deaths are expected against ${int(c.births)} newborns.` },
+  { q: 'How wide was the Estonian gender gap in 1950?', a: `Very wide: the UN series has the male count at ${dec(sr(y[1950]), 1)} per hundred women, a deficit deeper than anywhere else in Europe that year; the causes are not recorded. The ratio has since risen to ${dec(sr(c), 1)}.` },
+  { q: 'What size is Estonia projected to be by 2100?', a: `About ${int(Math.round(y[2100].population / 1e3))} thousand on the UN's medium variant, after ${millions(y[2050].population)} in 2050.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: est.slug, name: est.name, wikipedia: est.wikipedia,
+  headline: `Estonia's ${millions(c.population)}: under the 1990 high; an upturn from 2015 to 2023; record net arrivals in 2022`,
+  description,
+  datasetName: 'Estonia population, migration and sex ratio, 1950–2100',
+  datasetDescription: `Estonian mid-year headcount: chosen years since 1950, each year 1989–1993 and 2020–2026, plus decade rows of the UN medium variant to 2100; the columns give density, the share urban (national definition, to 2050), births per woman, median years of age, net migration and global rank.`,
+  temporalCoverage: '1950/2100',
+  published: est.published, updated: est.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Estonia"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: 'Estonia', href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Estonia: still under its 1990 high after a rebound that crested in 2023</h1>
+        <LiveCounter
+          label="Estonia: UN-modelled count, live"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Moves on from the UN World Population Prospects 2024 value for 1 July ${CURRENT_YEAR}, shedding about ${int(-c.change / 365)} people daily`}
+        />
+        <p class="answer">
+          Estonians number <strong>{millions(c.population)}</strong> as UN demographers tally {CURRENT_YEAR}, down from <strong>{millions(peak.population)}</strong> at the 1990 summit; a nine-year recovery ended in 2023.
+        </p>
+        <div class="dates"><span>Updated <time datetime={est.updated}>{longDate(est.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Estonia" code="ee" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>When did Estonia have the most inhabitants?</h2>
+          <p>In 1990, with {millions(peak.population)}. Every one of the next 24 mid-year totals, through 2014, came in under the one before; the largest net outflow came in 1992, when {int(-y[1992].netMigrants)} more people left than arrived. From 2015 the line turned up again and kept rising for nine straight years, to {millions(y[2023].population)} in 2023, the biggest total since {since.year}.</p>
+        </div>
+        <LineChart
+          title="Estonia's headcount: 1990 crest, long ebb, brief recovery"
+          subtitle="Mid-year totals; UN projection from 2024 onward drawn dashed."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>What made 2022 an exceptional migration year for Estonia?</h2>
+          <p>On balance {int(y[2022].netMigrants)}, the largest net inflow anywhere in the UN's 1950–2100 record for the country. Measured against the mid-2021 population of {millions(y[2021].population)} that is {pct(inflow22)}; among European countries of over a million people, only Czechia took in proportionally more that year. The tables report the movement, not its origin or motive. The UN's projection then turns negative: net departures for 2024 and 2025, and a shrinking total in each year from 2024 to 2100.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Since when have Estonian deaths outnumbered births?</h2>
+          <p>Since 1991, with a lone exception: in 2010 births outran deaths by {int(y[2010].naturalChange)}. In {CURRENT_YEAR} the shortfall is {int(-c.naturalChange)}, from {int(c.births)} newborns set against {int(c.deaths)} deaths, while fertility sits at {dec(c.fertility, 2)}. The medium variant has {millions(y[2050].population)} in 2050 and {int(Math.round(y[2100].population / 1e3))} thousand by 2100.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do Estonian women still outnumber men?</h2>
+          <p>Yes, though the gap is much smaller than in 1950. The 1950 ratio stood at {dec(sr(y[1950]), 1)} to 100, the most lopsided in Europe that year; by {CURRENT_YEAR} it is {dec(sr(c), 1)}, and the projection carries it to {dec(sr(y[2100]), 1)} by 2100. Why the imbalance arose is not part of the dataset.</p>
+        </div>
+        <LineChart
+          title="Estonian males per 100 females, 1950–2100"
+          subtitle="From Europe's lowest ratio in 1950 toward near balance; UN projection dashed."
+          points={rows.map((r) => ({ x: r.year, y: Math.round(sr(y[r.year]) * 10) / 10, projection: r.projection }))}
+          unit="men per 100 women"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <RelatedPages iso3={est.iso3} name={est.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Estonia year by year around 1990 and 2020–2026, otherwise by decade"
+          subtitle="Each row from 1991 to 2014 sits under the previous one; 2015–2023 climb, then the projection eases down."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${est.slug}-population.csv`)}
+          csvName={`${est.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Estonia: the questions we get</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{est.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={est.published}>{longDate(est.published)}</time> · Updated <time datetime={est.updated}>{longDate(est.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl('Estonia population', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Estonia" code="ee" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

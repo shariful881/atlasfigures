@@ -1,0 +1,85 @@
+{
+  "_about": "Editorial data for the Sri Lanka country hub (/country/sri-lanka/) and its health page, written in task 176. Figures are never stored here: pages take them from src/data/profiles/LKA.json and the generated series.",
+  "slug": "sri-lanka",
+  "name": "Sri Lanka",
+  "demonym": "Sri Lankan",
+  "capital": "Sri Jayewardenepura Kotte",
+  "iso3": "LKA",
+  "wikipedia": "https://en.wikipedia.org/wiki/Sri_Lanka",
+  "checkedFacts": [
+    "driving",
+    "emergency"
+  ],
+  "factChecks": [
+    {
+      "fact": "driving",
+      "value": "Left",
+      "wikidata": "Left",
+      "checkedOn": "2026-12-07",
+      "against": "RAC, Driving on the left or right across the world: Sri Lanka – L",
+      "url": "https://www.rac.co.uk/drive/travel/advice/driving-on-the-left-or-right-across-the-world/",
+      "label": "driving on the left",
+      "sourceName": "RAC"
+    },
+    {
+      "fact": "emergency",
+      "value": "118 or 119 police",
+      "wikidata": "110, 119",
+      "checkedOn": "2026-12-07",
+      "against": "FCDO Sri Lanka travel advice, Getting help: police 118/119; Smartraveller and travel.gc.ca also give 118 or 119 for the police. Fire and ambulance are left out: FCDO lists 111 (fire) and 1990 (ambulance), Smartraveller and travel.gc.ca list 110",
+      "url": "https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help",
+      "label": "emergency numbers 118 or 119 police",
+      "sourceName": "UK FCDO travel advice"
+    }
+  ],
+  "pages": {
+    "hub": {
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "changelog": [
+        {
+          "date": "2026-12-07",
+          "type": "new",
+          "note": "Page published (task 176)."
+        }
+      ],
+      "verification": {
+        "checkedOn": "2026-12-07",
+        "checkedBy": "Claude (task 176)",
+        "what": "Every statistic row (value, year, world rank) on the page, every number in the text, title, description and JSON-LD, and every claim in the story and FAQ (ranks, comparisons, trends, our counts, data gaps); the build also asserts each claim (assertClaim); driving side and emergency numbers by hand (factChecks)",
+        "against": "Original UN WPP 2024, UN WUP 2025 and World Bank WDI files read by scripts/verify/batch-176.py (independent of the site code); energy rows by check-energy and country facts by check-facts against their original files"
+      }
+    },
+    "health": {
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "tableYears": [
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-07",
+          "type": "new",
+          "note": "Page published (task 176)."
+        }
+      ],
+      "verification": {
+        "checkedOn": "2026-12-07",
+        "checkedBy": "Claude (task 176)",
+        "what": "Every figure in the text, cards, Key facts, title, description, JSON-LD, statistic rows and every cell of the yearly table; every claim in the story, chart captions and FAQ (ranks, comparisons, trends, our counts, missing series)",
+        "against": "Original World Bank WDI files read by scripts/verify/batch-176.py; check-country-pages compares the table and CSV with the World Bank values"
+      }
+    }
+  }
+}
