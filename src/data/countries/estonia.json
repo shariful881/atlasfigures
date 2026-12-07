@@ -1,0 +1,68 @@
+{
+  "slug": "estonia",
+  "name": "Estonia",
+  "demonym": "Estonian",
+  "capital": "Tallinn",
+  "iso3": "EST",
+  "code": "ee",
+  "continent": "Europe",
+  "wikipedia": "https://en.wikipedia.org/wiki/Estonia",
+  "unName": "Estonia",
+  "published": "2026-12-07",
+  "updated": "2026-12-07",
+  "tableYears": [
+    1950,
+    1960,
+    1970,
+    1980,
+    1989,
+    1990,
+    1991,
+    1992,
+    1993,
+    2000,
+    2010,
+    2014,
+    2015,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-07",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/estonia.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, meta description, headline, FAQ, dataset description, chart and table titles, alt text and story text.",
+    "what": [
+      "Population, rank, share, growth, density, land area; high point 1990; 2026 gap to 1990",
+      "Lower every year 1991–2014, higher 2015–2023, UN projection lower every year 2024–2100; 2023 the largest total since 2003",
+      "2022 net arrivals (largest in the series) = 3.0% of 2021 population, second among European 1M+ countries after Czechia; largest net outflow 1992",
+      "Deaths above births every year from 1991 except 2010; 2050 and 2100 projections",
+      "Sex ratio 74.3 in 1950 (lowest in Europe), 91.0 now, 97.6 in 2100",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 83 of 83 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-07",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
