@@ -1,0 +1,75 @@
+---
+// Mali country hub (task 176). Every figure comes from the country profile (src/data/profiles/MLI.json), built
+// from the generated UN and World Bank data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/mali.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const fert = st('population', 'fertility'), age = st('population', 'medianAge');
+const elec = st('internet', 'electricity'), cook = st('internet', 'cleanCook'), out = st('education', 'outSchool'), comp = st('education', 'priComp');
+const farmJobs = st('jobs', 'empAgri'), agri = st('economy', 'agriGdp'), gdpPc = st('economy', 'gdpPc'), pov = st('economy', 'pov300');
+const land = st('facts', 'landArea'), co2pc = st('environment', 'co2pc');
+
+const ratio = Number(births.value) / Number(deaths.value);
+assertClaim(Number(births.value) > 1e6 && ratio > 4.5 && ratio < 4.75, 'over a million births; more than four and a half per death');
+assertClaim(Number(elec.value) < 50 && fromBottom(elec) === 15, 'electricity just under half, 15th lowest');
+assertClaim(fromTop(out) === 11 && fromBottom(comp) === 6 && Number(comp.value) < 50, 'out-of-school 11th; completion sixth lowest, under half');
+assertClaim(fromTop(farmJobs) === 12 && fromTop(agri) === 8, 'farm jobs 12th; agriculture share of GDP eighth');
+assertClaim(fromBottom(gdpPc) === 21 && fromTop(pov) === 25 && fromTop(land) === 23, 'GDP per head 21st lowest; extreme poverty 25th; land 23rd');
+
+const title = `Mali in Figures ${Y}: A Million Births, Power Gaps, School, Farms | AtlasFigures`;
+const description = `Mali expects over a million births in ${Y}, more than four and a half for every death. Only ${elec.text} of Malians have electricity, and ${people(Number(out.value))} children miss primary school.`;
+
+const faq = [
+  { q: 'How does Mali\'s GDP per head compare worldwide?', a: `${gdpPc.text} of GDP per Malian in ${gdpPc.year}; twenty economies of ${gdpPc.of} recorded less.` },
+  { q: 'How many Malians are extremely poor?', a: `More than one Malian in three: ${pov.text} lived on less than $3.00 a day in ${pov.year}, which ranks ${ordinal(fromTop(pov))} among ${pov.of} surveyed countries.` },
+  { q: 'Is Mali bigger than most countries?', a: `Yes. Its ${land.text} km² of land rank ${ordinal(fromTop(land))} of ${land.of}.` },
+  { q: 'How much CO₂ does a Malian emit?', a: `Very little: ${co2pc.text} tonnes a year per Malian in ${co2pc.year}, according to Global Carbon Project figures for fossil sources.` },
+];
+const headline = `Mali in figures ${Y}: a young, fast-growing nation of farmers with patchy power and schooling`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Mali in figures: a million babies a year, half-lit homes and crowded fields"
+  headline={headline}
+  faq={faq}
+  faqTitle="Mali in four questions"
+  related={[
+    { href: '/country/mali/population/', label: 'Mali population: live count' },
+    { href: '/country/mali/economy/', label: 'Mali economy: GDP and prices' },
+    { href: '/country/mali/health/', label: 'Mali health: malaria, mothers, nurses' },
+    { href: '/country/niger/', label: 'Niger in figures' },
+    { href: '/country/burkina-faso/', label: 'Burkina Faso at a glance' },
+    { href: '/country/cote-divoire/', label: "Côte d'Ivoire data hub" },
+    { href: '/country/algeria/', label: 'Algeria in figures' },
+    { href: '/rankings/employment-in-agriculture-by-country/', label: 'Employment in agriculture by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">By UN projection Mali counts <strong>{people(Number(pop.value))}</strong> inhabitants for {Y}, and the number grows <strong>{grow.text}</strong> each year. Roughly half of Malians still lack electricity, under half the children reach the end of primary school, and most workers earn their living on the land.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Mali record more than a million births a year?</h2>
+    <p>Yes: births for {Y} are projected at {people(Number(births.value))}, against {deaths.text} deaths, more than four and a half to one. Malian women average {fert.text} children, and the median resident has lived only {age.text} years. The count updates on <a href={path('/country/mali/population/')}>Mali's population counter</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What fraction of Malians have power at home?</h2>
+    <p>Just under half, {elec.text} in {elec.year}; access was lower in only fourteen places out of {elec.of}. Cooking with clean fuels is rarer still, at {cook.text} of the population.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are many Malian children missing out on school?</h2>
+    <p>{people(Number(out.value))} of primary age were not enrolled in {out.year}; only ten of {out.of} countries had more. Fewer than half finish the primary cycle: the completion rate was {comp.text}, sixth from the bottom of {comp.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do most Malians work in agriculture?</h2>
+    <p>Yes, {farmJobs.text} of the employed in {farmJobs.year} according to ILO estimates, {ordinal(fromTop(farmJobs))} of {farmJobs.of}. Crops, livestock, forestry and fishing contribute {agri.text} of Malian GDP, ranking {ordinal(fromTop(agri))} among {agri.of} economies on that share.</p>
+  </div>
+</CountryHub>

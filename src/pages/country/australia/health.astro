@@ -1,0 +1,101 @@
+---
+// Australia health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/australia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), nur = st('nurses'), doc = st('doctors'), road = st('road'), tob = st('tobacco'), measles = st('measles');
+const hPc = st('healthPc'), hGdp = st('healthGdp'), oop = st('oop'), mat = st('maternal');
+const U = u5.year!;
+const r00 = v('roadDeathsPer100k', 2000), t00 = v('tobaccoPct', 2000), u90 = v('under5Mortality', 1990), d90 = v('doctorsPer1000', 1990);
+const mTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(fromTop(nur) === 7 && fromTop(doc) === 29 && Number(doc.value) / d90 > 1.8, 'nurses seventh, doctors 29th and up by more than 80% since 1990');
+assertClaim(Number(road.value) < r00 / 2 && road.year === 2019, 'road deaths less than half of 2000');
+assertClaim(Number(tob.value) < t00 / 2, 'tobacco use less than half of 2000');
+assertClaim(mTop[0] === 2022 && Number(measles.value) < mTop[1], 'measles below its 2022 high');
+assertClaim(fromTop(hPc) === 9 && fromTop(hGdp) === 25 && Number(u5.value) / u90 < 0.4, 'spending per person ninth, share 25th; under-five under two-fifths of 1990');
+
+const title = `Australia Health ${U}: Nurses, Road Safety, Smoking, Vaccination | AtlasFigures`;
+const description = `With ${nur.text} nursing and midwifery staff per 1,000 residents, Australia ranks ${ordinal(fromTop(nur))}. Its road death rate dropped from ${dec(r00, 1)} to ${road.text} per 100k (2000–${road.year}).`;
+
+const faq = [
+  { q: 'How many dollars per person does Australia put into health?', a: `${hPc.text} in ${hPc.year}, ${ordinal(fromTop(hPc))} of ${hPc.of}; that equals ${hGdp.text} of GDP, and patients paid ${oop.text} of it directly.` },
+  { q: 'How rare are child deaths in Australia?', a: `Very rare: ${u5.text} per thousand births before age five in ${U}, under two-fifths of the ${dec(u90, 1)} of 1990.` },
+  { q: 'How safe is giving birth in Australia?', a: `Very safe: the modelled MMEIG ratio for ${mat.year} is about ${mat.text} deaths of mothers per 100,000 live births.` },
+  { q: 'Are there more doctors in Australia than in 1990?', a: `Yes: ${doc.text} per 1,000 inhabitants in ${doc.year} versus ${dec(d90, 2)} in 1990, which places Australia ${ordinal(fromTop(doc))} out of ${doc.of}.` },
+];
+const headline = `Australia health ${U}: a large nursing workforce, safer roads and fewer smokers`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Australia's health: plenty of nurses, half the road toll, falling tobacco use"
+  headline={headline}
+  tableTitle={`Australian health measures over time, 1990–${U}`}
+  tableSubtitle="Some years only; get the complete Australian file as CSV."
+  faq={faq}
+  faqTitle="Australian health: four questions"
+  related={[
+    { href: '/country/australia/', label: 'Australia in figures' },
+    { href: '/country/australia/population/', label: 'Australia population' },
+    { href: '/country/japan/health/', label: 'Japan health' },
+    { href: '/country/indonesia/health/', label: 'Indonesia health' },
+    { href: '/country/united-kingdom/health/', label: 'United Kingdom health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Australia's nursing and midwifery workforce numbers <strong>{nur.text} per thousand residents</strong> ({nur.year}), more than all but six countries. Road deaths (measured to {road.year}) and tobacco use have both more than halved since 2000, although measles vaccination dipped to <strong>{measles.text}</strong> in {measles.year}.</Fragment>
+  <div class="story-block prose">
+    <h2>How large is Australia's nursing workforce?</h2>
+    <p>Among the largest relative to population: WHO data count {nur.text} nursing and midwifery personnel for every thousand Australians in {nur.year}, {ordinal(fromTop(nur))} of {nur.of}. Doctors number {doc.text} per thousand. For age structure and totals, open <a href={path('/country/australia/population/')}>the Australian population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Have Australian roads become safer?</h2>
+    <p>Much safer. WHO's estimate of traffic deaths dropped from {dec(r00, 1)} for each 100,000 Australians in 2000 to {road.text} by {road.year}, less than half the starting level.</p>
+  </div>
+  <LineChart
+    title="Australia's road death rate since 2000"
+    subtitle="Estimated road traffic deaths per 100,000 Australians, WHO via the World Bank."
+    points={s.roadDeathsPer100k.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={road.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are fewer Australians using tobacco?</h2>
+    <p>Yes. WHO puts current tobacco use among Australians aged 15 and over at {tob.text} for {tob.year}, less than half the {pct(t00)} share WHO estimated for 2000.</p>
+  </div>
+  <LineChart
+    title="Tobacco users among Australian adults since 2000"
+    subtitle="Current tobacco users as a percentage of Australians over 15, WHO estimates."
+    points={s.tobaccoPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={tob.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Has Australian measles coverage slipped?</h2>
+    <p>Slightly: measles immunisation covered {measles.text} of Australian toddlers in {measles.year}, down from a peak of {pct(mTop[1])} in {mTop[0]}.</p>
+  </div>
+</HealthTopic>

@@ -1,0 +1,103 @@
+---
+// Mali health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/mali.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const mal = st('malaria'), mat = st('maternal'), u5 = st('u5'), nur = st('nurses'), doc = st('doctors'), und = st('undernour');
+const oop = st('oop'), stunt = st('stunting'), measles = st('measles'), neo = st('neonatal');
+const U = u5.year!;
+const m90 = v('maternalMortality', 1990), u90 = v('under5Mortality', 1990);
+const malTop = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const undMin = Math.min(...s.undernourishedPct.map(([, x]) => x));
+
+assertClaim(fromTop(mal) === 3 && malTop[0] === 2013 && Number(mal.value) < malTop[1], 'malaria third; peak 2013');
+assertClaim(Number(mat.value) / m90 > 0.33 && Number(mat.value) / m90 < 0.35 && fromTop(mat) === 16, 'maternal just over a third of 1990; 16th');
+assertClaim(fromTop(u5) === 13 && Number(u5.value) < u90 / 3 && 1000 / Number(u5.value) > 13.5 && 1000 / Number(u5.value) < 14.5, 'under-five 13th, under a third of 1990, about one in fourteen');
+assertClaim(fromBottom(nur) === 4 && nur.year === 2023 && v('nursesPer1000', 2022) > Number(nur.value) * 1.5, 'nurses fourth lowest, down by a third from 2022');
+assertClaim(v('undernourishedPct', 2019) === undMin && v('undernourishedPct', 2020) === undMin && s.undernourishedPct.filter(([, x]) => x === undMin).length === 2 && Number(und.value) > 2.5 * undMin, 'undernourishment low in 2019–2020, now over 2.5 times');
+assertClaim(Math.min(...s.outOfPocketPct.map(([, x]) => x)) === v('outOfPocketPct', 2019) && Number(oop.value) > v('outOfPocketPct', 2019) + 15, 'out-of-pocket low in 2019, up more than 15 points');
+
+const title = `Mali Health Data ${U}: Malaria, Maternal Deaths, Nurses, Hunger | AtlasFigures`;
+const description = `Malaria strikes ${mal.text} of every 1,000 Malians at risk each year, third highest (${mal.year}). Maternal mortality is down to ${mat.text} per 100,000 births from ${int(m90)} in 1990.`;
+
+const faq = [
+  { q: 'How likely is a Malian child to die before five?', a: `About one in fourteen: UN IGME's ${U} rate is ${u5.text} deaths per thousand, ${ordinal(fromTop(u5))} worst of ${u5.of}, down from ${dec(u90, 1)} in 1990.` },
+  { q: 'Do Malian households pay a lot for health care themselves?', a: `Yes, increasingly: direct payments covered ${oop.text} of Mali's health expenditure in ${oop.year}, against a low of ${pct(v('outOfPocketPct', 2019))} in 2019.` },
+  { q: 'What share of Malian toddlers are stunted?', a: `One in four: the ${stunt.year} survey measured ${stunt.text} of under-fives as stunted.` },
+  { q: 'Is Mali\'s measles vaccination coverage high?', a: `No: ${measles.text} of infants aged 12–23 months had the shot in ${measles.year}, well short of universal coverage.` },
+];
+const headline = `Mali health ${U}: heavy malaria, falling maternal deaths, thinly staffed clinics`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Mali's health: malaria everywhere, safer births, very few nurses"
+  headline={headline}
+  tableTitle={`Mali: health figures across the years to ${U}`}
+  tableSubtitle="Key years only; Mali's whole record comes with the CSV."
+  faq={faq}
+  faqTitle="Malian health: more answers"
+  related={[
+    { href: '/country/mali/', label: 'Mali in figures' },
+    { href: '/country/mali/population/', label: 'Mali population' },
+    { href: '/country/niger/health/', label: 'Niger health' },
+    { href: '/country/burkina-faso/health/', label: 'Burkina Faso health' },
+    { href: '/country/cote-divoire/health/', label: "Côte d'Ivoire health" },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">WHO estimates <strong>{mal.text} malaria infections</strong> annually per 1,000 exposed Malians ({mal.year}), the third heaviest burden in its series. Maternal mortality has dropped to about a third of its 1990 level, but nurses and midwives are scarcer than almost anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>How does malaria in Mali compare with other countries?</h2>
+    <p>Very heavy: {mal.text} new cases per thousand people exposed in {mal.year}, behind only two of {mal.of} countries. WHO's highest Malian estimate, {dec(malTop[1], 1)}, belongs to {malTop[0]}.</p>
+  </div>
+  <LineChart
+    title="Mali: yearly malaria infections per thousand at risk"
+    subtitle="WHO estimates of new malaria cases among Malians living in transmission areas, 2000 onward."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Malian mothers safer in childbirth than in 1990?</h2>
+    <p>Yes: the risk has fallen by about two-thirds. The MMEIG model gives {mat.text} maternal deaths relative to 100,000 live births for {mat.year}, just over a third of its {int(m90)} for 1990, though still {ordinal(fromTop(mat))} highest of {mat.of}. Newborn mortality in the first month is {neo.text} per thousand.</p>
+  </div>
+  <LineChart
+    title="Maternal mortality ratio in Mali since 1990"
+    subtitle="MMEIG estimates for Mali: maternal deaths set against 100,000 live births."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Does Mali have enough nurses?</h2>
+    <p>Far from it. WHO counts {nur.text} nursing and midwifery workers per thousand Malians in {nur.year}, fourth lowest of {nur.of} and below the {dec(v('nursesPer1000', 2022), 2)} of 2022; there are just {doc.text} doctors for each thousand. For population totals see <a href={path('/country/mali/population/')}>the Mali population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has undernourishment in Mali gone back up?</h2>
+    <p>Yes. The FAO measure bottomed out at {pct(undMin)} in both 2019 and 2020; the {und.year} reading is {und.text}.</p>
+  </div>
+</HealthTopic>
