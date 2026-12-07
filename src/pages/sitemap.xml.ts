@@ -3,7 +3,8 @@
 import { abs } from '../site';
 
 const pages: { path: string; lastmod: string }[] = [
-  { path: '/', lastmod: '2026-11-26' },
+  { path: '/', lastmod: '2026-12-07' },
+  { path: '/map/', lastmod: '2026-12-07' },
   { path: '/rankings/', lastmod: '2026-11-26' },
   { path: '/time/', lastmod: '2026-11-26' },
   { path: '/time/dhaka/', lastmod: '2026-11-26' },
