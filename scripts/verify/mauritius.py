@@ -8,6 +8,7 @@ I = 'MUS'; y = 2026; U = urban(I); F = lambda yr, col: f(I, yr, col); yrs = json
 NM = lambda yr: K(I, yr, 'NetMigrations'); NAT = lambda yr: K(I, yr, 'NatChange')
 af = countries(y, 0, AFRICA); af1m = countries(y, 1e6, AFRICA)
 assert all(max(af1m, key=lambda k: f(k, yr, 'PopDensity')) == I for yr in range(1950, y + 1))
+assert min(yr for yr in R if P(I, yr) >= 1e6) == 1984   # 'first topped one million in 1984'
 assert [k for k in af if f(k, y, 'PopDensity') > F(y, 'PopDensity')] == ['MYT'] and P('MYT', y) < 1e6
 pk = max(range(1950, y + 1), key=lambda yr: P(I, yr)); assert pk == 2015
 assert all(P(I, yr) < P(I, yr - 1) for yr in range(2016, 2101))
@@ -18,7 +19,7 @@ assert all(F(yr, 'TFR') < 2.1 for yr in range(1997, 2101)) and F(1996, 'TFR') >=
 assert max(af1m, key=lambda k: f(k, y, 'MedianAgePop')) == I
 assert 0.45 < P(I, 2100) / P(I, y) < 0.5 and P(I, 2100) > P(I, 1950)
 exp = exp_base(I, y, U) | {
- 'dens': f"Some {m(P(I, y))} residents share {c(land(I))} km², giving {c(F(y, 'PopDensity'))} per km² today, up from {c(F(1950, 'PopDensity'))} in 1950",
+ 'dens': f"Today {m(P(I, y))} residents share {c(land(I))} km², giving {c(F(y, 'PopDensity'))} per km², up from {c(F(1950, 'PopDensity'))} in 1950",
  'pk': f"its high point (the 2026 total is {c(P(I, pk) - P(I, y))} lower)",
  'tfr50': f"having been {F(1950, 'TFR'):.2f} in 1950",
  'fut': f"Around {round(P(I, 2100) / 1e3)} thousand, below half the current count yet still a little above the {round(P(I, 1950) / 1e3)} thousand of 1950",

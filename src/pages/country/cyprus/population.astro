@@ -35,6 +35,7 @@ assertClaim(un.subregion === 'Western Asia', 'UN subregion Western Asia');
 const inflowFrom = 1983;
 assertClaim(un.years.filter((r) => r.year >= inflowFrom).every((r) => r.netMigrants > 0) && y[inflowFrom - 1].netMigrants <= 0, 'net arrivals every year 1983–2100');
 assertClaim(un.years.filter((r) => r.year >= 1961 && r.year < inflowFrom).every((r) => r.netMigrants < 0), 'outflows every year 1961–1982');
+assertClaim(un.years.filter((r) => r.netMigrants <= 0).map((r) => r.year).join() === [1950, 1951, ...Array.from({ length: 22 }, (_, i) => 1961 + i)].join(), 'negative only in 1950–51 and 1961–82');
 assertClaim(c.netMigrants > c.naturalChange && c.naturalChange > 0, 'migration adds more than natural increase in 2026');
 const times = c.population / y[1950].population;
 assertClaim(times > 2.75 && times < 2.85, 'about 2.8 times 1950');
@@ -165,7 +166,7 @@ const schema = countrySchema({
         </div>
         <LineChart
           title="Net migration to Cyprus by year, 1950–2100"
-          subtitle="Arrivals minus departures; negative until 1982, positive every year since 1983."
+          subtitle="Arrivals minus departures; negative in 1950–51 and 1961–82, positive every other year."
           points={un.years.filter((r) => r.year % 5 === 0 || [1974, 1982, 1983, 1993, CURRENT_YEAR].includes(r.year)).map((r) => ({ x: r.year, y: r.netMigrants, projection: r.projection }))}
           unit="people"
           highlight={CURRENT_YEAR}

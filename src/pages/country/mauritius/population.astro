@@ -12,8 +12,8 @@ import { countryData, byYear, displayRows, assertClaim, int, dec, millions, mill
 import { countrySchema } from '../../../lib/countrySchema';
 import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
 
-// Every figure comes from the original UN files (src/data/wpp/). Story: the most densely settled African country
-// above one million people in every year since 1950; peak 2015, lower at mid-year every year since; net departures
+// Every figure comes from the original UN files (src/data/wpp/). Story: denser than any of today's million-plus
+// African countries in every year since 1950 (Mauritius itself passed one million in 1984); peak 2015, lower at mid-year every year since; net departures
 // every year from 1987 to 2100; fertility the lowest of any African country or area every year since 2008, under
 // 2.1 since 1997; highest median age of African countries above one million; 2100 projection under half of today.
 const PAGE = '/country/mauritius/population/';
@@ -31,7 +31,9 @@ const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
 const africa = wpp.filter((d: any) => d.region === 'Africa');
 const af1m = africa.filter((d: any) => at(d).population >= 1e6);
 const densest = (n: number) => [...af1m].sort((a: any, b: any) => at(b, n).densityPerKm2 - at(a, n).densityPerKm2)[0].iso3;
-assertClaim(un.years.filter((r) => r.year <= CURRENT_YEAR).every((r) => densest(r.year) === 'MUS'), 'densest African 1M+ country every year 1950–2026');
+assertClaim(un.years.filter((r) => r.year <= CURRENT_YEAR).every((r) => densest(r.year) === 'MUS'), 'denser than every African country now above 1M, in every year 1950–2026');
+const firstM = un.years.find((r) => r.population >= 1e6)!.year;
+assertClaim(firstM === 1984, 'passed one million in 1984');
 const denser = africa.filter((d: any) => at(d).densityPerKm2 > c.densityPerKm2).map((d: any) => d.iso3);
 assertClaim(denser.join() === 'MYT' && at(africa.find((d: any) => d.iso3 === 'MYT')).population < 1e6, 'only Mayotte (under a million) is denser');
 
@@ -82,7 +84,7 @@ const highlights = [
 const rows = displayRows(un.years, mus.tableYears);
 
 const faq = [
-  { q: 'Is Mauritius the most crowded country in Africa?', a: `Among African nations above one million residents, yes, and it has held that place in every year since 1950. Its ${int(c.densityPerKm2)} people per km² are exceeded in Africa only by Mayotte, an area of under a million.` },
+  { q: 'Is Mauritius the most crowded country in Africa?', a: `Among African nations above one million residents today, yes, and UN figures show it out-crowding all of them in each year back to 1950. Its ${int(c.densityPerKm2)} people per km² are exceeded in Africa only by Mayotte, an area of under a million.` },
   { q: 'When did the Mauritian population start to fall?', a: `The ${peak.year} count was the high point; this year's is ${int(peak.population - c.population)} lower. Every 1 July figure from 2016 on comes in lower than its predecessor, a run the UN projects through 2100.` },
   { q: 'How low is Mauritian fertility next to the rest of Africa?', a: `Lower than anywhere else on the continent: ${dec(c.fertility, 2)} as this year's total fertility, the minimum among African countries and areas, a position Mauritius has held since 2008.` },
   { q: 'Is migration taking people away from Mauritius?', a: `On balance, yes, in each year since 1987; for ${CURRENT_YEAR} the net outflow is ${int(-c.netMigrants)}. The series does not record why.` },
@@ -139,7 +141,7 @@ const schema = countrySchema({
       <section class="panel" data-panel="story" aria-label="The story">
         <div class="story-block prose">
           <h2>Just how densely populated is Mauritius?</h2>
-          <p>More so than any other African nation above the million mark, and that has been true in each year of the UN series since 1950. Some {millions(c.population)} residents share {int(un.landAreaKm2)} km², giving {int(c.densityPerKm2)} per km² today, up from {int(y[1950].densityPerKm2)} in 1950. Across all African countries and areas only Mayotte, with fewer than a million inhabitants, is packed more tightly.</p>
+          <p>More so than any other African nation now above the million mark. The UN series puts it ahead of each of those countries on density in all years from 1950, although Mauritius itself first topped one million only in {firstM}. Today {millions(c.population)} residents share {int(un.landAreaKm2)} km², giving {int(c.densityPerKm2)} per km², up from {int(y[1950].densityPerKm2)} in 1950. Across all African countries and areas only Mayotte, with fewer than a million inhabitants, is packed more tightly.</p>
         </div>
 
         <div class="story-block prose">

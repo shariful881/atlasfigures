@@ -91,7 +91,7 @@ const highlights = [
 const rows = displayRows(un.years, tls.tableYears);
 
 const faq = [
-  { q: 'Are East Timor and Timor-Leste one and the same?', a: `Yes. Timor-Leste is how the UN lists the country, and East Timor is its English name; both refer to the state whose capital is Dili, home to ${millions(c.population)} people by the UN's ${CURRENT_YEAR} estimate.` },
+  { q: 'Are East Timor and Timor-Leste one and the same?', a: `Yes. Timor-Leste is how the UN lists the country, and East Timor is the name also widely used in English; both refer to the state whose capital is Dili, home to ${millions(c.population)} people by the UN's ${CURRENT_YEAR} estimate.` },
   { q: 'What is the yearly birth total in Timor-Leste?', a: `Around ${int(c.births)} in ${CURRENT_YEAR}, against roughly ${int(c.deaths)} deaths, so births run at more than three times the death toll.` },
   { q: 'By how much did the Timorese headcount drop between 1998 and 2000?', a: `By about a fifth: the mid-year total went from ${int(y[1998].population)} to ${int(y[2000].population)}. The 1998 figure was surpassed again in ${back.year}. No cause accompanies these UN numbers.` },
   { q: 'In what year could Timor-Leste reach its largest size?', a: `${peak.year}, reaching ${millions(peak.population)} along the medium-variant path; the 2100 figure is lower, ${millions(y[2100].population)}.` },
@@ -192,7 +192,7 @@ const schema = countrySchema({
       <section class="panel" data-panel="data" aria-label="Data">
         <DataTable
           id="data-h"
-          title="Selected Timorese years, from the 1973 slump to the 2076 crest"
+          title="Selected Timorese years, from the 1973 life-expectancy high to the 2076 crest"
           subtitle="Rows picked to show both troughs, the 2038 fertility turn and the projected 2076 high."
           rows={rows as any}
           current={CURRENT_YEAR}

@@ -9,6 +9,7 @@ NM = lambda yr: K(I, yr, 'NetMigrations'); NAT = lambda yr: K(I, yr, 'NatChange'
 WA = {'922'}   # UN Western Asia
 assert raw[I][y]['ParentID'] == '922'
 assert all(NM(yr) > 0 for yr in range(1983, 2101)) and NM(1982) <= 0 and all(NM(yr) < 0 for yr in range(1961, 1983))
+assert [yr for yr in R if NM(yr) <= 0] == [1950, 1951] + list(range(1961, 1983))   # chart subtitle
 assert NM(y) > NAT(y) > 0 and 2.75 < P(I, y) / P(I, 1950) < 2.85
 assert [yr for yr in range(1951, y + 1) if P(I, yr) < P(I, yr - 1)] == [1974, 1975]
 assert [yr for yr in range(1950, y + 1) if K(I, yr, 'PopChange') < 0] == [1974]
