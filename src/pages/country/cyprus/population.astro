@@ -166,7 +166,7 @@ const schema = countrySchema({
         </div>
         <LineChart
           title="Net migration to Cyprus by year, 1950–2100"
-          subtitle="Arrivals minus departures; negative in 1950–51 and 1961–82, positive every other year."
+          subtitle="Arrivals minus departures; negative in 1950–51 and 1961–82, positive in all other years."
           points={un.years.filter((r) => r.year % 5 === 0 || [1974, 1982, 1983, 1993, CURRENT_YEAR].includes(r.year)).map((r) => ({ x: r.year, y: r.netMigrants, projection: r.projection }))}
           unit="people"
           highlight={CURRENT_YEAR}

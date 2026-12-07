@@ -41,14 +41,16 @@ function niceStep(range: number, n: number) {
 }
 
 function geometry(W: number, H: number, fs: number, nTicks: number, minGap: number) {
-  const L = fs * (format === 'usdBillions' || format === 'usd' ? 4.4 : 3.4), R = fs * 3.2, T = fs * 1.6, B = fs * 2.4;
   const step = niceStep(yMaxRaw - yMinRaw, nTicks);
   const yMax = Math.ceil((yMaxRaw * 1.08) / step) * step;
   const yMin = yMinRaw < 0 ? Math.floor((yMinRaw * 1.08) / step) * step : 0;
-  const X = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
-  const Y = (v: number) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
   const ticks: number[] = [];
   for (let v = yMin; v <= yMax + 1e-9; v += step) ticks.push(Number(v.toFixed(6)));
+  // Left margin fits the longest tick label (labels end 8px left of the plot; ~0.62em per character, plus padding).
+  const longest = Math.max(...ticks.map((t) => short(t, step).length));
+  const L = Math.max(fs * (format === 'usdBillions' || format === 'usd' ? 4.4 : 3.4), longest * fs * 0.62 + 12), R = fs * 3.2, T = fs * 1.6, B = fs * 2.4;
+  const X = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+  const Y = (v: number) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
   const labels: number[] = [];
   const pri = (x: number) => (x === highlight ? 0 : x === x1 ? 1 : x === x0 ? 2 : 3);
   const order = [...xs].sort((a, b) => pri(a) - pri(b));
