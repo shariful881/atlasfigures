@@ -87,7 +87,7 @@ const headline = `Venezuela health ${U}: more maternal deaths than in 1990 and a
   </div>
   <LineChart
     title="Undernourished share of Venezuelans since 2001"
-    subtitle="Percentage of Venezuela's population whose food intake falls short of energy needs, FAO; 2.5% stands for FAO's 'below 2.5%'."
+    subtitle={`Percentage of Venezuela's population whose food intake falls short of energy needs, FAO; ${pct(undLow[0][1])} stands for FAO's 'below ${pct(undLow[0][1])}'.`}
     points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
     format="percent"
     highlight={und.year!}
