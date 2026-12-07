@@ -1,0 +1,98 @@
+---
+// Burkina Faso health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/burkina-faso.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const mal = st('malaria'), hGdp = st('healthGdp'), hPc = st('healthPc'), u5 = st('u5'), tob = st('tobacco'), doc = st('doctors');
+const mat = st('maternal'), road = st('road'), oop = st('oop'), infant = st('infant');
+const U = u5.year!;
+const m00 = v('malariaIncidence', 2000), u90 = v('under5Mortality', 1990), t00 = v('tobaccoPct', 2000), d10 = v('doctorsPer1000', 2010), m90 = v('maternalMortality', 1990);
+const hTop = s.healthSpendPctGdp.reduce((a, b) => (b[1] > a[1] ? b : a));
+const since19 = s.healthSpendPctGdp.filter(([y]) => y >= 2019).map(([, x]) => x);
+
+assertClaim(fromTop(mal) === 2 && Number(mal.value) < m00 * 0.6, 'malaria second highest, down by more than 40% since 2000');
+assertClaim(hTop[0] === hGdp.year && since19.length === 5 && since19.every((x, i) => i === 0 || x > since19[i - 1]), 'health spending share at its series high, up every year since 2019');
+assertClaim(fromTop(u5) === 11 && Number(u5.value) < u90 * 0.4, 'under-five 11th, under two-fifths of 1990');
+assertClaim(Number(tob.value) < t00 * 0.4 && Number(doc.value) / d10 > 3 && doc.year === 2022, 'tobacco under two-fifths of 2000; doctors more than tripled since 2010');
+assertClaim(Number(mat.value) / m90 > 0.3 && Number(mat.value) / m90 < 1 / 3 && fromTop(road) === 21, 'maternal just under a third of 1990; road deaths 21st');
+
+const title = `Burkina Faso Health ${U}: Malaria, Spending, Child Survival, Tobacco | AtlasFigures`;
+const description = `Burkina Faso has the second highest malaria incidence measured, ${mal.text} per 1,000 at risk (${mal.year}), while health outlays peaked at ${hGdp.text} of GDP in ${hGdp.year}, the latest year.`;
+
+const faq = [
+  { q: 'Do fewer Burkinabè adults use tobacco than in 2000?', a: `Sharply: ${tob.text} of adults in ${tob.year}, compared with ${pct(t00)} in 2000 (WHO).` },
+  { q: 'Are there more doctors in Burkina Faso now?', a: `Yes, though still very few: ${doc.text} physicians for each thousand Burkinabè in ${doc.year}, more than triple the ${dec(d10, 3)} of 2010.` },
+  { q: 'Is giving birth safer in Burkina Faso than in 1990?', a: `Yes: in MMEIG's model, maternal deaths per 100,000 live births went from ${m90} (1990) to ${mat.text} (${mat.year}), just under a third of the earlier figure.` },
+  { q: 'What is the road death rate in Burkina Faso?', a: `WHO estimated ${road.text} road deaths per 100,000 residents in ${road.year}, ${ordinal(fromTop(road))} highest of ${road.of}.` },
+];
+const headline = `Burkina Faso health ${U}: intense malaria, rising health spending, fewer child deaths`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Burkina Faso's health: a malaria hotspot that is spending more on care"
+  headline={headline}
+  tableTitle={`Burkinabè health indicators by year, through ${U}`}
+  tableSubtitle="Twelve rows of a longer record; every Burkinabè year is in the CSV."
+  faq={faq}
+  faqTitle="Burkina Faso health: other answers"
+  related={[
+    { href: '/country/burkina-faso/', label: 'Burkina Faso in figures' },
+    { href: '/country/burkina-faso/population/', label: 'Burkina Faso population' },
+    { href: '/country/mali/health/', label: 'Mali health' },
+    { href: '/country/niger/health/', label: 'Niger health' },
+    { href: '/country/ghana/health/', label: 'Ghana health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Malaria hits Burkina Faso harder than all but one other country: <strong>{mal.text}</strong> infections per thousand residents at risk in {mal.year}. Health expenditure has taken a bigger slice of GDP in each year from 2019, reaching <strong>{hGdp.text} of GDP</strong>, and child deaths keep falling.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Burkina Faso have one of the highest malaria rates?</h2>
+    <p>Yes, second highest of {mal.of} countries in WHO's {mal.year} estimates, at {mal.text} new cases per thousand exposed people. That is well down from {dec(m00, 1)} in 2000.</p>
+  </div>
+  <LineChart
+    title="Burkina Faso: malaria incidence, 2000 onward"
+    subtitle="New malaria cases each year per thousand Burkinabè at risk, WHO estimates."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Has health's share of Burkina Faso's economy grown?</h2>
+    <p>Yes. Burkinabè current health expenditure was worth {hGdp.text} of GDP for {hGdp.year}, a record in the WHO series for Burkina Faso and higher in every year since 2019, or {hPc.text} a person. Patients covered {oop.text} of it out of pocket.</p>
+  </div>
+  <LineChart
+    title="Health spending as a share of Burkinabè GDP since 2000"
+    subtitle="Current health expenditure in Burkina Faso, percentage of GDP, WHO estimates."
+    points={s.healthSpendPctGdp.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="percent"
+    highlight={hGdp.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How many Burkinabè children die before turning five?</h2>
+    <p>UN IGME's {U} estimate is {u5.text} per thousand, {ordinal(fromTop(u5))} highest of {u5.of} but under two-fifths of the {dec(u90, 1)} recorded for 1990. Babies under one die at a rate of {infant.text} per thousand. Population figures: <a href={path('/country/burkina-faso/population/')}>the Burkina Faso population page</a>.</p>
+  </div>
+</HealthTopic>

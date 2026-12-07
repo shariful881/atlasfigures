@@ -11,6 +11,7 @@ import PageTabs from './PageTabs.astro';
 import { profile, liveStats, TOPICS, type ProfileStat } from '../lib/profile';
 import { abs, path, longDate, ORG_ID, WEBSITE_ID, PUBLISHER, reportErrorUrl } from '../site';
 import facts from '../data/facts/index.json';
+import { hasEconData } from '../lib/econ';
 
 interface Props {
   pg: any; title: string; description: string; h1: string; headline: string;
@@ -26,6 +27,11 @@ const checkedOn = meta.verification?.checkedOn;
 const code = p.iso2.toLowerCase();
 const find = (sec: string, id: string) => p.sections.find((s) => s.id === sec)?.stats.find((s) => s.id === id && s.status === 'live') as (ProfileStat & { text: string }) | undefined;
 const f = (facts as any).facts[pg.iso3];
+// Optional wording of fact labels for one place (task 176: Taiwan's hub says "Seat of government", like its
+// population page), applied to Key facts, the facts table and the CSV alike. `pg.labels` maps a facts stat id to a label.
+const factLabel = (id: string, label: string) => pg.labels?.[id] ?? label;
+// Places the World Bank does not cover (Taiwan): no World Bank source is named on the page or in the JSON-LD.
+const hasWB = hasEconData(pg.iso3);
 
 // Key facts: the same labels on every hub, each only when the profile has it live
 const tzText = f.timeZones.length > 1 ? `${f.timeZones.length} time zones` : find('facts', 'tz')?.text;
@@ -35,18 +41,18 @@ const pop = find('population', 'population'), dens = find('population', 'density
 const gdpPc = find('economy', 'gdpPc'), land = find('facts', 'landArea');
 const factGroups = [
   { title: 'People', facts: [...row('Population', pop, undefined, `${Y}, UN projection`), ...row('Population density', dens, `${dens?.text} per km²`), ...row('Life expectancy', life, `${life?.text} years`)] },
-  { title: 'Land', facts: [...row('Capital', find('facts', 'capital')), ...row('Land area', land, `${land?.text} km²`), ...row('Land neighbours', find('facts', 'neighbours')), ...(tzText ? [{ label: f.timeZones.length > 1 ? 'Time zones' : 'Time zone', value: tzText }] : [])] },
+  { title: 'Land', facts: [...row(factLabel('capital', 'Capital'), find('facts', 'capital')), ...row('Land area', land, `${land?.text} km²`), ...row('Land neighbours', find('facts', 'neighbours')), ...(tzText ? [{ label: f.timeZones.length > 1 ? 'Time zones' : 'Time zone', value: tzText }] : [])] },
   { title: 'Society', facts: [...row(find('facts', 'languages')?.text?.includes(',') ? 'Official languages' : 'Official language', find('facts', 'languages')), ...row('Currency', find('facts', 'currency')), ...row('Calling code', find('facts', 'calling')), ...row('GDP per person', gdpPc, undefined, gdpPc ? `${gdpPc.year}` : undefined)] },
 ].filter((g) => g.facts.length);
 const highlights = [
   ...(pop ? [{ label: 'Population', value: pop.text }] : []),
-  ...(find('facts', 'capital') ? [{ label: 'Capital', value: find('facts', 'capital')!.text }] : []),
+  ...(find('facts', 'capital') ? [{ label: factLabel('capital', 'Capital'), value: find('facts', 'capital')!.text }] : []),
   ...(cur && find('facts', 'currency') ? [{ label: 'Currency', value: cur.code }] : []),
   ...(gdpPc ? [{ label: 'GDP per person', value: gdpPc.text }] : []),
 ];
-const kfSource = 'UN WPP 2024, World Bank, Unicode CLDR, GeoNames';
+const kfSource = hasWB ? 'UN WPP 2024, World Bank, Unicode CLDR, GeoNames' : 'UN WPP 2024, Unicode CLDR, GeoNames';
 
-const SECTIONS = p.sections.map((s) => ({ ...s, rows: liveStats(p, s.id, pg.checkedFacts ?? []) })).filter((s) => s.rows.length);
+const SECTIONS = p.sections.map((s) => ({ ...s, rows: liveStats(p, s.id, pg.checkedFacts ?? []).map((r) => (s.id === 'facts' ? { ...r, label: factLabel(r.id!, r.label) } : r)) })).filter((s) => s.rows.length);
 const totalLive = SECTIONS.reduce((n, s) => n + s.rows.length, 0);
 const files = Object.keys(import.meta.glob('../pages/country/*/*.astro'));
 const have = (t: string) => files.includes(`../pages/country/${pg.slug}/${t}.astro`);
@@ -62,7 +68,7 @@ const schema = [
     about: { '@type': 'Country', name: pg.name, ...(pg.wikipedia ? { sameAs: pg.wikipedia } : {}) },
     citation: [
       { '@type': 'CreativeWork', name: 'World Population Prospects 2024', url: 'https://population.un.org/wpp/', publisher: { '@type': 'Organization', name: 'United Nations, Department of Economic and Social Affairs, Population Division' } },
-      { '@type': 'CreativeWork', name: 'World Development Indicators', url: 'https://datacatalog.worldbank.org/search/dataset/0037712', publisher: { '@type': 'Organization', name: 'The World Bank' } },
+      ...(hasWB ? [{ '@type': 'CreativeWork', name: 'World Development Indicators', url: 'https://datacatalog.worldbank.org/search/dataset/0037712', publisher: { '@type': 'Organization', name: 'The World Bank' } }] : []),
       { '@type': 'CreativeWork', name: 'Global Carbon Budget, fossil CO2 emissions dataset', url: 'https://globalcarbonbudget.org/' },
       { '@type': 'CreativeWork', name: 'Ember, Yearly Electricity Data', url: 'https://ember-energy.org/data/yearly-electricity-data/' },
       { '@type': 'CreativeWork', name: 'Unicode CLDR', url: 'https://cldr.unicode.org/' },
@@ -73,9 +79,11 @@ const schema = [
   {
     '@type': 'Dataset', '@id': abs(`${PAGE}#dataset`),
     name: `${pg.name}: ${totalLive} statistics with year, world rank and source`,
-    description: `Every figure on this page, one row per statistic: population and its make-up (UN World Population Prospects 2024, ${Y} values are UN projections), economy, trade, jobs, health, education, internet, environment and farming (World Bank World Development Indicators), CO2 and electricity (Global Carbon Project, Ember) and fixed country facts.`,
+    description: hasWB
+      ? `Every figure on this page, one row per statistic: population and its make-up (UN World Population Prospects 2024, ${Y} values are UN projections), economy, trade, jobs, health, education, internet, environment and farming (World Bank World Development Indicators), CO2 and electricity (Global Carbon Project, Ember) and fixed country facts.`
+      : `Every figure on this page, one row per statistic: population and its make-up (UN World Population Prospects 2024, ${Y} values are UN projections), CO2 and electricity (Global Carbon Project, Ember) and fixed facts. The World Bank's World Development Indicators do not cover this area.`,
     url: abs(PAGE), creator: { '@id': ORG_ID },
-    isBasedOn: ['https://population.un.org/wpp/', 'https://datacatalog.worldbank.org/search/dataset/0037712'],
+    isBasedOn: hasWB ? ['https://population.un.org/wpp/', 'https://datacatalog.worldbank.org/search/dataset/0037712'] : ['https://population.un.org/wpp/'],
     spatialCoverage: { '@type': 'Place', name: pg.name }, dateModified: iso(meta.updated),
     distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: abs(`/data/${pg.slug}-profile.csv`) }],
   },
@@ -90,7 +98,7 @@ const checks = pg.factChecks ?? [];
       <header class="country-head">
         <h1>{h1}</h1>
         <p class="answer"><slot name="answer" /></p>
-        <div class="dates"><span>Updated <time datetime={meta.updated}>{longDate(meta.updated)}</time></span><SourceBadge source="UN, World Bank and other sources listed below" checkedOn={checkedOn} /></div>
+        <div class="dates"><span>Updated <time datetime={meta.updated}>{longDate(meta.updated)}</time></span><SourceBadge source={hasWB ? "UN, World Bank and other sources listed below" : "UN, Ember, Global Carbon Project and other sources listed below"} checkedOn={checkedOn} /></div>
         <KeyFacts variant="mobile" country={pg.name} code={code} year={Y} groups={factGroups} highlights={highlights} source={kfSource} checkedOn={checkedOn} />
         <nav class="topic-chips" aria-label={`${pg.name} topics`}>
           {topics.map((t) => <a class="chip" href={path(`/country/${pg.slug}/${t.topic}/`)}>{t.name}</a>)}
@@ -129,7 +137,7 @@ const checks = pg.factChecks ?? [];
         <div class="sources-block">
           <ul class="sources">
             <li><a href="https://population.un.org/wpp/">UN DESA Population Division, World Population Prospects 2024</a>: population, density, age, births, deaths, migration and life expectancy ({Y} values are UN projections); urban share from <a href="https://population.un.org/wup/">World Urbanization Prospects 2025</a>.</li>
-            <li><a href="https://datacatalog.worldbank.org/search/dataset/0037712">World Bank, World Development Indicators</a> (original bulk files): economy, trade, jobs, health, education, internet, environment, farming and governance indicators, each with its code in the CSV. Licence CC BY 4.0. The World Bank does not endorse this page.</li>
+            {hasWB && <li><a href="https://datacatalog.worldbank.org/search/dataset/0037712">World Bank, World Development Indicators</a> (original bulk files): economy, trade, jobs, health, education, internet, environment, farming and governance indicators, each with its code in the CSV. Licence CC BY 4.0. The World Bank does not endorse this page.</li>}
             <li><a href="https://globalcarbonbudget.org/">Global Carbon Project</a> (fossil CO2, CC BY 4.0) and <a href="https://ember-energy.org/data/yearly-electricity-data/">Ember</a> (electricity, CC BY 4.0).</li>
             <li>Country facts: currency and official languages from <a href="https://cldr.unicode.org/">Unicode CLDR</a>, checked against GeoNames and Wikidata; calling code, internet domain and land neighbours from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0), checked against Wikidata; time zones from the IANA time zone database. Facts where the two sources disagree are left out until checked by hand.{checks.length > 0 && <> Checked by hand: {checks.map((c: any, i: number) => (<>{i > 0 && '; '}{c.label ?? c.fact} (<a href={c.url}>{c.sourceName}</a>)</>))}.</>}</li>
             <li>World ranks are our calculation: every country or area with a value in the five years before the figure's year, each at its latest year.</li>

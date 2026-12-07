@@ -194,6 +194,8 @@
    "demonym": "Australian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -525,6 +527,8 @@
    "demonym": "Burkinabè",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2054,6 +2058,8 @@
    "demonym": "Malian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2353,6 +2359,8 @@
    "demonym": "Nepali",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2434,6 +2442,8 @@
    "demonym": "Nigerien",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2483,6 +2493,8 @@
    "capital": "Pyongyang",
    "demonym": "North Korean",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3224,6 +3236,8 @@
    "demonym": "Sri Lankan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3322,6 +3336,8 @@
    "capital": "Damascus",
    "demonym": "Syrian",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3338,6 +3354,7 @@
    "capital": "Taipei",
    "demonym": "Taiwanese",
    "pages": [
+    "hub",
     "population"
    ]
   },
@@ -3737,6 +3754,8 @@
    "capital": "Caracas",
    "demonym": "Venezuelan",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },

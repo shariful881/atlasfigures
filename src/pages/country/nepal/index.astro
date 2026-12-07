@@ -1,0 +1,76 @@
+---
+// Nepal country hub (task 176). Every figure comes from the country profile (src/data/profiles/NPL.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/nepal.json';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), life = st('population', 'lifeExp');
+const births = st('population', 'births'), deaths = st('population', 'deaths'), mig = st('population', 'netMigrants');
+const remit = st('trade', 'remit'), remitPct = st('trade', 'remitPct');
+const hydro = st('energy', 'hydroShare'), fossil = st('energy', 'fossilShare'), ws = st('energy', 'wsShare');
+const pm = st('environment', 'pm25'), save = st('economy', 'savings'), curr = st('economy', 'currAcct');
+const lit = st('education', 'literacy'), enr = st('education', 'enrPri'), gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc');
+
+const natural = Number(births.value) - Number(deaths.value);
+assertClaim(fromTop(remitPct) === 4 && fromTop(remit) === 15, 'remittances fourth by share of GDP, 15th in dollars');
+assertClaim(fromTop(hydro) === 4 && Number(fossil.value) < 0.05 && Math.abs(Number(hydro.value) + Number(ws.value) - 100) < 0.05, 'hydro fourth; no fossil power; hydro plus wind and solar = 100%');
+assertClaim(fromTop(pm) === 12, 'PM2.5 twelfth worst (eleven dirtier)');
+assertClaim(Number(mig.value) < 0 && -Number(mig.value) > natural / 2 && -Number(mig.value) < natural, 'net emigration cancels most (not all) of natural increase');
+assertClaim(fromTop(save) === 7 && Number(curr.value) > 0, 'savings seventh; current-account surplus');
+
+const title = `Nepal in Figures ${Y}: Remittances, Hydropower, Smog, Savings | AtlasFigures`;
+const description = `Money from Nepali migrant workers equalled ${remitPct.text} of the economy in ${remitPct.year}; only three countries rely on them more. Hydro plants generated ${hydro.text} of Nepal's power.`;
+
+const faq = [
+  { q: 'Is Nepal a high-saving country?', a: `Yes: national gross savings matched ${save.text} of GDP in ${save.year}, ranking ${ordinal(fromTop(save))} out of ${save.of}, and the current account ended that year with a surplus worth ${curr.text} of GDP.` },
+  { q: 'How literate are Nepali adults?', a: `UNESCO's latest reading, for ${lit.year}, is ${lit.text} of Nepalis aged 15 or older able to read and write.` },
+  { q: 'How can Nepal enrol more than 100% of children in primary school?', a: `Because the gross enrolment ratio (${enr.text} for ${enr.year}, ${ordinal(fromTop(enr))} among ${enr.of}) divides all primary pupils, whatever their age, by the official primary-age population.` },
+  { q: `What was Nepal's GDP in ${gdp.year}?`, a: `${gdp.text} at current prices, roughly ${gdpPc.text} for each resident, according to the World Bank.` },
+];
+const headline = `Nepal in figures ${Y}: a remittance economy running on hydropower`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Nepal in figures: money from workers abroad, power from rivers"
+  headline={headline}
+  faq={faq}
+  faqTitle="Nepal FAQ: four answers"
+  related={[
+    { href: '/country/nepal/population/', label: 'Nepal population: live count' },
+    { href: '/country/nepal/economy/', label: 'Nepal economy: GDP and remittances' },
+    { href: '/country/nepal/health/', label: 'Nepal health: mothers, TB, costs' },
+    { href: '/country/india/', label: 'India in figures' },
+    { href: '/country/bangladesh/', label: 'Bangladesh at a glance' },
+    { href: '/country/china/', label: 'China data hub' },
+    { href: '/country/sri-lanka/', label: 'Sri Lanka in figures' },
+    { href: '/rankings/remittances-by-country/', label: 'Remittances by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">The UN's {Y} projection counts <strong>{people(Number(pop.value))}</strong> Nepalis at home, a total creeping up just {grow.text} yearly because emigration soaks up most of the surplus of births over deaths. Its economy leans on <strong>{remitPct.text} of GDP</strong> in remittances, and its grid on rivers.</Fragment>
+  <div class="story-block prose">
+    <h2>How much does Nepal earn from its workers overseas?</h2>
+    <p>Personal transfers from Nepalis employed overseas totalled {remit.text} during {remit.year}; by dollar value Nepal comes {ordinal(fromTop(remit))} of {remit.of} recipients. Relative to national output the inflow is huge, {remitPct.text}, and only three countries depend on it to a greater degree.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Nepal generate any electricity from fossil fuels?</h2>
+    <p>Virtually none: Ember records {fossil.text} for {hydro.year}. Hydropower stations delivered {hydro.text} of generation, ranking {ordinal(fromTop(hydro))} out of {hydro.of} on reliance on water, while solar panels and wind turbines covered the last {ws.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is air pollution bad in Nepal?</h2>
+    <p>Yes. Mean exposure to PM2.5, the finest airborne particles, was {pm.text} µg/m³ over {pm.year}; on that measure only eleven of {pm.of} countries breathed dirtier air.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does emigration hold back Nepal's population growth?</h2>
+    <p>Largely. UN projections show a net outflow of {int(-Number(mig.value))} people over {Y}, while births outrun deaths by {int(natural)} ({births.text} versus {deaths.text}). Nepalis now live {life.text} years on average; follow the total on <a href={path('/country/nepal/population/')}>Nepal's population counter</a>.</p>
+  </div>
+</CountryHub>
