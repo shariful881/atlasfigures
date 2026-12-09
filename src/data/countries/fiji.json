@@ -1,0 +1,69 @@
+{
+  "slug": "fiji",
+  "name": "Fiji",
+  "demonym": "Fijian",
+  "capital": "Suva",
+  "iso3": "FJI",
+  "code": "fj",
+  "continent": "Oceania",
+  "wikipedia": "https://en.wikipedia.org/wiki/Fiji",
+  "unName": "Fiji",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "tableYears": [
+    1950,
+    1956,
+    1960,
+    1970,
+    1980,
+    1984,
+    1990,
+    1995,
+    2000,
+    2006,
+    2010,
+    2012,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2026,
+    2030,
+    2040,
+    2050,
+    2054,
+    2058,
+    2059,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-09",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/fiji.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (937 thousand), rank, share, growth, density, land area",
+      "Net departures in every year 1950–2100, largest 1995",
+      "One million only 2050–2058, peak 2054; only falls to date 2017–2019; deaths above births every year from 2069; 2100 projection",
+      "Urban share 9.4% in 1950, majority from 2006, 60.0% now; births peak 1984, 2026 fewest since 1956; life expectancy 2021 dip",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 81 of 81 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent); wording fixes applied."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-09",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

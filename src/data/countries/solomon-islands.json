@@ -1,0 +1,62 @@
+{
+  "slug": "solomon-islands",
+  "name": "Solomon Islands",
+  "demonym": "Solomon Islander",
+  "capital": "Honiara",
+  "iso3": "SLB",
+  "code": "sb",
+  "continent": "Oceania",
+  "wikipedia": "https://en.wikipedia.org/wiki/Solomon_Islands",
+  "unName": "Solomon Islands",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "tableYears": [
+    1950,
+    1956,
+    1960,
+    1970,
+    1975,
+    1980,
+    1990,
+    2000,
+    2008,
+    2010,
+    2018,
+    2019,
+    2020,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2063,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-09",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/solomon-islands.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (858 thousand), rank, share, growth, density, land area; nearly 8 times 1950; growth in every year 1951–2100",
+      "Urban share 1.0% in 1950, 32.0% now, under half in 2050",
+      "Net arrivals 2010–2018 (largest 2018), departures 2019, arrivals 2020–2036; births peak 2063; births above deaths every year",
+      "Life expectancy 41.4 in 1950; fertility peak 1952; 2100 more than double today",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 68 of 68 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent); wording fixes applied."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-09",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

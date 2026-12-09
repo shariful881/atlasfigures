@@ -1,0 +1,60 @@
+{
+  "slug": "comoros",
+  "name": "Comoros",
+  "demonym": "Comorian",
+  "capital": "Moroni",
+  "iso3": "COM",
+  "code": "km",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/Comoros",
+  "unName": "Comoros",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "tableYears": [
+    1950,
+    1960,
+    1970,
+    1973,
+    1975,
+    1980,
+    1990,
+    1992,
+    2000,
+    2010,
+    2020,
+    2026,
+    2030,
+    2040,
+    2050,
+    2056,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-09",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/comoros.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (899 thousand), rank, share, growth, density, land area",
+      "Density fifth among all African countries and areas (after Mayotte, Mauritius, Rwanda, Burundi)",
+      "Urban 34.4% now, under half in 2050; net departures every year 1980–2100; total rises every year; births above deaths every year",
+      "Births peak 2056; fertility peak 1973, under 2.1 from 2087; 2100 more than double today",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 62 of 62 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught one false 'keep increasing' sentence, fixed."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-09",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
