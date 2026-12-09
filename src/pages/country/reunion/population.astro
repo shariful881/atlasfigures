@@ -48,7 +48,7 @@ assertClaim(un.years.filter((r) => r.year >= 2027).every((r) => r.fertility < 2.
 const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
 assertClaim(outTop.year === 2017 && un.years.filter((r) => r.year >= 2021).every((r) => r.netMigrants < 0), 'largest outflow 2017, departures from 2021');
 
-const title = `Réunion Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Longest Lives and Most Urban in Africa | AtlasFigures`;
+const title = `Réunion Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Longest Lives in Africa | AtlasFigures`;
 const description = `Réunion, a separate UN entry, has ${thou(c.population)} people in ${CURRENT_YEAR}, with Africa's highest life expectancy (${dec(c.lifeExpectancy, 1)}) and urban share (${pct(c.urbanPct!)}); peak in 2049.`;
 
 const factGroups = [
