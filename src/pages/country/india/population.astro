@@ -27,6 +27,7 @@ const checkedOn = (ind.verification as any).checkedOn as string | undefined;
 const overtook = un.years.find((r) => r.population > cn[r.year].population)!.year;
 assertClaim(overtook === 2022 && c.worldRank === 1, 'India passed China in 2022 and is first now');
 assertClaim(un.years.filter((r) => r.year >= overtook).every((r) => r.worldRank === 1), 'India stays first to 2100');
+assertClaim(c.urbanPct! < 50, 'most Indians live outside cities (national definition)');
 const lead = c.population - cn[CURRENT_YEAR].population;
 const lead2050 = y[2050].population - cn[2050].population;
 const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
@@ -52,7 +53,7 @@ assertClaim(un.years.every((r) => r.urbanPct == null || r.urbanPct < 50), 'urban
 assertClaim(y[1950].infantMortalityPer1000 > 170 && c.infantMortalityPer1000 < 21, 'infant deaths from over 170 to about 21 per 1,000');
 
 const title = `India's Population in ${CURRENT_YEAR}: ${(c.population / 1e9).toFixed(2)} Billion, the World's Largest | AtlasFigures`;
-const description = `India now has roughly ${people(c.population)} people (${CURRENT_YEAR}) after passing China in ${overtook}. When the UN expects it to peak, why families have shrunk to ${dec(c.fertility, 2)} children, and how few Indians live in cities.`;
+const description = `India now has roughly ${people(c.population)} people (${CURRENT_YEAR}), more than China since ${overtook}. When it should peak, its ${dec(c.fertility, 2)} children per woman and how rural it still is.`;
 
 const factGroups = [
   { title: 'People', facts: [

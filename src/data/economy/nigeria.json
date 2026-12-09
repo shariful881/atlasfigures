@@ -8,7 +8,7 @@
   "continent": "Africa",
   "wikipedia": "https://en.wikipedia.org/wiki/Nigeria",
   "published": "2026-11-25",
-  "updated": "2026-11-25",
+  "updated": "2026-11-30",
   "tableYears": [
     1960,
     1970,
@@ -39,6 +39,11 @@
       "date": "2026-11-25",
       "type": "published",
       "note": "First version: World Bank WDI figures (update of 11 November 2026)."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "correction",
+      "note": "GDP per person rank now names its basis (economies with a figure for the same year); the country hub ranks the latest figure of the past five years, which gives a different position."
     }
   ]
 }

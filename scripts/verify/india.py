@@ -15,7 +15,7 @@ exp = {
  'population (full)': c(P(I, y)), 'population (billions)': b2(P(I, y)), 'rank': ordn(rank(I, y)), 'share': p1(P(I, y) / P('WORLD', y) * 100),
  'growth': p1(F(y, 'PopGrowthRate')), 'change (full)': c(ch), 'change (millions)': m(ch), 'density': c(F(y, 'PopDensity')), 'land': c(land(I)) + ' km²',
  'median': f"{F(y,'MedianAgePop'):.1f}", 'median 2050': f"{F(2050,'MedianAgePop'):.1f}", 'median 2100': f"{F(2100,'MedianAgePop'):.1f}",
- 'tfr': f"{F(y,'TFR'):.2f}", 'tfr 1960': f"{F(1960,'TFR'):.2f}", 'tfr desc': f"{F(y,'TFR'):.2f} children", 'below 2.1 from': str(sub),
+ 'tfr': f"{F(y,'TFR'):.2f}", 'tfr 1960': f"{F(1960,'TFR'):.2f}", 'tfr desc': f"{F(y,'TFR'):.2f} children per woman", 'below 2.1 from': str(sub),
  'overtook': str(overtook), 'lead now': m(P(I, y) - P('CHN', y)), 'lead 2050': m(P(I, 2050) - P('CHN', 2050)),
  'peak year': str(peak), 'peak': b2(P(I, peak)), 'first fall': str(first_fall), 'pop 2100': b2(P(I, 2100)), 'same size year': str(same),
  'births peak year': str(bpeak), 'births peak': m(K(I, bpeak, 'Births')), 'births now': m(K(I, y, 'Births')), 'births/day': c(round(K(I, y, 'Births') / 365 / 1000) * 1000),

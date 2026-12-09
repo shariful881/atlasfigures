@@ -13,6 +13,7 @@ import { rankingCards, TOPICS, CONTINENT } from '../lib/catalog';
 import { commonName, iso2, pagesOf } from '../lib/names';
 import { path } from '../site';
 import countryList from '../data/country-list.json';
+import { hexWorld } from '../lib/hexmap';
 
 const w = byYear(worldData.years)[CURRENT_YEAR];
 const bdNow = byYear(countryData(bd.iso3).years)[CURRENT_YEAR];
@@ -62,6 +63,9 @@ const categories = [
     links: [['Time in London', '/time/london/'], ['Bangladesh holidays 2027', '/holidays/bangladesh/2027/'], ['World clock', '/time/']] },
 ];
 
+// Hexagon world map teaser (task 201): static preview image, lazy, with its size set so nothing shifts.
+const hexMap = hexWorld();
+
 const sources = [
   ['UN World Population Prospects 2024', 'Population, births, deaths and projections to 2100'],
   ['World Bank World Development Indicators', 'GDP, income, prices, jobs, internet and health'],
@@ -98,6 +102,16 @@ const sources = [
   </section>
 
   <YourCountry />
+
+  <a class="map-teaser" href={path('/map/')}>
+    <span class="mt-text">
+      <span class="mt-kicker">World hex map</span>
+      <h2 class="mt-h">The whole world in hexagons</h2>
+      <span class="mt-p">Colour every country by population, density, GDP per person, CO₂, internet use or forest cover, then tap one for its figures.</span>
+      <span class="mt-cta">Open the map <Icon name="chevron" /></span>
+    </span>
+    <img class="mt-img" src={path('/map-preview.svg')} width={hexMap.W} height={hexMap.H} alt="Hexagon map of the world, countries shown in plain colours" loading="lazy" decoding="async" />
+  </a>
 
   <div class="sec-head"><h2>Browse by category</h2></div>
   <div class="cat-grid swipe">
@@ -327,6 +341,22 @@ const sources = [
   .trust li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: var(--water-2); border-left: 3px solid var(--contour); }
   .trust b { color: var(--ocean); font-size: .92rem; }
   .trust li span { font-size: .82rem; color: var(--text-2); }
+
+  /* ---- hex map teaser (task 201) ---- */
+  .map-teaser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; margin: 24px 0 0; padding: 18px 18px 18px 26px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); text-decoration: none; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+  .map-teaser:hover { border-color: var(--contour); color: var(--text); box-shadow: 0 12px 28px -18px rgba(18,59,90,.45); }
+  .mt-text { display: flex; flex-direction: column; gap: 6px; }
+  .mt-kicker { font-size: .76rem; font-weight: 700; color: var(--contour); text-transform: uppercase; letter-spacing: .05em; }
+  .mt-h { margin: 0; font-size: 1.35rem; }
+  .mt-p { font-size: .92rem; color: var(--text-2); }
+  .mt-cta { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--ocean-2); font-size: .92rem; }
+  .mt-cta :global(svg) { width: 16px; height: 16px; }
+  .mt-img { display: block; width: 100%; height: auto; border-radius: var(--r-md); background: #cfe4ee; }
+  @media (max-width: 767px) {
+    .map-teaser { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; padding: 14px; border: 0; }
+    .mt-h { font-size: 1.15rem; }
+    .mt-p { font-size: .88rem; }
+  }
 
   /* ---- tablet ---- */
   @media (max-width: 1023px) {

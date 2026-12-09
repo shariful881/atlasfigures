@@ -32,7 +32,7 @@ const description = `Cameroonian households pay ${oop.text} of health spending d
 
 const faq = [
   { q: 'Is malaria a major threat in Cameroon?', a: `Yes: ${mal.text} infections per 1,000 Cameroonians at risk in ${mal.year}, the ${ordinal(fromTop(mal))} worst rate of ${mal.of}.` },
-  { q: 'Do Cameroonians smoke much?', a: `Yes: only ${tob.text} of Cameroonians over 15 used it in ${tob.year}, ${ordinal(fromBottom(tob))} lowest.` },
+  { q: 'Do Cameroonians smoke much?', a: `No. Just ${tob.text} of Cameroonians aged 15 and over used tobacco (${tob.year}); only ${fromBottom(tob) - 1} of ${tob.of} countries report less.` },
   { q: 'What is Cameroon\'s maternal mortality ratio?', a: `A modelled ${mat.text} for every 100,000 births in ${mat.year}.` },
   { q: 'Are Cameroonian babies vaccinated against measles?', a: `${measles.text} in ${measles.year}, first dose.` },
 ];
@@ -59,7 +59,7 @@ const headline = `Cameroon health ${U}: patients pay most costs, child deaths ha
   <Fragment slot="answer">In Cameroon, <strong>{oop.text}</strong> of health spending is paid by patients at the point of care ({oop.year}). The death rate before age five has eased to <strong>{u5.text} of every 1,000 children</strong>, but physicians remain scarce.</Fragment>
   <div class="story-block prose">
     <h2>Do Cameroonian patients pay for most of their own care?</h2>
-    <p>Yes, more than two-thirds of it: {oop.text} in {oop.year}, a share topped in just eight of {oop.of} countries; back in 2000 it was {pct(o00)}, on overall spending of {hPc.text} a head.</p>
+    <p>Yes, more than two-thirds of it: {oop.text} in {oop.year}, a share topped in just eight of {oop.of} countries; back in 2000 it was {pct(o00)}. Total health spending came to {hPc.text} a head in {hPc.year}.</p>
   </div>
   <LineChart
     title={`What Cameroonian patients pay themselves, 2000–${oop.year}`}

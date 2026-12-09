@@ -45,7 +45,7 @@
     "iso3": "LSO",
     "item": "http://www.wikidata.org/entity/Q1013",
     "itemLabel": "Lesotho",
-    "sitelinks": "282"
+    "sitelinks": "283"
   },
   {
     "iso3": "LBR",
@@ -111,7 +111,7 @@
     "iso3": "NGA",
     "item": "http://www.wikidata.org/entity/Q1033",
     "itemLabel": "Nigeria",
-    "sitelinks": "349"
+    "sitelinks": "350"
   },
   {
     "iso3": "UGA",
@@ -369,7 +369,7 @@
     "iso3": "MYT",
     "item": "http://www.wikidata.org/entity/Q17063",
     "itemLabel": "Mayotte",
-    "sitelinks": "165"
+    "sitelinks": "166"
   },
   {
     "iso3": "REU",
@@ -609,7 +609,7 @@
     "iso3": "BRB",
     "item": "http://www.wikidata.org/entity/Q244",
     "itemLabel": "Barbados",
-    "sitelinks": "277"
+    "sitelinks": "278"
   },
   {
     "iso3": "IDN",
@@ -957,7 +957,7 @@
     "iso3": "PRK",
     "item": "http://www.wikidata.org/entity/Q423",
     "itemLabel": "North Korea",
-    "sitelinks": "313"
+    "sitelinks": "314"
   },
   {
     "iso3": "KHM",
@@ -969,7 +969,7 @@
     "iso3": "TUR",
     "item": "http://www.wikidata.org/entity/Q43",
     "itemLabel": "Turkey",
-    "sitelinks": "431"
+    "sitelinks": "434"
   },
   {
     "iso3": "IOT",
@@ -1312,12 +1312,6 @@
     "item": "http://www.wikidata.org/entity/Q804",
     "itemLabel": "Panama",
     "sitelinks": "304"
-  },
-  {
-    "iso3": "YEM",
-    "item": "http://www.wikidata.org/entity/Q805",
-    "itemLabel": "Yemen",
-    "sitelinks": "315"
   },
   {
     "iso3": "YEM",

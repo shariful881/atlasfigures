@@ -43,7 +43,7 @@ const faq = [
   { q: 'How quickly did Ethiopia grow in ' + L + '?', a: `${pct(growth)} after inflation, the quickest since 2015; there has been no year of contraction since 2003.` },
   { q: 'Why did Ethiopia\'s GDP in dollars fall in ' + L + '?', a: `The 2024 total of ${usd(peak[1])} fell to ${usd(gdp)} a year later, although real output grew ${pct(growth)}. Converting birr into dollars at a different rate can move the total on its own.` },
   { q: 'Has Ethiopian inflation eased?', a: `Yes. The ${L} increase of ${pct(infl.value)} was Ethiopia\'s lowest since 2017, following five straight years (2020–2024) above 20%. The all-time high, ${pct(iMax[1])}, came in 2008.` },
-  { q: 'How poor is Ethiopia per person?', a: `Output per inhabitant came to ${usdWhole(perHead)} in ${L}, placing Ethiopia ${ord(B.pcRank!)} of ranked economies; in PPP terms, ${intDollars(ppp!)}.` },
+  { q: 'How poor is Ethiopia per person?', a: `Output per inhabitant came to ${usdWhole(perHead)} in ${L}, which puts Ethiopia at position ${B.pcRank} out of ${rankBy('gdpPerCapita', L).length} economies reporting for ${L}; with Ethiopian price levels taken into account (PPP) the figure becomes ${intDollars(ppp!)}.` },
   { q: 'How large are remittances to Ethiopia?', a: `${usd(rem!.value)} in ${rem!.year} (no ${L} figure yet), ${ord(remRank)} worldwide.` },
 ];
 const schema = econSchema({

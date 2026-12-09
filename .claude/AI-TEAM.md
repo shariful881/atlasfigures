@@ -41,6 +41,11 @@ World Bank, Global Carbon Project, Ember and the facts sources, so the agent is 
 | `devops-agent` | CI, deploys, branches, rulesets, PRs | workflows only | failing CI, deploys, merges after "live koro" |
 | `growth-agent` | what to build next | no (proposals) | next-task proposals, topic gaps |
 
+## Tools
+Every agent file lists the tools it should use; the full list is `scripts/tools/README.md` (find-facts,
+phrase-check, new-ranking, shots, go-live, check-sources, fetch-file.sh). A new tool goes into that README and
+into the files of the agents that need it.
+
 ## Scheduled runs
 Some agents also run on their own as claude.ai scheduled tasks and notify the owner only when something needs
 attention. They report; they do not change the live site (except the monthly data update).

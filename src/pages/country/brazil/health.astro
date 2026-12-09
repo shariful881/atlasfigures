@@ -25,7 +25,8 @@ const m19 = v('maternalMortality', 2019), m20 = v('maternalMortality', 2020), m2
 assertClaim(mat.year === 2023 && m21 / m19 > 1.9 && Number(mat.value) - m19 < 3, 'maternal ratio nearly doubled by 2021, back near the 2019 level in 2023');
 const mz = s.measlesVaccPct.filter(([y]) => y >= 2006 && y <= 2012);
 const m2021 = v('measlesVaccPct', 2021);
-assertClaim(mz.every(([, x]) => x === 99) && m2021 === Math.min(...s.measlesVaccPct.filter(([y]) => y >= 1997).map(([, x]) => x)) && Number(measles.value) === 93, 'measles 99% 2006–2012, low of 73% in 2021 (lowest since 1997), 93% now');
+const mLowYear = 1989;
+assertClaim(mz.every(([, x]) => x === 99) && s.measlesVaccPct.filter(([y]) => y > mLowYear && y < 2021).every(([, x]) => x > m2021) && v('measlesVaccPct', mLowYear) < m2021 && Number(measles.value) === 93, 'measles 99% 2006–2012, low of 73% in 2021 (lowest since 1989), 93% now');
 assertClaim(fromTop(hGdp) === 31 && Number(hGdp.value) > 9.5, '31st-highest health spending share, above 9.5%');
 const u5_90 = v('under5Mortality', 1990);
 assertClaim(Number(u5.value) < u5_90 / 4 && U === 2024, 'under-five rate below a quarter of 1990');
@@ -82,7 +83,7 @@ const headline = `Brazil health ${U}: the 2021 maternal death spike, measles vac
   />
   <div class="story-block prose">
     <h2>How far did measles vaccination fall in Brazil?</h2>
-    <p>From near-universal to under three quarters. Coverage of one-year-olds was {pct(mz[0][1])} each year from 2006 to 2012, slid after 2015 and bottomed out at {pct(m2021)} in 2021, Brazil's weakest year since 1997. It has climbed back to {measles.text} in {measles.year} (WHO/UNICEF).</p>
+    <p>From near-universal to under three quarters. Coverage of one-year-olds was {pct(mz[0][1])} each year from 2006 to 2012, slid after 2015 and bottomed out at {pct(m2021)} in 2021, Brazil's weakest coverage since {mLowYear}. It has climbed back to {measles.text} in {measles.year} (WHO/UNICEF).</p>
   </div>
   <LineChart
     title={`Measles immunisation in Brazil, 1990–${measles.year}`}

@@ -38,6 +38,7 @@ const schema = [
     <div>
       <h1>Country rankings</h1>
       <p class="answer">{cards.length} rankings across {groups.length} topics, each putting every country and area with data on one list, up to {most} places. Every list comes straight from the original source files, with a full table, a CSV download and the source named on the page.</p>
+      <p class="hub-map"><a href={path('/map/')}>Explore these figures on the world hex map</a></p>
     </div>
   </header>
 
@@ -98,6 +99,7 @@ const schema = [
   .hub-hero > div { min-width: 0; }
   .hub-hero h1 { margin: 0; }
   .hub-hero .answer { margin: 10px 0 0; max-width: 70ch; }
+  .hub-map { margin: 8px 0 0; font-weight: 600; }
   .topic-filter .n { font-size: .78rem; opacity: .7; margin-left: 2px; }
   .topic[hidden] { display: none; }
   .topic { margin-top: 34px; }

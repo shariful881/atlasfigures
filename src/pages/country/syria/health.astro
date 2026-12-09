@@ -1,0 +1,110 @@
+---
+// Syria health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand. Missing series are named, never filled; numbers only,
+// no causes.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/syria.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const und = st('undernour'), u5 = st('u5'), oop = st('oop'), hGdp = st('healthGdp'), hPc = st('healthPc'), dpt = st('dpt');
+const diab = st('diabetes'), mat = st('maternal'), road = st('road'), stunt = st('stunting');
+const U = u5.year!;
+const undLow = s.undernourishedPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const rising = s.undernourishedPct.filter(([y]) => y >= undLow[0]).map(([, x]) => x);
+const u10 = v('under5Mortality', 2010), u15 = v('under5Mortality', 2015);
+const uMin = s.under5Mortality.reduce((a, b) => (b[1] < a[1] ? b : a));
+const oopTop = s.outOfPocketPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const dLow = s.dptVaccPct.filter(([y]) => y >= 2000).reduce((a, b) => (b[1] < a[1] ? b : a));
+const roadTop = s.roadDeathsPer100k.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(fromTop(und) === 5 && undLow[0] === 2009 && rising.every((x, i) => i === 0 || x > rising[i - 1]), 'undernourishment fifth; up every year since the 2009 low');
+assertClaim(rising.length - 1 === 15, 'fifteen consecutive yearly rises');
+assertClaim(u15 / u10 > 1.9 && u15 / u10 < 2 && uMin[0] === U && s.under5Mortality.filter(([, x]) => x === uMin[1]).length === 1, 'under-five nearly doubled 2010–2015; record low now');
+assertClaim(fromTop(oop) === 5 && oopTop[0] === oop.year && fromBottom(hGdp) === 10, 'out-of-pocket fifth and highest in the series; spending share tenth lowest');
+const dLowYears = s.dptVaccPct.filter(([y, x]) => y >= 2000 && x === dLow[1]).map(([y]) => y);
+assertClaim(dLowYears.join() === '2013,2015' && v('dptVaccPct', 1990) > Number(dpt.value) && Number(dpt.value) > dLow[1], 'DPT lowest since 2000 in 2013 and 2015; now between that and 1990');
+assertClaim(s.tobaccoPct.length === 0 && stunt.year === 2010 && s.stuntingPct.at(-1)![0] === 2010, 'no tobacco series; stunting last 2010');
+assertClaim(Number(diab.value) / v('diabetesPct', 2011) > 1.9 && roadTop[0] === 2016 && Number(road.value) < roadTop[1], 'diabetes almost doubled since 2011; road deaths peak 2016');
+
+const title = `Syria Health Data ${U}: Hunger, Child Mortality, Who Pays for Care | AtlasFigures`;
+const description = `${und.text} of Syrians were undernourished in ${und.year}, up every year since ${undLow[0]}. Out-of-pocket payments make up ${oop.text} of health spending, and child mortality is at its lowest on record.`;
+
+const faq = [
+  { q: 'How has diabetes changed in Syria?', a: `IDF estimates show ${diab.text} of adults aged 20–79 with diabetes in ${diab.year}, against ${pct(v('diabetesPct', 2011))} in 2011.` },
+  { q: 'How many Syrian women die from pregnancy-related causes?', a: `MMEIG's model gives ${mat.text} deaths of mothers relative to 100,000 live births in ${mat.year}.` },
+  { q: 'Are road deaths in Syria falling?', a: `Traffic killed ${road.text} people per 100,000 in ${road.year} by WHO's estimate, down from the series high of ${dec(roadTop[1], 1)} in ${roadTop[0]}.` },
+  { q: 'Which Syrian health series are missing?', a: `There is no tobacco-use estimate for Syria in the World Bank files, and the newest stunting survey dates from ${stunt.year} (${stunt.text}).` },
+];
+const headline = `Syria health ${U}: undernourishment rising for fifteen years, patients paying most costs`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Syria's health: more hunger, costlier care, fewer child deaths"
+  headline={headline}
+  tableTitle={`Syrian health data in chosen years, 1990–${U}`}
+  tableSubtitle="Selected rows; the downloadable CSV covers each year for Syria."
+  faq={faq}
+  faqTitle="Syrian health: other questions answered"
+  related={[
+    { href: '/country/syria/', label: 'Syria in figures' },
+    { href: '/country/syria/population/', label: 'Syria population' },
+    { href: '/country/iraq/health/', label: 'Iraq health' },
+    { href: '/country/turkey/health/', label: 'Turkey health' },
+    { href: '/country/yemen/health/', label: 'Yemen health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Syrian undernourishment has increased annually since {undLow[0]}, reaching <strong>{und.text}</strong> of the population in {und.year}. Patients' own payments make up <strong>{oop.text}</strong> of health spending, while under-five mortality, after a jump in the early 2010s, is now at its lowest level.</Fragment>
+  <div class="story-block prose">
+    <h2>How many Syrians are undernourished?</h2>
+    <p>{und.text} in {und.year}, FAO estimates, {ordinal(fromTop(und))} highest of {und.of}. The share had bottomed out at {pct(undLow[1])} in {undLow[0]} and has climbed in each year since.</p>
+  </div>
+  <LineChart
+    title="Syria: prevalence of undernourishment since 2001"
+    subtitle="FAO prevalence of undernourishment in Syria, percentage of all residents."
+    points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={und.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Did child mortality in Syria rise in the 2010s?</h2>
+    <p>Yes, for several years. UN IGME's rate per thousand births almost doubled between 2010 ({dec(u10, 1)}) and 2015 ({dec(u15, 1)}) before declining again; at {u5.text}, the {U} estimate is a record low. Population totals: <a href={path('/country/syria/population/')}>the Syria population page</a>.</p>
+  </div>
+  <LineChart
+    title="Syria: under-five mortality rate since 1990"
+    subtitle="Syrian under-five mortality rate (per thousand live births), as estimated by UN IGME."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Do Syrian patients pay most of their own medical bills?</h2>
+    <p>Yes: {oop.text} in {oop.year}, the highest share in Syria's WHO series and {ordinal(fromTop(oop))} of {oop.of} countries. All health spending together amounted to {hGdp.text} of GDP, tenth lowest, or {hPc.text} per person.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has DPT vaccination in Syria recovered?</h2>
+    <p>Only partly. The third DPT dose reached a mere {pct(dLow[1])} of Syrian infants in {dLowYears[0]} and again in {dLowYears[1]}, the worst results of any year from 2000 on; by {dpt.year} coverage was back to {dpt.text}, against {pct(v('dptVaccPct', 1990))} in 1990.</p>
+  </div>
+</HealthTopic>

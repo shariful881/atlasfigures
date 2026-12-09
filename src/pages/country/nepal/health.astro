@@ -1,0 +1,101 @@
+---
+// Nepal health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/nepal.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), mat = st('maternal'), neo = st('neonatal'), tb = st('tb'), oop = st('oop'), hGdp = st('healthGdp'), hPc = st('healthPc');
+const stunt = st('stunting'), tob = st('tobacco'), measles = st('measles');
+const U = u5.year!;
+const m90 = v('maternalMortality', 1990), tb00 = v('tbIncidence', 2000), s95 = v('stuntingPct', 1995), t00 = v('tobaccoPct', 2000);
+const malPeak = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const malZero = s.malariaIncidence.filter(([y]) => y >= 2021);
+
+assertClaim(Number(mat.value) < m90 / 6, 'maternal deaths under a sixth of 1990');
+assertClaim(Number(tb.value) / tb00 > 0.5 && Number(tb.value) / tb00 < 0.55 && fromTop(tb) === 26, 'TB a little over half of 2000; 26th highest (25 worse)');
+assertClaim(fromTop(oop) === 18 && Number(oop.value) > 50, 'out-of-pocket 18th, more than half');
+assertClaim(Number(stunt.value) / s95 > 0.34 && Number(stunt.value) / s95 < 0.37, 'stunting down almost two-thirds since 1995');
+assertClaim(malZero.length === 4 && malZero.every(([, x]) => x === 0) && v('malariaIncidence', 2020) > 0 && malPeak[0] === 2002, 'malaria zero every year since 2021; peak 2002');
+assertClaim(Number(tob.value) < t00 / 2, 'tobacco under half of 2000');
+const mMax = s.measlesVaccPct.reduce((a, b) => (b[1] >= a[1] ? b : a));
+assertClaim(mMax[0] === measles.year && s.measlesVaccPct.filter(([, x]) => x === mMax[1]).length === 1, 'measles coverage highest in the series');
+
+const title = `Nepal Health Statistics ${U}: Mothers, Tuberculosis, Who Pays | AtlasFigures`;
+const description = `Nepal cut maternal mortality from ${m90} (1990) to ${mat.text} (${mat.year}) per 100,000 births. Tuberculosis stays at ${tb.text} per 100k, and Nepali families pay ${oop.text} of care bills.`;
+
+const faq = [
+  { q: 'Are Nepali children growing taller?', a: `Stunting, low height for age, affected ${pct(s95)} of under-fives in the 1995 survey but ${stunt.text} by ${stunt.year}, almost two-thirds less.` },
+  { q: 'Does Nepal still have malaria?', a: `WHO's estimate topped out at ${dec(malPeak[1], 1)} new infections for each thousand Nepalis at risk (${malPeak[0]}) and has read zero for every year from 2021.` },
+  { q: 'Do fewer Nepalis smoke or chew tobacco now?', a: `${tob.text} of Nepali adults used it in ${tob.year}, less than half the ${pct(t00)} of 2000.` },
+  { q: 'What share of Nepali infants get the measles jab?', a: `${measles.text} of one-year-olds (12–23 months) during ${measles.year}, Nepal's best result on record.` },
+];
+const headline = `Nepal health ${U}: safer childbirth, persistent TB, patients paying most costs`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Nepal's health: safer childbirth, stubborn tuberculosis, costly care"
+  headline={headline}
+  tableTitle={`Nepal's health record, year by year to ${U}`}
+  tableSubtitle="Chosen years only; the CSV carries every Nepali value."
+  faq={faq}
+  faqTitle="More on Nepali health"
+  related={[
+    { href: '/country/nepal/', label: 'Nepal in figures' },
+    { href: '/country/nepal/population/', label: 'Nepal population' },
+    { href: '/country/india/health/', label: 'India health' },
+    { href: '/country/bangladesh/health/', label: 'Bangladesh health' },
+    { href: '/country/sri-lanka/health/', label: 'Sri Lanka health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Pregnancy kills far fewer Nepali women than a generation ago: <strong>{mat.text}</strong> per 100,000 live births as of {mat.year}, compared with {m90} back in 1990, and the toll among children below five is down to <strong>{u5.text} per thousand</strong> ({U}). TB is still widespread, and patients fund most care directly.</Fragment>
+  <div class="story-block prose">
+    <h2>Are fewer Nepali mothers dying in childbirth?</h2>
+    <p>Many fewer. The inter-agency MMEIG model estimates that {mat.text} Nepali women died for each 100,000 live births during {mat.year}, under one-sixth of its {m90} for 1990. Babies who die within four weeks of birth now number {neo.text} per thousand.</p>
+  </div>
+  <LineChart
+    title={`Nepal's maternal mortality ratio since 1990`}
+    subtitle="Pregnancy-related deaths of Nepali women relative to 100,000 live births; inter-agency (MMEIG) model."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is TB still a big problem in Nepal?</h2>
+    <p>Yes. WHO counts {tb.text} new or relapsed TB patients for each 100,000 Nepalis in {tb.year}, so only twenty-five of {tb.of} countries fare worse. Still, that is a little over half the {tb00} estimated for 2000.</p>
+  </div>
+  <LineChart
+    title="TB cases a year per 100,000 Nepalis, 2000 onward"
+    subtitle="WHO's estimated incidence of tuberculosis in Nepal, new and relapse cases."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Do Nepali families pay for most medical care themselves?</h2>
+    <p>The greater part. Money paid directly by the sick and their families formed {oop.text} of Nepal's current health expenditure for {oop.year}, {ordinal(fromTop(oop))} of {oop.of} by that share. All health spending combined reached {hGdp.text} of GDP, about {hPc.text} per resident. Births, deaths and life expectancy: <a href={path('/country/nepal/population/')}>the Nepal population page</a>.</p>
+  </div>
+</HealthTopic>

@@ -1,0 +1,107 @@
+---
+// Venezuela health (task 176). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand. Missing series are named on the page, never filled.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/venezuela.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), mat = st('maternal'), dpt = st('dpt'), measles = st('measles'), und = st('undernour'), mal = st('malaria');
+const road = st('road'), hGdp = st('healthGdp'), hPc = st('healthPc');
+const U = u5.year!;
+const m90 = v('maternalMortality', 1990);
+const top = (k: keyof typeof s) => s[k].reduce((a, b) => (b[1] > a[1] ? b : a));
+const matPeak = top('maternalMortality'), undPeak = top('undernourishedPct'), malPeak = top('malariaIncidence');
+const undLow = s.undernourishedPct.filter(([y]) => y >= 2009 && y <= 2013);
+const undAfter = s.undernourishedPct.filter(([y]) => y >= undPeak[0]).map(([, x]) => x);
+const flat = s.under5Mortality.filter(([y]) => y >= 2016);
+
+assertClaim(Number(mat.value) > 2.5 * m90 && matPeak[0] === 2021 && Number(mat.value) < matPeak[1], 'maternal deaths more than 2.5 times 1990; peak 2021');
+assertClaim(undLow.length === 5 && undLow.every(([, x]) => x === 2.5) && Math.min(...s.undernourishedPct.map(([, x]) => x)) === 2.5 && undPeak[0] === 2019 && undAfter.every((x, i) => i === 0 || x < undAfter[i - 1]), 'undernourishment 2.5% in 2009–2013, peak 2019, falling every year since');
+assertClaim(fromBottom(dpt) === 12 && v('dptVaccPct', 2015) === top('dptVaccPct')[1] && Math.min(...s.dptVaccPct.filter(([y]) => y >= 2015).map(([, x]) => x)) === v('dptVaccPct', 2022), 'DPT 12th lowest; 2015 equal to the series high; 2022 the low since');
+assertClaim(fromTop(road) === 3 && top('roadDeathsPer100k')[0] === road.year, 'road deaths third highest, series high');
+assertClaim(flat.length === 9 && flat.every(([, x]) => x === Number(u5.value)) && v('under5Mortality', 2015) !== Number(u5.value), 'under-five rate unchanged since 2016');
+assertClaim(s.healthSpendPctGdp[0][0] === 2018 && s.tobaccoPct.length === 0 && s.stuntingPct.at(-1)![0] === 2009 && s.doctorsPer1000.at(-1)![0] === 2017, 'spending from 2018; no tobacco; stunting 2009; doctors 2017');
+assertClaim(malPeak[0] === 2019 && Number(mal.value) < malPeak[1] / 4, 'malaria peak 2019, now under a quarter');
+assertClaim(v('measlesVaccPct', 2022) < Number(measles.value) && Number(measles.value) < v('measlesVaccPct', 2019), 'measles above 2022, below 2019');
+
+const title = `Venezuela Health ${U}: Maternal Mortality, Hunger, Vaccines, Gaps | AtlasFigures`;
+const description = `Maternal mortality in Venezuela rose from ${m90} (1990) to ${mat.text} (${mat.year}) per 100,000 births, and DPT coverage sank to ${dpt.text}. Several health series are missing.`;
+
+const faq = [
+  { q: 'Are Venezuela\'s roads dangerous?', a: `They rank among the deadliest anywhere: ${road.text} road deaths for each 100,000 inhabitants in ${road.year}, third highest of ${road.of} and the worst year in Venezuela's series.` },
+  { q: 'Did malaria return to Venezuela?', a: `It did for a time: WHO estimated ${dec(v('malariaIncidence', 2000), 1)} infections per thousand exposed Venezuelans in 2000, rising to ${dec(malPeak[1], 1)} in ${malPeak[0]}, then dropped to ${mal.text} by ${mal.year}.` },
+  { q: 'What fraction of national income does Venezuela put into health?', a: `${hGdp.text} in ${hGdp.year}, roughly ${hPc.text} per person; WHO's Venezuelan spending series only begins in 2018.` },
+  { q: 'Has measles vaccination in Venezuela recovered?', a: `Partly: ${measles.text} of toddlers in ${measles.year}, up from ${pct(v('measlesVaccPct', 2022))} in 2022 but under the ${pct(v('measlesVaccPct', 2019))} of 2019.` },
+];
+const headline = `Venezuela health ${U}: more maternal deaths than in 1990 and a hunger spike`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Venezuela's health: riskier childbirth, a hunger spike and patchy data"
+  headline={headline}
+  tableTitle={`Venezuelan health statistics, selected years to ${U}`}
+  tableSubtitle="A dash means the World Bank has no value for that year; the CSV lists every Venezuelan figure."
+  faq={faq}
+  faqTitle="Venezuela health: extra questions"
+  related={[
+    { href: '/country/venezuela/', label: 'Venezuela in figures' },
+    { href: '/country/venezuela/population/', label: 'Venezuela population' },
+    { href: '/country/colombia/health/', label: 'Colombia health' },
+    { href: '/country/brazil/health/', label: 'Brazil health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Childbirth in Venezuela is riskier than in 1990: <strong>{mat.text}</strong> mothers lost per 100,000 live births ({mat.year} estimate), against {m90} in 1990. Infant DPT coverage has fallen to <strong>{dpt.text}</strong>, and undernourishment, after soaring in the late 2010s, has dropped back.</Fragment>
+  <div class="story-block prose">
+    <h2>Has maternal mortality in Venezuela gone up?</h2>
+    <p>Yes. The MMEIG estimate climbed from {m90} in 1990 to a high of {matPeak[1]} in {matPeak[0]} and stood at {mat.text} in {mat.year}, each counted against 100,000 live births.</p>
+  </div>
+  <LineChart
+    title="Venezuela: women dying from pregnancy causes, 1990 onward"
+    subtitle="Maternal deaths for each 100,000 Venezuelan live births, MMEIG estimates."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How many Venezuelans did not have enough to eat?</h2>
+    <p>FAO's undernourishment estimate was below {pct(undLow[0][1])} (FAO's lowest reporting level) each year from 2009 to 2013, then jumped to {pct(undPeak[1])} by {undPeak[0]}. It has fallen every year since, reaching {und.text} in {und.year}.</p>
+  </div>
+  <LineChart
+    title="Undernourished share of Venezuelans since 2001"
+    subtitle={`Percentage of Venezuela's population whose food intake falls short of energy needs, FAO; ${pct(undLow[0][1])} stands for FAO's 'below ${pct(undLow[0][1])}'.`}
+    points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={und.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Venezuelan babies getting their DPT shots?</h2>
+    <p>Not as many as a decade ago. Just {dpt.text} of infants had all three DPT doses during {dpt.year}, {ordinal(fromBottom(dpt))} lowest of {dpt.of}, after {pct(v('dptVaccPct', 2015))} in 2015 and a trough of {pct(v('dptVaccPct', 2022))} in 2022.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What Venezuelan health figures are missing?</h2>
+    <p>The World Bank files hold Venezuelan health-spending estimates only from 2018, no tobacco-use series at all, a last stunting survey from 2009 and doctor counts that stop in 2017. The UN IGME child-mortality estimate has stayed at {u5.text} per thousand for every year since 2016. Births and the overall total appear on <a href={path('/country/venezuela/population/')}>Venezuela's population page</a>.</p>
+  </div>
+</HealthTopic>

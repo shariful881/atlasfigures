@@ -194,6 +194,8 @@
    "demonym": "Australian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -525,6 +527,8 @@
    "demonym": "Burkinabè",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -835,9 +839,11 @@
    "unSubregion": "Western Asia",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Nicosia",
+   "demonym": "Cypriot",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "CZE",
@@ -1030,9 +1036,11 @@
    "unSubregion": "Northern Europe",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Tallinn",
+   "demonym": "Estonian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SWZ",
@@ -1044,9 +1052,11 @@
    "unSubregion": "Southern Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Mbabane",
+   "demonym": "Swazi",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "ETH",
@@ -2048,6 +2058,8 @@
    "demonym": "Malian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2119,9 +2131,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Port Louis",
+   "demonym": "Mauritian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MYT",
@@ -2345,6 +2359,8 @@
    "demonym": "Nepali",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2426,6 +2442,8 @@
    "demonym": "Nigerien",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2475,6 +2493,8 @@
    "capital": "Pyongyang",
    "demonym": "North Korean",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3216,6 +3236,8 @@
    "demonym": "Sri Lankan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3314,6 +3336,8 @@
    "capital": "Damascus",
    "demonym": "Syrian",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3330,6 +3354,7 @@
    "capital": "Taipei",
    "demonym": "Taiwanese",
    "pages": [
+    "hub",
     "population"
    ]
   },
@@ -3398,9 +3423,11 @@
    "unSubregion": "South-Eastern Asia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Dili",
+   "demonym": "Timorese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "TGO",
@@ -3727,6 +3754,8 @@
    "capital": "Caracas",
    "demonym": "Venezuelan",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },

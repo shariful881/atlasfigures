@@ -6,7 +6,7 @@
 // If the page has #mini-counter (mobile app bar), it mirrors the number.
 // Every counter always shows the fixed label "Estimate based on UN projections" (data guide §6) — not a prop, so no page can drop it.
 import Contours from './Contours.astro';
-import { path } from '../site';
+import { path, longDate } from '../site';
 interface Props {
   label: string;
   anchorValue: number;
@@ -29,7 +29,7 @@ const fmtAbs = (n: number) => Math.abs(n).toLocaleString('en-US');
     <span class="live-clock" aria-hidden="true">as of <span data-k="clock">--:--:--</span></span>
   </div>
   <div class="odo" data-k="total" aria-hidden="true">{anchorValue.toLocaleString('en-US')}</div>
-  <p class="visually-hidden">Estimated {label.toLowerCase()}: about {anchorValue.toLocaleString('en-US')} at {anchorDate}, {falling ? 'falling' : 'rising'} by about {fmtAbs(perDay)} a day.</p>
+  <p class="visually-hidden">{label} — about {anchorValue.toLocaleString('en-US')} on {longDate(anchorDate)} (UN projection), {falling ? 'falling' : 'rising'} by about {fmtAbs(perDay)} a day.</p>
   <div class="next" aria-hidden="true">
     <div class="next-bar"><span data-k="bar"></span></div>
     <span class="next-txt">Next {sign}1 in <b data-k="next">–</b></span>

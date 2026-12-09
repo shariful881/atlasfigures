@@ -9,7 +9,7 @@
   "wikipedia": "https://en.wikipedia.org/wiki/Kosovo",
   "unName": "Kosovo (under UNSC res. 1244)",
   "published": "2026-11-27",
-  "updated": "2026-11-27",
+  "updated": "2026-11-30",
   "tableYears": [
     1950,
     1960,
@@ -58,6 +58,11 @@
       "date": "2026-11-27",
       "type": "published",
       "change": "Page published."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "correction",
+      "change": "Net migration for 1999 is written as minus 168,484 everywhere (one sentence gave it without the minus sign); the 1998 outflow share is given to one decimal; the table note no longer points to a migration column the table does not have (net migration is in the CSV)."
     }
   ]
 }

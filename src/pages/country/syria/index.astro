@@ -1,0 +1,76 @@
+---
+// Syria country hub (task 176). Every figure comes from the country profile (src/data/profiles/SYR.json), built
+// from the generated UN and World Bank data; none typed by hand. Several World Bank series stop years ago: the page
+// names the last year of each and never fills the gap. Numbers only, no causes.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/syria.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const status = (sec: string, id: string) => p.sections.find((x) => x.id === sec)!.stats.find((x) => x.id === id)!.status;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const netMig = st('population', 'netMigrants'), age = st('population', 'medianAge');
+const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), infl = st('economy', 'inflation'), remit = st('trade', 'remit'), pov = st('economy', 'pov300');
+const agri = st('economy', 'agriGdp'), farm = st('farming', 'agriLand'), water = st('environment', 'water');
+const lfpF = st('jobs', 'lfpF'), parl = st('governance', 'womenParl'), youth = st('jobs', 'youthUnemp');
+
+const ratio = Number(births.value) / Number(deaths.value);
+assertClaim(gdp.year === 2022 && infl.year === 2019 && remit.year === 2010 && ['budget', 'revenue', 'tax'].every((id) => status('economy', id) === 'no-data'), 'GDP ends 2022, inflation 2019, remittances 2010; no budget figures');
+assertClaim(fromTop(agri) === 2 && fromTop(farm) === 15, 'agriculture second by share of GDP; farmland 15th');
+assertClaim(fromTop(water) === 13 && Number(water.value) > 190, 'withdrawals 13th, almost double internal resources');
+assertClaim(fromBottom(lfpF) === 4 && fromBottom(parl) === 12 && fromTop(youth) === 17, "women's participation fourth lowest; women MPs 12th lowest; youth unemployment 17th");
+assertClaim(Number(netMig.value) > 0 && ratio > 4.9 && ratio < 5, 'net arrivals; nearly five births per death');
+
+const title = `Syria in Figures ${Y}: Farming, Water, Women's Work, Data Gaps | AtlasFigures`;
+const description = `The World Bank's newest GDP estimate for Syria dates from ${gdp.year} (${gdp.text}); farming made up ${agri.text} of it. Water withdrawals reach ${water.text} of internal resources.`;
+
+const faq = [
+  { q: 'How many young Syrians are unemployed?', a: `${youth.text} of economically active Syrians aged 15–24 had no job in ${youth.year} (ILO model estimate), ${ordinal(fromTop(youth))} highest of ${youth.of}.` },
+  { q: 'What was GDP per Syrian in the last year with data?', a: `${gdpPc.text} for ${gdpPc.year}; the World Bank has published nothing more recent.` },
+  { q: 'How many Syrians live on under $3 a day?', a: `${pov.text} in ${pov.year}, using the World Bank's international extreme-poverty line of $3.00 a day.` },
+  { q: 'Is Syria\'s population growing fast?', a: `Yes: the UN's ${Y} projection has it expanding ${grow.text}; births outnumber deaths almost five to one, and net migration of ${int(Number(netMig.value))} adds more.` },
+];
+const headline = `Syria in figures ${Y}: agriculture-heavy, short of water, with gaps in the economic record`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Syria in figures: fields, overdrawn water and statistics that stop early"
+  headline={headline}
+  faq={faq}
+  faqTitle="Syria: four quick answers"
+  related={[
+    { href: '/country/syria/population/', label: 'Syria population: live count' },
+    { href: '/country/syria/health/', label: 'Syria health: hunger, child deaths, costs' },
+    { href: '/country/iraq/', label: 'Iraq in figures' },
+    { href: '/country/turkey/', label: 'Turkey at a glance' },
+    { href: '/country/saudi-arabia/', label: 'Saudi Arabia data hub' },
+    { href: '/country/yemen/', label: 'Yemen in figures' },
+    { href: '/rankings/female-labor-force-participation-by-country/', label: 'Female labour participation by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Syria's {Y} population projection from the UN stands at <strong>{people(Number(pop.value))}</strong>; the median age is {age.text}, and numbers rise by <strong>{grow.text}</strong> a year. Farming carries much of the economy, water use far outruns renewable supply, and many World Bank economic series end in {gdp.year} or earlier.</Fragment>
+  <div class="story-block prose">
+    <h2>Which Syrian economic data stop early?</h2>
+    <p>Most of the headline series. The World Bank's GDP estimate ends in {gdp.year} ({gdp.text}), consumer-price inflation in {infl.year} ({infl.text}) and personal remittances in {remit.year} ({remit.text}); the files carry no fiscal data at all (budget balance, revenue, taxes). The data tab shows each value with its own year.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How dependent is Syria's economy on agriculture?</h2>
+    <p>Heavily: farming, forestry and fishing generated {agri.text} of Syria's GDP in {agri.year}, a share exceeded by one economy out of {agri.of}. Fields and pasture cover {farm.text} of Syrian land, ranking {ordinal(fromTop(farm))} among {farm.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Syria running short of fresh water?</h2>
+    <p>By this measure, yes: Syrians drew {water.text} of the freshwater renewed inside the country in {water.year}, nearly twice the resource, putting it {ordinal(fromTop(water))} of {water.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do many Syrian women take part in the job market?</h2>
+    <p>The ILO's modelled rate for adult Syrian women was {lfpF.text} in {lfpF.year}, with only three of {lfpF.of} countries lower. In the People's Assembly they held {parl.text} of seats ({parl.year}); eleven parliaments had a smaller female share. Population detail sits on <a href={path('/country/syria/population/')}>the Syria population counter</a>.</p>
+  </div>
+</CountryHub>
