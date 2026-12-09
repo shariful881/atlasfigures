@@ -44,7 +44,7 @@ assertClaim(bTop.year === 1984 && un.years.filter((r) => r.year >= 1957 && r.yea
 assertClaim(y[2021].lifeExpectancy < y[2020].lifeExpectancy - 1.5 && y[2022].lifeExpectancy > y[2020].lifeExpectancy, '2021 lifespan dip');
 assertClaim(un.years.filter((r) => r.year >= 2069).every((r) => r.deaths > r.births) && un.years.filter((r) => r.year < 2069).every((r) => r.births >= r.deaths), 'natural decrease from 2069');
 
-const title = `Fiji Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Departures Outpace Arrivals Year After Year | AtlasFigures`;
+const title = `Fiji Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Departures Outpace Arrivals | AtlasFigures`;
 const description = `UN World Population Prospects has Fiji at ${thou(c.population)} for ${CURRENT_YEAR}, with emigrants exceeding immigrants in each year from 1950 and on through 2100. The total touches one million only between 2050 and 2058.`;
 
 const factGroups = [
