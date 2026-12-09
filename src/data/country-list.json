@@ -730,9 +730,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Moroni",
+   "demonym": "Comorian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "COK",
@@ -888,9 +890,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": "Middle East & North Africa",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Djibouti",
+   "demonym": "Djiboutian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "DMA",
@@ -1115,9 +1119,11 @@
    "unSubregion": "Melanesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Suva",
+   "demonym": "Fijian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "FIN",
@@ -2776,9 +2782,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Saint-Denis",
+   "demonym": "Réunionese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "ROU",
@@ -3129,9 +3137,11 @@
    "unSubregion": "Melanesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Honiara",
+   "demonym": "Solomon Islander",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SOM",

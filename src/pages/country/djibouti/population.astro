@@ -1,0 +1,208 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import dji from '../../../data/countries/djibouti.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: the least populous of the nations above one
+// million; about 19 times its 1950 headcount, the biggest multiple in Africa among 1M+ countries and sixth worldwide
+// (after the UAE, Qatar, Kuwait, Jordan and Saudi Arabia); only two yearly falls, 1992 and 1993, with the largest net
+// outflow in 1992 and the largest net inflow in 1990; births above deaths in every year 1950–2100; urban since 1960.
+const PAGE = '/country/djibouti/population/';
+const un = countryData(dji.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (dji.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const big = wpp.filter((d: any) => at(d).population >= 1e7);
+const v1 = wpp.filter((d: any) => at(d).population >= 1e6);
+assertClaim([...v1].sort((a: any, b: any) => at(a).population - at(b).population)[0].iso3 === 'DJI', 'smallest of the 1M+ nations');
+const mult = (d: any) => at(d).population / at(d, 1950).population;
+assertClaim([...v1].sort((a: any, b: any) => mult(b) - mult(a)).slice(0, 6).map((d: any) => d.iso3).join() === 'ARE,QAT,KWT,JOR,SAU,DJI', 'sixth-largest multiple since 1950');
+assertClaim([...v1].filter((d: any) => d.region === 'Africa').sort((a: any, b: any) => mult(b) - mult(a))[0].iso3 === 'DJI' && mult(un) > 19 && mult(un) < 19.5, 'largest multiple in Africa, about 19');
+const falls = un.years.filter((r) => r.year > 1950 && r.population < y[r.year - 1].population).map((r) => r.year);
+assertClaim(falls.join() === '1992,1993', 'falls only 1992 and 1993');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(outTop.year === 1992 && inTop.year === 1990, 'outflow 1992, inflow 1990');
+assertClaim(y[1994].population < y[1991].population && y[1995].population > y[1991].population, 'past the 1991 level in 1995');
+assertClaim(un.years.every((r) => r.births > r.deaths), 'births above deaths every year');
+const urbanHalf = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
+assertClaim(urbanHalf === 1960 && un.years.filter((r) => r.year >= 1960 && r.urbanPct != null).every((r) => r.urbanPct! > 50) && c.urbanPct! > 72 && c.urbanPct! < 75, 'urban majority since 1960, close to three quarters');
+const afUrb = [...v1].filter((d: any) => d.region === 'Africa').sort((a: any, b: any) => at(b).urbanPct - at(a).urbanPct).slice(0, 4).map((d: any) => d.iso3).join();
+assertClaim(afUrb === 'GAB,LBY,DZA,DJI', 'fourth most urban in Africa among 1M+');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 2003, 'births peak 2003');
+const tTop = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+const t21 = un.years.find((r) => r.fertility < 2.1)!.year;
+assertClaim(tTop.year === 1971 && t21 === 2047, 'fertility peak 1971, under 2.1 from 2047');
+
+const title = `Djibouti Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Smallest Million-Plus Nation, Nineteenfold Since 1950 | AtlasFigures`;
+const description = `Djibouti's ${CURRENT_YEAR} headcount of ${millions(c.population)} (UN WPP 2024) is the fewest of any nation past one million; 1950 had ${int(y[1950].population)}. Only two years, 1992 and 1993, saw the total slip; births have outnumbered deaths in every year.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: dji.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: millionsShort(c.population) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, dji.tableYears);
+
+const faq = [
+  { q: 'Is Djibouti the least populous country with over a million people?', a: `Yes. At ${millions(c.population)} it ranks last among the UN's million-plus nations in ${CURRENT_YEAR}.` },
+  { q: 'By how much has Djibouti multiplied since 1950?', a: `Roughly nineteen times over, from ${int(y[1950].population)}. No other African nation past a million comes close; among million-plus nations worldwide, only the UAE, Qatar, Kuwait, Jordan and Saudi Arabia multiplied more.` },
+  { q: "When did Djibouti's population go down?", a: `In 1992 and 1993 only. 1992 also holds the record net outflow (${int(-outTop.netMigrants)}); the record net gain, ${int(inTop.netMigrants)}, had come just two years earlier. No explanation accompanies the figures.` },
+  { q: 'What portion of Djibouti counts as urban?', a: `Close to three quarters: ${pct(c.urbanPct!)} on the national definition, a majority every year since 1960, and only Gabon, Libya and Algeria rank higher among million-plus African states.` },
+  { q: "Where is Djibouti's population headed by 2100?", a: `A medium-variant total of ${millions(y[2100].population)}, with growth continuing right to the final projected year.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: dji.slug, name: dji.name, wikipedia: dji.wikipedia,
+  headline: `Djibouti's ${millions(c.population)}: the smallest million-plus nation; nineteen times 1950; falls only in 1992 and 1993`,
+  description,
+  datasetName: 'Djibouti population, migration and urban share, 1950–2100',
+  datasetDescription: `Mid-year population of Djibouti for selected years from 1950 to ${CURRENT_YEAR}, including 1989–1994 and 2003, with UN medium-variant projections to 2100, plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: dji.published, updated: dji.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Djibouti"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Djibouti", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Djibouti: the last nation over the one-million mark</h1>
+        <LiveCounter
+          label="Djibouti: projected population right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Rolls forward the UN World Population Prospects 2024 figure for mid-${CURRENT_YEAR}, gaining about ${int(c.change / 365)} each day`}
+        />
+        <p class="answer">
+          With <strong>{millions(c.population)}</strong> in {CURRENT_YEAR}, Djibouti has the smallest total of any million-plus nation, some nineteen times the <strong>{int(y[1950].population)}</strong> of 1950.
+        </p>
+        <div class="dates"><span>Updated <time datetime={dji.updated}>{longDate(dji.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Djibouti" code="dj" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Why has Djibouti's population multiplied so much?</h2>
+          <p>The UN tables trace the scale, roughly nineteenfold, though not the causes. From {int(y[1950].population)} at mid-1950 the series climbs to {millions(c.population)}; no African nation past a million has multiplied as much, and among million-plus nations anywhere, only five Gulf and Middle Eastern states (the UAE, Qatar, Kuwait, Jordan, Saudi Arabia) have multiplied more. Deaths never outnumber births in any year from 1950 to 2100.</p>
+        </div>
+        <LineChart
+          title="Djibouti, 1950–2100: upward except for 1992–1993"
+          subtitle="Mid-year residents; UN projection drawn with dashes."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Did Djibouti's population ever fall?</h2>
+          <p>Twice: in 1992 and 1993. Its biggest net gain from migration came in 1990, {int(inTop.netMigrants)}, and its largest net outflow in 1992, {int(-outTop.netMigrants)}; the total, {int(y[1991].population)} in 1991, was above that level again by 1995. The series gives the counts without causes.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Since when has urban Djibouti outnumbered rural Djibouti?</h2>
+          <p>As early as 1960. UN World Urbanization Prospects puts {pct(c.urbanPct!)} in towns on the national definition, a share exceeded by only Gabon, Libya and Algeria among Africa's million-plus states. Births per woman peaked at {dec(tTop.fertility, 2)} in 1971 and are {dec(c.fertility, 2)} now; the UN does not see the rate under 2.1 before 2047. The yearly birth count was highest in 2003 ({int(bTop.births)}).</p>
+        </div>
+        <RelatedPages iso3={dji.iso3} name={dji.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Selected Djibouti rows, early-1990s dip shown"
+          subtitle="1992 and 1993 are the only rows lower than the year before."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${dji.slug}-population.csv`)}
+          csvName={`${dji.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Djibouti in five UN answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{dji.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={dji.published}>{longDate(dji.published)}</time> · Updated <time datetime={dji.updated}>{longDate(dji.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Djibouti population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Djibouti" code="dj" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>
