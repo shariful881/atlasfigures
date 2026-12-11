@@ -1,0 +1,69 @@
+{
+  "slug": "guyana",
+  "name": "Guyana",
+  "demonym": "Guyanese",
+  "capital": "Georgetown",
+  "iso3": "GUY",
+  "code": "gy",
+  "continent": "Americas",
+  "wikipedia": "https://en.wikipedia.org/wiki/Guyana",
+  "unName": "Guyana",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "tableYears": [
+    1950,
+    1959,
+    1960,
+    1970,
+    1971,
+    1980,
+    1982,
+    1983,
+    1990,
+    1991,
+    2000,
+    2001,
+    2010,
+    2011,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2067,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-11",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/guyana.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (841 thousand), rank, share, growth, density, land area",
+      "Least urban of the 14 South American countries and areas (26.5%), below 1950 (28.1%), highest 1970 (30.1%)",
+      "Net departures every year 1960–2017 (largest 1990), 2018 the only year of net arrivals 1960–2100, departures every year 2019–2100; largest net outflow per head in South America in 2026",
+      "Mid-year falls 1983–1991, 2001–2011 and 2020; 1982 high not passed until 2018; crest 2067 below one million, lower every year after; births peak 1971; 2021 life expectancy dip",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 86 of 86 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-11",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

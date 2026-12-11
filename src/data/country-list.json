@@ -383,9 +383,11 @@
    "unSubregion": "Southern Asia",
    "wbRegion": "South Asia",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Thimphu",
+   "demonym": "Bhutanese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "BOL",
@@ -1435,9 +1437,11 @@
    "unSubregion": "South America",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Georgetown",
+   "demonym": "Guyanese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "HTI",
@@ -1963,23 +1967,27 @@
    "unSubregion": "Western Europe",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Luxembourg",
+   "demonym": "Luxembourger",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MAC",
    "iso2": "MO",
    "slug": "macao",
-   "name": "Macao SAR (China)",
+   "name": "Macao",
    "unName": "China, Macao SAR",
    "unRegion": "Asia",
    "unSubregion": "Eastern Asia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Special Administrative Region of China",
+   "demonym": "Macanese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MDG",
@@ -3295,9 +3303,11 @@
    "unSubregion": "South America",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Paramaribo",
+   "demonym": "Surinamese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SWE",

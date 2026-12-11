@@ -1,0 +1,220 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import sur from '../../../data/countries/suriname.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: an urban majority every year since 1956 and a
+// share held between 65% and 67% from 1965 to 2030, then 74.7% by 2050; mid-year totals falling 1973–1980 (the only falls
+// to date), with net departures every year 1972–1994, largest in 1977, and the 1972 total passed again only in 1988; net
+// departures again every year 2020–2100; a 2021 life expectancy dip; fertility under 2.1 from 2031; a 2071 crest.
+const PAGE = '/country/suriname/population/';
+const un = countryData(sur.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (sur.verification as any).checkedOn as string | undefined;
+
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const urb = un.years.filter((r) => r.urbanPct != null);
+const urbanHalf = urb.find((r) => r.urbanPct! > 50)!.year;
+assertClaim(urbanHalf === 1956 && urb.filter((r) => r.year >= 1956).every((r) => r.urbanPct! > 50), 'urban majority every year since 1956');
+const mid = urb.filter((r) => r.year >= 1965 && r.year <= 2030).map((r) => r.urbanPct!);
+assertClaim(mid.length === 66 && Math.min(...mid) > 65 && Math.max(...mid) < 67, 'urban share between 65% and 67% every year 1965–2030');
+const falls = un.years.filter((r) => r.year > 1950 && r.year <= CURRENT_YEAR && r.population < y[r.year - 1].population).map((r) => r.year);
+assertClaim(falls.join() === '1973,1974,1975,1976,1977,1978,1979,1980', 'only falls to date: every year 1973–1980');
+assertClaim(un.years.find((r) => r.year > 1972 && r.population > y[1972].population)!.year === 1988, '1972 total passed again in 1988');
+assertClaim(un.years.filter((r) => r.year >= 1972 && r.year <= 1994).every((r) => r.netMigrants < 0) && y[1971].netMigrants > 0 && y[1995].netMigrants > 0, 'net departures every year 1972–1994');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 1977, 'largest net outflow 1977');
+assertClaim(un.years.filter((r) => r.year >= 2020).every((r) => r.netMigrants < 0) && y[2019].netMigrants > 0, 'net departures every year 2020–2100');
+assertClaim(y[2021].lifeExpectancy < y[2020].lifeExpectancy - 3 && y[2022].lifeExpectancy > y[2020].lifeExpectancy, '2021 lifespan dip, recovered 2022');
+assertClaim(un.years.filter((r) => r.year >= 2031).every((r) => r.fertility < 2.1) && un.years.filter((r) => r.year < 2031).every((r) => r.fertility >= 2.1), 'fertility under 2.1 from 2031, never before');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2071 && un.years.filter((r) => r.year > 2071).every((r) => r.population < y[r.year - 1].population), 'crest 2071, lower every year after');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1965, 'births peak 1965');
+assertClaim(CURRENT_YEAR - 1965 >= 60 && c.urbanPct! > 65 && c.urbanPct! < 67, 'about two-thirds urban for six decades');
+assertClaim(un.years.filter((r) => r.year <= 2071).every((r) => r.births > r.deaths) && un.years.filter((r) => r.year > CURRENT_YEAR && r.year <= 2071).every((r) => r.population > y[r.year - 1].population), 'births above deaths, total rising every year to 2071');
+
+const title = `Suriname Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Urban Share Stuck Near 66% | AtlasFigures`;
+const description = `Suriname: ${thou(c.population)} inhabitants in ${CURRENT_YEAR}, UN data show. The urban share, now ${pct(c.urbanPct!)}, has held within a 65–67% band from 1965; totals fell each year from 1973 to 1980.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: sur.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+];
+
+const rows = displayRows(un.years, sur.tableYears);
+
+const faq = [
+  { q: 'Is Suriname a mostly urban country?', a: `About two-thirds: ${pct(c.urbanPct!)} in ${CURRENT_YEAR}, using Suriname's own definition. The share passed half in 1956 and has not left the 65–67% band since 1965; the 2050 projection is ${pct(y[2050].urbanPct!)}.` },
+  { q: "How long did Suriname's 1970s decline last?", a: `Eight years of lower mid-year totals, 1973 to 1980. The UN file has net departures for every year 1972–1994, with ${int(-outTop.netMigrants)} in 1977 the largest, but no motives are recorded. The 1972 count was passed again in 1988.` },
+  { q: 'Does Suriname still have net emigration?', a: `Yes: a net ${int(-c.netMigrants)} in ${CURRENT_YEAR}, and departures exceed arrivals in each projected year to 2100. A net gain was last recorded in 2019.` },
+  { q: 'When is Surinamese fertility projected to drop under 2.1?', a: `In 2031, as the UN medium variant has it, never to return above it before 2100. The ${CURRENT_YEAR} level is ${dec(c.fertility, 2)}.` },
+  { q: 'What is the projected peak for Suriname?', a: `${thou(peak.population)}, reached in 2071 (UN projection), after which each year is lower; 2100 closes on ${thou(y[2100].population)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: sur.slug, name: sur.name, wikipedia: sur.wikipedia,
+  headline: `Suriname's ${thou(c.population)}: urban share near two-thirds since 1965; totals fell 1973–1980; crest of ${thou(peak.population)} in 2071`,
+  description,
+  datasetName: 'Suriname population, urban share and net migration, 1950–2100',
+  datasetDescription: `Mid-year population of Suriname for selected years from 1950 to ${CURRENT_YEAR}, including 1956, 1965, 1972, 1973, 1977, 1988, 1994, 1995 and 2019–2022, with UN medium-variant projections to 2100 (2031 and 2071 included), plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: sur.published, updated: sur.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Suriname"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Suriname", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Suriname: two-thirds urban for six decades</h1>
+        <LiveCounter
+          label="Suriname: approximate population at present"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Advances the UN World Population Prospects 2024 mid-${CURRENT_YEAR} number by roughly ${int(c.change / 365)} people per day`}
+        />
+        <p class="answer">
+          For {CURRENT_YEAR}, the UN estimate of Suriname's population is <strong>{thou(c.population)}</strong>. From 1965 onward the urban proportion has stayed within 65% to 67%; it is <strong>{pct(c.urbanPct!)}</strong> today.
+        </p>
+        <div class="dates"><span>Updated <time datetime={sur.updated}>{longDate(sur.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Suriname" code="sr" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How urban is Suriname compared with 1950?</h2>
+          <p>Far more: about two in three today, {pct(c.urbanPct!)} under Suriname's own definition, as published in UN World Urbanization Prospects. Most residents have counted as urban since 1956, and from 1965 to 2030 the share stays inside a narrow 65–67% range before a projected climb to {pct(y[2050].urbanPct!)} by 2050. In 1950 it was {pct(y[1950].urbanPct!)}.</p>
+        </div>
+        <LineChart
+          title="Urban Suriname, 1950–2050: a fast rise, then a flat line"
+          subtitle="Urban share by national definition; projected years dashed."
+          points={rows.filter((r) => r.year <= 2050 && r.urbanPct != null).map((r) => ({ x: r.year, y: r.urbanPct!, projection: r.projection }))}
+          format="percent"
+          highlight={CURRENT_YEAR}
+          source="UN World Urbanization Prospects 2025"
+          sourceUrl={WUP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Did Suriname lose people during the 1970s?</h2>
+          <p>For eight straight years: 1973 through 1980 each closed below the previous mid-year count, the only declines on record so far. Net departures ran from 1972 to 1994 and were heaviest in 1977 ({int(-outTop.netMigrants)}). Not until 1988 did the population top its 1972 figure of {thou(y[1972].population)}. The UN series reports these numbers without causes.</p>
+        </div>
+        <LineChart
+          title="Suriname, 1950–2100: the 1970s drop and a 2071 top"
+          subtitle="People at mid-year; the UN projection follows as a dashed line."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Is emigration from Suriname still higher than immigration?</h2>
+          <p>Yes. Since 2020 each year shows a net loss, {int(-c.netMigrants)} in {CURRENT_YEAR}, and the medium variant extends that to 2100. Births ({int(c.births)}) still far outnumber deaths ({int(c.deaths)}), so the total keeps rising until 2071, when it peaks at {thou(peak.population)}. Life expectancy, now {dec(c.lifeExpectancy, 1)}, sank to {dec(y[2021].lifeExpectancy, 1)} in 2021 and by 2022 had moved past the 2020 figure.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is Suriname's fertility rate above replacement?</h2>
+          <p>Only just: {dec(c.fertility, 2)} for {CURRENT_YEAR}, against the 2.1 benchmark. The UN expects it to cross below that mark in 2031 and stay there; in 1950 the rate was {dec(y[1950].fertility, 2)}, and births were highest in 1965 at {int(bTop.births)}.</p>
+        </div>
+        <RelatedPages iso3={sur.iso3} name={sur.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Suriname, selected years, the 1973–1980 slide among them"
+          subtitle="Every net migration value from the 2020 row onward is negative."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${sur.slug}-population.csv`)}
+          csvName={`${sur.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Suriname, quickly explained</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{sur.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share and its chart.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={sur.published}>{longDate(sur.published)}</time> · Updated <time datetime={sur.updated}>{longDate(sur.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Suriname population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Suriname" code="sr" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

@@ -1,0 +1,214 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import guy from '../../../data/countries/guyana.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: the least urban country or area in South America,
+// with a smaller urban share than in 1950 (top 1970); net departures every year 1960–2017, the largest in 1990, 2018 the
+// only year of net arrivals from 1960 to 2100; mid-year totals falling 1983–1991 and 2001–2011, the 1982 high not passed
+// again until 2018; a 2067 crest below one million; a 2021 life expectancy dip. Counts only; no causes given.
+const PAGE = '/country/guyana/population/';
+const un = countryData(guy.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (guy.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const sam = wpp.filter((d: any) => d.subregion === 'South America');
+assertClaim(sam.length === 14 && [...sam].sort((a: any, b: any) => at(a).urbanPct - at(b).urbanPct)[0].iso3 === 'GUY', 'least urban of the 14 South American countries and areas');
+const uTop = un.years.filter((r) => r.urbanPct != null).reduce((a, b) => (b.urbanPct! > a.urbanPct! ? b : a));
+assertClaim(c.urbanPct! < y[1950].urbanPct! && uTop.year === 1970, 'urban share below 1950, highest in 1970');
+assertClaim(un.years.filter((r) => r.year >= 1960 && r.year <= 2017).every((r) => r.netMigrants < 0) && y[1959].netMigrants > 0, 'net departures every year 1960–2017');
+assertClaim(un.years.filter((r) => r.year >= 1960 && r.netMigrants > 0).map((r) => r.year).join() === '2018', '2018 the only year of net arrivals, 1960–2100');
+assertClaim(un.years.filter((r) => r.year >= 2019).every((r) => r.netMigrants < 0), 'net departures every year 2019–2100');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 1990, 'largest outflow 1990');
+const falls = un.years.filter((r) => r.year > 1950 && r.year <= CURRENT_YEAR && r.population < y[r.year - 1].population).map((r) => r.year);
+assertClaim(falls.join() === '1983,1984,1985,1986,1987,1988,1989,1990,1991,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2020', 'falls to date: 1983–1991, 2001–2011, 2020');
+const pre = un.years.filter((r) => r.year <= 2017).reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(pre.year === 1982 && y[2018].population > pre.population, '1982 high not passed until 2018');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2067 && peak.population < 1e6 && un.years.filter((r) => r.year > 2067).every((r) => r.population < y[r.year - 1].population), 'crest 2067 below a million, lower every year after');
+assertClaim(y[2021].lifeExpectancy < y[2019].lifeExpectancy - 4 && y[2022].lifeExpectancy > y[2019].lifeExpectancy, '2021 lifespan dip, recovered 2022');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1971, 'births peak 1971');
+assertClaim(un.years.filter((r) => r.year <= 2017).every((r) => r.births > r.deaths), 'births above deaths every year 1950–2017');
+assertClaim(c.urbanPct! > 24 && c.urbanPct! < 27, 'roughly three in four rural');
+const rate = (d: any) => at(d).netMigrants / at(d).population;
+assertClaim([...sam].sort((a: any, b: any) => rate(a) - rate(b))[0].iso3 === 'GUY', 'largest net outflow per head in South America this year');
+
+const title = `Guyana Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Least Urban in South America | AtlasFigures`;
+const description = `Guyana's ${thou(c.population)} residents (UN, ${CURRENT_YEAR}) are ${pct(c.urbanPct!)} urban: South America's lowest urban proportion, and smaller than the ${pct(y[1950].urbanPct!)} Guyana recorded in 1950.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: guy.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Life expectancy', value: dec(c.lifeExpectancy, 1) },
+];
+
+const rows = displayRows(un.years, guy.tableYears);
+
+const faq = [
+  { q: 'Has Guyana ever gained more migrants than it lost?', a: `From 1960 onward, in a single year: 2018, a net gain of ${int(y[2018].netMigrants)}. All of 1960–2017 is in deficit, the deepest being 1990, at ${int(-outTop.netMigrants)}, and the UN projection turns negative again for 2019 and stays there to 2100.` },
+  { q: 'Is Guyana a rural country?', a: `Largely, yes: roughly three in four people live outside urban areas. Under the national definition, urban places hold ${pct(c.urbanPct!)} of residents in ${CURRENT_YEAR}, the lowest proportion among South America's 14 countries and areas, and a little under the ${pct(y[1950].urbanPct!)} recorded for 1950. Its peak, ${pct(uTop.urbanPct!)}, came in 1970.` },
+  { q: 'When did Guyana get back above its 1982 head count?', a: `Only in 2018. Lower figures followed 1982's ${thou(pre.population)} in 1983–1991 and again in 2001–2011.` },
+  { q: 'Will Guyana ever have a million inhabitants?', a: `Not on the UN medium variant, which levels off in 2067 at ${thou(peak.population)} and then declines annually, to ${thou(y[2100].population)} by 2100.` },
+  { q: "Did Guyana's lifespan figure drop in 2021?", a: `It did: ${dec(y[2021].lifeExpectancy, 1)} years, down from ${dec(y[2019].lifeExpectancy, 1)} in 2019, recovering to ${dec(y[2022].lifeExpectancy, 1)} a year later. No cause is attached in the source.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: guy.slug, name: guy.name, wikipedia: guy.wikipedia,
+  headline: `Guyana's ${thou(c.population)}: ${pct(c.urbanPct!)} urban, the least in South America; 1982 total not regained until 2018; crest of ${thou(peak.population)} in 2067`,
+  description,
+  datasetName: 'Guyana population, urban share and net migration, 1950–2100',
+  datasetDescription: `Mid-year population of Guyana for selected years from 1950 to ${CURRENT_YEAR}, including 1959, 1971, 1982, 1983, 1991, 2001, 2011 and 2017–2021, with UN medium-variant projections to 2100 (2067 included), plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: guy.published, updated: guy.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Guyana"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Guyana", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Guyana: mostly rural, with net emigration each year since 1960 bar 2018</h1>
+        <LiveCounter
+          label="Guyana: projected population right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Runs on from the mid-${CURRENT_YEAR} UN World Population Prospects 2024 figure, adding about ${int(c.change / 365)} people a day`}
+        />
+        <p class="answer">
+          On UN figures for {CURRENT_YEAR}, <strong>{thou(c.population)}</strong> Guyanese share a territory where only <strong>{pct(c.urbanPct!)}</strong> count as urban dwellers: South America's smallest proportion.
+        </p>
+        <div class="dates"><span>Updated <time datetime={guy.updated}>{longDate(guy.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Guyana" code="gy" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Is Guyana the least urbanised country in South America?</h2>
+          <p>It is. Urban areas, under Guyana's national yardstick, account for {pct(c.urbanPct!)} of residents, below every other South American country or area in UN World Urbanization Prospects (there are 14). The proportion reached its maximum, {pct(uTop.urbanPct!)}, in 1970, and stood at {pct(y[1950].urbanPct!)} in 1950, so today's level is a shade under where it began; the land carries only {int(c.densityPerKm2)} people per km².</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Did Guyana's population fall for years at a time?</h2>
+          <p>Twice. Mid-year totals slipped in every year from 1983 to 1991 and again from 2001 to 2011, so the 1982 figure of {thou(pre.population)} stayed the high-water mark until 2018. Births still outnumbered deaths throughout; the losses came from net departures, recorded in each year from 1960 to 2017 and largest in 1990 ({int(-outTop.netMigrants)}).</p>
+        </div>
+        <LineChart
+          title="Guyana head count, 1950–2100, never touching a million"
+          subtitle="1 July totals; dashes mark UN projected years after 2023."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>What made 2018 different for Guyana?</h2>
+          <p>It is the one year since 1959 with more people arriving than leaving: a net gain of {int(y[2018].netMigrants)}, which lifted the total to {thou(y[2018].population)}. The UN file shows the swing but not its cause. A net loss of {int(-y[2019].netMigrants)} followed in 2019, and relative to its size Guyana has the largest net outflow in South America for {CURRENT_YEAR} ({int(-c.netMigrants)}).</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Where does the UN see Guyana's population topping out?</h2>
+          <p>Short of a million: on the medium variant the high point is {thou(peak.population)} in 2067, followed by a smaller total every year to {thou(y[2100].population)} in 2100. Births, which peaked at {int(bTop.births)} in 1971, number {int(c.births)} in {CURRENT_YEAR}; the fertility rate is {dec(c.fertility, 2)}.</p>
+        </div>
+        <RelatedPages iso3={guy.iso3} name={guy.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Guyana year by year: the long dips and the 2018 jump"
+          subtitle="After 1959, the 2018 row is alone in showing positive net migration."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${guy.slug}-population.csv`)}
+          csvName={`${guy.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Guyana's head count, briefly</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{guy.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share and the South American comparison.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={guy.published}>{longDate(guy.published)}</time> · Updated <time datetime={guy.updated}>{longDate(guy.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Guyana population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Guyana" code="gy" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

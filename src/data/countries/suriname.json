@@ -1,0 +1,69 @@
+{
+  "slug": "suriname",
+  "name": "Suriname",
+  "demonym": "Surinamese",
+  "capital": "Paramaribo",
+  "iso3": "SUR",
+  "code": "sr",
+  "continent": "Americas",
+  "wikipedia": "https://en.wikipedia.org/wiki/Suriname",
+  "unName": "Suriname",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "tableYears": [
+    1950,
+    1956,
+    1960,
+    1965,
+    1970,
+    1972,
+    1973,
+    1977,
+    1980,
+    1988,
+    1990,
+    1994,
+    1995,
+    2000,
+    2010,
+    2019,
+    2020,
+    2021,
+    2022,
+    2026,
+    2030,
+    2031,
+    2040,
+    2050,
+    2060,
+    2070,
+    2071,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-11",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/suriname.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (645 thousand), rank, share, growth, density, land area",
+      "Urban majority every year since 1956; share between 65% and 67% every year 1965–2030; 2050 projection",
+      "Only falls to date 1973–1980; 1972 total passed again in 1988; net departures every year 1972–1994 (largest 1977) and every year 2020–2100",
+      "2021 life expectancy dip; fertility under 2.1 from 2031 and never before; births above deaths and total rising to the 2071 crest, lower every year after; births peak 1965",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 84 of 84 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-11",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
