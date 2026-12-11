@@ -1,0 +1,106 @@
+---
+// Zambia health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/zambia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const und = st('undernour'), tb = st('tb'), oop = st('oop'), nur = st('nurses'), mat = st('maternal'), mal = st('malaria');
+const u5 = st('u5'), doc = st('doctors'), dia = st('diabetes'), measles = st('measles');
+const U = u5.year!;
+const tb00 = v('tbIncidence', 2000), o00 = v('outOfPocketPct', 2000), n10 = v('nursesPer1000', 2010), m90 = v('maternalMortality', 1990), d06 = v('doctorsPer1000', 2006);
+const undLow = s.undernourishedPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const malLow = s.malariaIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+
+assertClaim(fromTop(und) === 4 && undLow[0] === 2018 && Number(und.value) > 40, 'undernourishment fourth, over 40%, low in 2018');
+assertClaim(s.tbIncidence[0][0] === 2000 && s.tbIncidence.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && Number(tb.value) / tb00 > 0.35 && Number(tb.value) / tb00 < 0.37, 'TB fallen every year since 2000; about 36% of 2000');
+assertClaim(Number(oop.value) < o00 / 4 && oop.year === 2023, 'out-of-pocket under a quarter of 2000');
+assertClaim(Number(nur.value) > 4 * n10 && nur.year === 2022, 'nurses more than four times 2010');
+assertClaim(Number(mat.value) < m90 / 7 && Number(mat.value) > m90 / 7.5, 'maternal about a seventh of 1990');
+assertClaim(fromTop(mal) === 19 && malLow[0] === 2009, 'malaria 19th, low 2009');
+assertClaim(v('diabetesPct', 2024) > 2 * v('diabetesPct', 2011) && dia.year === 2024, 'diabetes more than doubled since 2011');
+assertClaim(1000 / Number(u5.value) > 20.5 && 1000 / Number(u5.value) < 21.5, 'about one in twenty-one');
+assertClaim(Number(doc.value) > 5.9 * d06 && Math.min(...s.doctorsPer1000.map(([, x]) => x)) === d06, 'doctors about six times the 2006 low');
+
+const title = `Zambia Health Data ${U}: Hunger, Tuberculosis, Nursing, Costs | AtlasFigures`;
+const description = `Undernourishment reaches ${und.text} in Zambia (${und.year}), fourth highest anywhere, while tuberculosis has dropped in every year since 2000 and now stands at ${tb.text} per 100,000 people.`;
+
+const faq = [
+  { q: 'Does one Zambian child in twenty-one die before five?', a: `Roughly, yes: UN IGME gives ${u5.text} deaths under five per 1,000 born for ${U}.` },
+  { q: 'Are there more doctors in Zambia than before?', a: `Yes. Its density of physicians, ${doc.text} per thousand in ${doc.year}, is about six times the low of ${dec(d06, 3)} recorded for 2006.` },
+  { q: 'Is diabetes rising among Zambians?', a: `It has more than doubled: ${dia.text} of 20–79-year-olds in ${dia.year}, against ${pct(v('diabetesPct', 2011))} in 2011, per the IDF figures in the World Bank files.` },
+  { q: 'Do most Zambian infants get a measles dose?', a: `Most: coverage reached ${measles.text} in ${measles.year}, below the peak of ${pct(Math.max(...s.measlesVaccPct.map(([, x]) => x)))} reached in ${s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a))[0]}.` },
+];
+const headline = `Zambia health ${U}: widespread undernourishment, TB in steady retreat, far more nurses`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Zambia's health: hunger widening, TB shrinking, nurse numbers up"
+  headline={headline}
+  tableTitle={`Zambia: health indicators by year to ${U}`}
+  tableSubtitle="Milestone years in the table; Zambia's complete series sit in the CSV."
+  faq={faq}
+  faqTitle="Zambian health: four answers"
+  related={[
+    { href: '/country/zambia/', label: 'Zambia in figures' },
+    { href: '/country/zambia/population/', label: 'Zambia population' },
+    { href: '/country/malawi/health/', label: 'Malawi health' },
+    { href: '/country/mozambique/health/', label: 'Mozambique health' },
+    { href: '/country/angola/health/', label: 'Angola health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Undernourishment affects <strong>{und.text}</strong> of Zambians ({und.year}), one of the world's highest shares, and it has climbed since {undLow[0]}. Tuberculosis is the counterpoint: its incidence has dropped in every year on record, to <strong>{tb.text} per 100,000</strong> in {tb.year}.</Fragment>
+  <div class="story-block prose">
+    <h2>Is hunger in Zambia rising again?</h2>
+    <p>It is. FAO's prevalence of undernourishment bottomed at {pct(undLow[1])} in {undLow[0]}; the {und.year} reading is {und.text}, {ordinal(fromTop(und))} of {und.of} countries; only three report a larger share of people without enough food.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has Zambia's TB rate kept falling?</h2>
+    <p>By almost two-thirds since 2000. WHO's estimate slid from {int(tb00)} cases per 100,000 Zambians to {tb.text} in {tb.year}, lower in every single year.</p>
+  </div>
+  <LineChart
+    title="Zambia TB incidence each year since 2000"
+    subtitle="Estimated new and relapse tuberculosis cases per 100,000 Zambians (WHO)."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How small is the out-of-pocket share in Zambia?</h2>
+    <p>Small: households paid {oop.text} of health costs directly ({oop.year}), against {pct(o00)} in 2000. Zambia's nurses and midwives numbered {nur.text} per thousand in {nur.year}, more than quadruple the {dec(n10, 2)} recorded in 2010.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has maternal mortality dropped in Zambia?</h2>
+    <p>Sharply. MMEIG's {mat.year} ratio for Zambia is {mat.text} deaths per 100,000 births, about one-seventh of its 1990 figure ({int(m90)}). Malaria remains heavy at {mal.text} cases per 1,000 exposed ({mal.year}), {ordinal(fromTop(mal))} of {mal.of}. Age and births: <a href={path('/country/zambia/population/')}>Zambia population page</a>.</p>
+  </div>
+  <LineChart
+    title="Zambian maternal deaths per 100,000 births since 1990"
+    subtitle="Modelled by the UN inter-agency group (MMEIG) for Zambia."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

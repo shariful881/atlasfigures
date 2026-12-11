@@ -1,0 +1,76 @@
+---
+// Somalia country hub (task 177). Every figure comes from the country profile (src/data/profiles/SOM.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/somalia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { countryIndex, countryData, assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), tfr = st('population', 'fertility'), age = st('population', 'medianAge');
+const hh = st('economy', 'hhCons'), imp = st('trade', 'importsPct'), tax = st('economy', 'tax'), rev = st('economy', 'revenue');
+const ws = st('energy', 'wsShare'), fossil = st('energy', 'fossilShare'), enr = st('education', 'enrPri'), sec = st('education', 'enrSec');
+const gdpPc = st('economy', 'gdpPc'), unemp = st('jobs', 'unemp'), net = st('internet', 'internet'), cereal = st('farming', 'cereal');
+const yr = (iso: string) => countryData(iso).years.find((y) => y.year === Y) as any;
+const all = countryIndex.countries;
+const above = (k: string) => all.filter((c) => yr(c.iso3)[k] > yr('SOM')[k]).length;
+const below = (k: string) => all.filter((c) => yr(c.iso3)[k] < yr('SOM')[k]).length;
+
+assertClaim(above('fertility') === 1 && above('growthRatePct') === 1 && below('medianAge') === 1, 'second highest fertility, second fastest growth, second youngest');
+assertClaim(fromTop(hh) === 1 && Number(hh.value) > 100 && fromTop(imp) === 10, 'household consumption above GDP, highest; imports tenth');
+assertClaim(fromBottom(tax) === 3 && fromBottom(rev) === 2 && Number(rev.value) < 5, 'tax third lowest; revenue second lowest, under 5%');
+assertClaim(fromTop(ws) === 16 && Number(ws.value) + Number(fossil.value) > 99.9 && Number(ws.value) + Number(fossil.value) < 100.1, 'wind and solar 16th; the rest fossil');
+assertClaim(fromBottom(enr) === 1 && fromBottom(sec) === 1, 'primary and secondary enrolment lowest');
+assertClaim(fromBottom(gdpPc) === 6 && fromTop(unemp) === 9 && fromBottom(cereal) === 3, 'GDP per head sixth lowest; unemployment ninth; cereal yield third lowest');
+
+const title = `Somalia in Figures ${Y}: Rapid Growth, Tiny Tax Take, Solar | AtlasFigures`;
+const description = `Somalia's population grows ${grow.text} yearly on UN projections for ${Y}: second fastest worldwide. Revenue equals ${rev.text} of GDP; wind and solar give ${ws.text} of power.`;
+
+const faq = [
+  { q: 'How low is Somali output per resident?', a: `${gdpPc.text} of GDP per resident in ${gdpPc.year}; just five of ${gdpPc.of} economies record less.` },
+  { q: 'Is joblessness high in Somalia?', a: `Yes. An ILO model puts Somali unemployment at ${unemp.text} of the labour force for ${unemp.year}, ${ordinal(fromTop(unemp))} highest of ${unemp.of}.` },
+  { q: 'What share of Somalia is online?', a: `Internet use reached ${net.text} of Somalis in ${net.year} (ITU data).` },
+  { q: 'How productive are Somali grain fields?', a: `${cereal.text} kg harvested per hectare of cereals (${cereal.year}), ${ordinal(fromBottom(cereal))} lowest yield of ${cereal.of}.` },
+];
+const headline = `Somalia in figures ${Y}: very fast population growth, a tiny tax base, sun and wind on the grid`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Somalia in figures: a fast-multiplying, very young nation on a shoestring budget"
+  headline={headline}
+  faq={faq}
+  faqTitle="Somalia FAQ: four more"
+  related={[
+    { href: '/country/somalia/population/', label: 'Somalia population: live count' },
+    { href: '/country/somalia/health/', label: 'Somalia health: hunger, children, care' },
+    { href: '/country/ethiopia/', label: 'Ethiopia in figures' },
+    { href: '/country/kenya/', label: 'Kenya data hub' },
+    { href: '/country/yemen/', label: 'Yemen at a glance' },
+    { href: '/rankings/population-by-country/', label: 'Population by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Somali numbers reach <strong>{people(Number(pop.value))}</strong> in the UN's projection for {Y}, growing <strong>{grow.text}</strong> annually, and half of them are under {age.text}. Public revenue, as a share of GDP, is among the world's smallest, and no country measured enrols a smaller share of its children in school.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Somalia's population among the fastest-growing?</h2>
+    <p>Yes. At {grow.text} a year, only one country or area is projected to grow faster in {Y}. Somali women bear {tfr.text} children apiece on average, again the second-highest figure, and only one place has a younger median age than {age.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Somalia's government raise much tax?</h2>
+    <p>Very little: tax receipts amounted to {tax.text} of Somali GDP in {tax.year} and all revenue excluding grants to {rev.text}, {ordinal(fromBottom(tax))} lowest of {tax.of} and {ordinal(fromBottom(rev))} lowest of {rev.of} respectively. Household consumption reached {hh.text} of GDP, larger than output itself and the top ratio of {hh.of}; imports were {imp.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Somalia's power supply partly solar and wind?</h2>
+    <p>Yes. Ember's {ws.year} data assign {ws.text} of generation to wind and solar, {ordinal(fromTop(ws))} of {ws.of}, and the remainder to fossil sources.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many Somali children are enrolled in school?</h2>
+    <p>Few. Gross primary enrolment was {enr.text} in {enr.year} and secondary {sec.text}, both bottom of the table in UNESCO's recent data. Ages and births in detail: <a href={path('/country/somalia/population/')}>Somalia population page</a>.</p>
+  </div>
+</CountryHub>

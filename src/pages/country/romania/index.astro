@@ -1,0 +1,72 @@
+---
+// Romania country hub (task 177). Every figure comes from the country profile (src/data/profiles/ROU.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/romania.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people, int, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), age = st('population', 'medianAge');
+const births = st('population', 'births'), deaths = st('population', 'deaths'), mig = st('population', 'netMigrants');
+const ind = st('jobs', 'empInd'), rem = st('trade', 'remit'), budget = st('economy', 'budget'), arable = st('farming', 'arable');
+const gdp = st('economy', 'gdp'), infl = st('economy', 'inflation'), gdpPc = st('economy', 'gdpPc'), growth = st('economy', 'growth');
+const gap = Number(deaths.value) - Number(births.value);
+
+assertClaim(Number(grow.value) < 0 && gap > 75000 && Number(mig.value) < 0 && Number(deaths.value) / Number(births.value) > 1.45 && Number(deaths.value) / Number(births.value) < 1.46, 'shrinking: deaths exceed births by over 75,000, net emigration; about 1.45 deaths per birth');
+assertClaim(fromTop(ind) === 10 && Number(ind.value) > 30, 'industry jobs tenth, over 30%');
+assertClaim(fromBottom(budget) === 10 && Number(budget.value) < -8, 'budget deficit tenth deepest, over 8%');
+assertClaim(fromTop(rem) === 22 && fromTop(arable) === 19 && fromTop(gdp) === 38 && fromTop(infl) === 34, 'remittances 22nd; arable land 19th; GDP 38th; inflation 34th');
+
+const title = `Romania in Figures ${Y}: Fewer People, Industry Jobs, Deficit | AtlasFigures`;
+const description = `Romania's ${Y} UN projection has ${int(Number(deaths.value))} deaths outweighing ${int(Number(births.value))} births. Industry employs ${ind.text} of workers, tenth highest share.`;
+
+const faq = [
+  { q: 'What is Romania\'s GDP worth?', a: `${gdp.text} in ${gdp.year}, ${ordinal(fromTop(gdp))} of ${gdp.of}, or ${gdpPc.text} per person; real growth that year was ${growth.text}.` },
+  { q: 'What was inflation in Romania in the latest data?', a: `Romanian consumer prices increased ${infl.text} during ${infl.year}, ${ordinal(fromTop(infl))} of ${infl.of}.` },
+  { q: 'What share of Romanian land is arable?', a: `${arable.text} in ${arable.year}, placing Romania ${ordinal(fromTop(arable))} of ${arable.of}.` },
+  { q: 'How old is Romania\'s median resident?', a: `${age.text} years in the UN's ${Y} projection: half the population is older.` },
+];
+const headline = `Romania in figures ${Y}: more deaths than births, a large industrial workforce, a wide budget gap`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Romania in figures: a shrinking population, many factory jobs, a big deficit"
+  headline={headline}
+  faq={faq}
+  faqTitle="Romania: four extra questions"
+  related={[
+    { href: '/country/romania/population/', label: 'Romania population: live count' },
+    { href: '/country/romania/economy/', label: 'Romania economy: GDP and growth' },
+    { href: '/country/romania/health/', label: 'Romania health: beds, vaccines, TB' },
+    { href: '/country/ukraine/', label: 'Ukraine in figures' },
+    { href: '/country/poland/', label: 'Poland data hub' },
+    { href: '/country/italy/', label: 'Italy at a glance' },
+    { href: '/rankings/remittances-by-country/', label: 'Remittances by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Romania is shrinking: its UN-projected population of <strong>{people(Number(pop.value))}</strong> for {Y} changes by <strong>{grow.text}</strong> over the year, as deaths outnumber births and more people leave than arrive.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Romania's population shrinking in {Y}?</h2>
+    <p>Yes. Deaths ({int(Number(deaths.value))}) outnumber births ({int(Number(births.value))}) in the UN's {Y} figures, a natural loss of {int(gap)}, and net emigration removes another {int(-Number(mig.value))}. That is roughly {dec(Number(deaths.value) / Number(births.value), 2)} deaths for each birth. Detail by age: <a href={path('/country/romania/population/')}>Romania population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many Romanians work in industry?</h2>
+    <p>Industry provided {ind.text} of Romanian jobs in {ind.year} by ILO modelling, {ordinal(fromTop(ind))} of {ind.of}, a share that includes manufacturing, construction, mining and utilities.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How big is Romania's government deficit?</h2>
+    <p>The World Bank records a budget balance of {budget.text} of GDP for {budget.year}, the {ordinal(fromBottom(budget))} deepest shortfall among {budget.of} countries with that figure.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do Romanians abroad send money back?</h2>
+    <p>Substantially: Romanians' remittances home came in at {rem.text} for {rem.year}, {ordinal(fromTop(rem))} of {rem.of} receiving countries.</p>
+  </div>
+</CountryHub>

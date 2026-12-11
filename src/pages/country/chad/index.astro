@@ -1,0 +1,78 @@
+---
+// Chad country hub (task 177). Every figure comes from the country profile (src/data/profiles/TCD.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/chad.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { countryIndex, countryData, assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), tfr = st('population', 'fertility'), age = st('population', 'medianAge'), life = st('population', 'lifeExp');
+const lit = st('education', 'literacy'), elec = st('internet', 'electricity'), san = st('environment', 'sanBasic');
+const agriJobs = st('jobs', 'empAgri'), srvJobs = st('jobs', 'empSrv'), agriGdp = st('economy', 'agriGdp');
+const infl = st('economy', 'inflation'), land = st('facts', 'landArea'), acct = st('internet', 'account'), co2pc = st('environment', 'co2pc');
+const yr = (iso: string) => countryData(iso).years.find((y) => y.year === Y) as any;
+const all = countryIndex.countries;
+const moreTfr = all.filter((c) => yr(c.iso3).fertility > yr('TCD').fertility).length;
+const younger = all.filter((c) => yr(c.iso3).medianAge < yr('TCD').medianAge).length;
+const shorter = all.filter((c) => yr(c.iso3).lifeExpectancy < yr('TCD').lifeExpectancy).length;
+
+assertClaim(moreTfr === 0 && younger === 3 && shorter === 1, 'highest fertility; fourth youngest; second lowest life expectancy');
+assertClaim(fromBottom(lit) === 1 && Number(lit.value) < 1 / 3 * 100, 'literacy lowest, under a third');
+assertClaim(fromBottom(elec) === 2 && fromBottom(san) === 2, 'electricity and basic sanitation second lowest');
+assertClaim(fromTop(agriJobs) === 4 && fromBottom(srvJobs) === 3 && fromTop(agriGdp) === 5, 'farm jobs fourth; services jobs third lowest; farming share of GDP fifth');
+assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 4 && fromTop(land) === 21 && fromBottom(acct) === 5 && fromBottom(co2pc) === 6, 'prices fell, fourth lowest; land 21st; accounts fifth lowest; CO2 per head sixth lowest');
+
+const title = `Chad in Figures ${Y}: Births, Literacy, Grid Access, Farm Work | AtlasFigures`;
+const description = `No country tops Chad's fertility: ${tfr.text} births for each woman, in UN projections for ${Y}. Just ${lit.text} of adults are literate, and ${elec.text} have electricity.`;
+
+const faq = [
+  { q: 'Did prices in Chad go down recently?', a: `They did: the consumer price index fell ${infl.text.replace('-', '')} in ${infl.year}, ${ordinal(fromBottom(infl))} lowest change of ${infl.of}.` },
+  { q: 'How big is Chad by land area?', a: `Its territory spans ${land.text} km², ${ordinal(fromTop(land))} biggest of ${land.of} on FAO land-area data.` },
+  { q: 'How many Chadian adults are banked, mobile money included?', a: `${acct.text} in ${acct.year} had some account, whether with a bank, a microfinance body or a mobile-money service (Global Findex), ${ordinal(fromBottom(acct))} lowest among ${acct.of} surveyed economies.` },
+  { q: 'What is Chad\'s carbon footprint per person?', a: `Very small. Fossil CO₂ emitted per Chadian came to ${co2pc.text} t in ${co2pc.year}, ${ordinal(fromBottom(co2pc))} lowest of ${co2pc.of}.` },
+];
+const headline = `Chad in figures ${Y}: the world's highest fertility, lowest literacy, scarce power`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Chad in figures: the most births per woman, the fewest readers, little power"
+  headline={headline}
+  faq={faq}
+  faqTitle="Chad FAQ: a further four"
+  related={[
+    { href: '/country/chad/population/', label: 'Chad population: live count' },
+    { href: '/country/chad/economy/', label: 'Chad economy: GDP and prices' },
+    { href: '/country/chad/health/', label: 'Chad health: mothers, nurses, vaccines' },
+    { href: '/country/niger/', label: 'Niger in figures' },
+    { href: '/country/sudan/', label: 'Sudan data hub' },
+    { href: '/country/cameroon/', label: 'Cameroon at a glance' },
+    { href: '/country/nigeria/', label: 'Nigeria in figures' },
+    { href: '/rankings/literacy-rate-by-country/', label: 'Literacy rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Chad should have <strong>{people(Number(pop.value))}</strong> residents in {Y} if the UN projection holds; the median Chadian is just {age.text} years old. A woman there can expect <strong>{tfr.text} births</strong>, more than anywhere else, while adult literacy and access to electricity are among the lowest measured.</Fragment>
+  <div class="story-block prose">
+    <h2>Is any country's fertility higher than Chad's?</h2>
+    <p>No. Total fertility is {tfr.text} children per woman on the UN's {Y} projection, ahead of all other {all.length - 1} countries and areas. Only {younger} places have a younger median age, and life expectancy of {life.text} years is second lowest.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Can most Chadian adults read and write?</h2>
+    <p>Fewer than one in three. UNESCO's {lit.year} estimate, {lit.text}, ranks last of the {lit.of} countries with a literacy reading since 2015.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do Chadian homes have power and toilets?</h2>
+    <p>Very few. Grid or off-grid power reached {elec.text} of residents in {elec.year}, basic sanitation {san.text} ({san.year}); on both counts just one country or area sits lower.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do most Chadians work on the land?</h2>
+    <p>Yes. The ILO's model places {agriJobs.text} of Chadian workers on farms in {agriJobs.year} ({ordinal(fromTop(agriJobs))} of {agriJobs.of}); services account for just {srvJobs.text}. Agriculture's slice of GDP, {agriGdp.text}, ranks {ordinal(fromTop(agriGdp))} worldwide. More on output: <a href={path('/country/chad/economy/')}>Chad's economy page</a>.</p>
+  </div>
+</CountryHub>

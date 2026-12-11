@@ -1,0 +1,103 @@
+---
+// Kazakhstan health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/kazakhstan.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const road = st('road'), tb = st('tb'), beds = st('beds'), mat = st('maternal'), u5 = st('u5'), hPc = st('healthPc'), hGdp = st('healthGdp');
+const tob = st('tobacco'), dpt = st('dpt'), neo = st('neonatal'), measles = st('measles');
+const U = u5.year!;
+const top = (k: keyof typeof s) => s[k].reduce((a, b) => (b[1] > a[1] ? b : a));
+const roadTop = top('roadDeathsPer100k'), tbTop = top('tbIncidence'), bedTop = top('hospitalBedsPer1000'), matTop = top('maternalMortality');
+const u90 = v('under5Mortality', 1990), h00 = v('healthSpendPerCapita', 2000), t00 = v('tobaccoPct', 2000), n00 = v('neonatalMortality', 2000);
+
+assertClaim(roadTop[0] === 2006 && Number(road.value) < roadTop[1] / 3 && road.year === 2019, 'road deaths peak 2006, now under a third');
+assertClaim(tbTop[0] === 2003 && Number(tb.value) / tbTop[1] > 0.19 && Number(tb.value) / tbTop[1] < 0.21, 'TB a fifth of its 2003 peak');
+assertClaim(bedTop[0] === 1991 && Number(beds.value) < bedTop[1] / 2 && beds.year === 2020, 'beds under half of 1991 peak');
+assertClaim(matTop[0] === 1995 && Number(mat.value) < matTop[1] / 7 && Number(u5.value) < u90 / 5, 'maternal peak 1995, now under a seventh; under-five under a fifth of 1990');
+assertClaim(Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && Number(hPc.value) / h00 > 9.9 && Number(hPc.value) / h00 < 10 && fromBottom(hGdp) === 34 && Number(hGdp.value) < 4, 'spending per head series high, nearly ten times 2000; share of GDP 34th lowest');
+assertClaim(Number(tob.value) < 0.61 * t00 && Number(neo.value) < n00 / 6, 'tobacco about three-fifths of 2000; newborn deaths under a sixth of 2000');
+
+const title = `Kazakhstan Health Data ${U}: Safer Roads, TB, Beds, Spending | AtlasFigures`;
+const description = `Road deaths in Kazakhstan fell from ${dec(roadTop[1], 1)} per 100,000 people (${roadTop[0]}) to ${road.text} (${road.year}). TB is down to ${tb.text} per 100,000 people, a fifth of the ${tbTop[0]} level.`;
+
+const faq = [
+  { q: 'Do many Kazakhstani adults use tobacco?', a: `${tob.text} did in ${tob.year}, about three-fifths of the ${pct(t00)} WHO estimated for 2000.` },
+  { q: 'How well covered are Kazakhstani babies by DPT vaccine?', a: `${dpt.text} of Kazakhstani one-year-olds got DPT vaccine in ${dpt.year}; measles coverage stood at ${measles.text}.` },
+  { q: 'Are fewer Kazakhstani newborns dying?', a: `Far fewer. Kazakhstan loses ${neo.text} babies per thousand within 28 days of birth (${neo.year}), under one-sixth of 2000's ${dec(n00, 1)}.` },
+  { q: 'How has the under-five death rate in Kazakhstan changed since 1990?', a: `UN IGME's under-five mortality estimate was ${dec(u90, 1)} in 1990 and ${u5.text} in ${U}, less than a fifth of where it began.` },
+];
+const headline = `Kazakhstan health ${U}: safer roads, TB down by four-fifths, fewer beds, rising spending per person`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Kazakhstan's health: far fewer road deaths, TB in retreat, hospitals slimmed"
+  headline={headline}
+  tableTitle={`Kazakhstan: health indicators, 1990 through ${U}`}
+  tableSubtitle="Only some years are listed; the CSV covers the rest for Kazakhstan."
+  faq={faq}
+  faqTitle="Kazakhstan's health: four extra replies"
+  related={[
+    { href: '/country/kazakhstan/', label: 'Kazakhstan in figures' },
+    { href: '/country/kazakhstan/population/', label: 'Kazakhstan population' },
+    { href: '/country/uzbekistan/health/', label: 'Uzbekistan health' },
+    { href: '/country/russia/health/', label: 'Russia health' },
+    { href: '/country/china/health/', label: 'China health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Kazakhstan's roads now claim <strong>{road.text} lives per 100,000</strong> people a year ({road.year}), less than a third of their {roadTop[0]} high. Tuberculosis has fallen by four-fifths since {tbTop[0]}, and spending on health per resident has reached a record {hPc.text}.</Fragment>
+  <div class="story-block prose">
+    <h2>Have Kazakhstan's road deaths come down?</h2>
+    <p>Dramatically. WHO estimated {dec(roadTop[1], 1)} fatalities per 100,000 inhabitants in {roadTop[0]}, the series high; by {road.year} the figure was {road.text}.</p>
+  </div>
+  <LineChart
+    title="Deaths in road crashes per 100,000 Kazakhstanis"
+    subtitle="WHO estimates for Kazakhstan, 2000–2019 (the last year published)."
+    points={s.roadDeathsPer100k.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={road.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How much has TB declined in Kazakhstan?</h2>
+    <p>By about four-fifths in two decades. The {tb.year} estimate, {tb.text} per 100,000 people (new and relapse TB), comes to roughly a fifth of the {int(tbTop[1])} high of {tbTop[0]}.</p>
+  </div>
+  <LineChart
+    title="Kazakhstan tuberculosis incidence since 2000"
+    subtitle="WHO incidence estimates (new and relapse tuberculosis) per 100,000 Kazakhstanis."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Has Kazakhstan halved its hospital bed count?</h2>
+    <p>More than halved: the {beds.year} count was {beds.text} beds per thousand inhabitants, under half its {dec(bedTop[1], 1)} of {bedTop[0]}. Maternal mortality, at {mat.text} in {mat.year} on MMEIG's per-100,000 scale, compares with {int(matTop[1])} in {matTop[0]}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much does Kazakhstan put into health care?</h2>
+    <p>{hPc.text} per person in {hPc.year}, the most on record and nearly ten times the 2000 figure, yet relative to GDP that is just {hGdp.text}, with only thirty-three of {hGdp.of} countries spending a smaller share. Population and life expectancy: <a href={path('/country/kazakhstan/population/')}>Kazakhstan population page</a>.</p>
+  </div>
+</HealthTopic>

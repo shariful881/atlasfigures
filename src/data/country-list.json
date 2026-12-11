@@ -662,6 +662,8 @@
    "demonym": "Chadian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -679,6 +681,8 @@
    "demonym": "Chilean",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1375,6 +1379,8 @@
    "demonym": "Guatemalan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1741,6 +1747,8 @@
    "demonym": "Kazakhstani",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2014,6 +2022,8 @@
    "demonym": "Malawian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2384,6 +2394,8 @@
    "demonym": "Dutch",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2802,6 +2814,8 @@
    "demonym": "Romanian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3014,6 +3028,8 @@
    "demonym": "Senegalese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3156,6 +3172,8 @@
    "capital": "Mogadishu",
    "demonym": "Somali",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3848,6 +3866,8 @@
    "demonym": "Zambian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },

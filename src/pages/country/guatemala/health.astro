@@ -1,0 +1,100 @@
+---
+// Guatemala health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/guatemala.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const stunt = st('stunting'), oop = st('oop'), beds = st('beds'), mal = st('malaria'), dia = st('diabetes'), road = st('road');
+const mat = st('maternal'), u5 = st('u5'), measles = st('measles'), dpt = st('dpt'), und = st('undernour');
+const U = u5.year!;
+const s87 = v('stuntingPct', 1987), b90 = v('hospitalBedsPer1000', 1990), mal00 = v('malariaIncidence', 2000), r05 = v('roadDeathsPer100k', 2005);
+const m90 = v('maternalMortality', 1990), u90 = v('under5Mortality', 1990);
+const dptTop = s.dptVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(fromTop(stunt) === 5 && stunt.year === 2021 && s.stuntingPct[0][0] === 1987 && Math.min(...s.stuntingPct.map(([, x]) => x)) === Number(stunt.value) && Number(stunt.value) > 45, 'stunting fifth, the lowest in a series from 1987, still above 45%');
+assertClaim(fromTop(oop) === 22 && Number(oop.value) > 55, 'out-of-pocket 22nd, above 55%');
+assertClaim(fromBottom(beds) === 9 && Number(beds.value) < b90 / 2, 'beds ninth lowest, under half of 1990');
+assertClaim(Number(mal.value) < mal00 / 30 && mal.year === 2024, 'malaria down more than thirtyfold since 2000');
+assertClaim(Math.max(...s.roadDeathsPer100k.map(([, x]) => x)) === Number(road.value) && Number(road.value) > 5 * r05 && road.year === 2019 && Math.min(...s.roadDeathsPer100k.map(([, x]) => x)) === r05, 'road deaths at series high, over five times the 2005 low');
+assertClaim(Number(dia.value) > 13 && Number(mat.value) / m90 > 0.34 && Number(mat.value) / m90 < 0.36 && Number(u5.value) < u90 / 3.5, 'diabetes over 13%; maternal about 35% of 1990; under-five under 2/7 of 1990');
+assertClaim(dptTop[0] === 2012 && Number(dpt.value) < dptTop[1] && Math.min(...s.undernourishedPct.map(([, x]) => x)) === Number(und.value), 'DPT below 2012 peak; undernourishment at its low');
+
+const title = `Guatemala Health Data ${U}: Stunting, Paying for Care, Beds, Roads | AtlasFigures`;
+const description = `Stunting affected ${stunt.text} of Guatemalan children below age five in ${stunt.year}; only four of ${stunt.of} countries report more. Patients fund ${oop.text} of health costs directly.`;
+
+const faq = [
+  { q: 'Is malaria still found in Guatemala?', a: `Rarely now: WHO's ${mal.year} incidence estimate is ${mal.text} per 1,000 exposed, versus ${dec(mal00, 1)} in 2000.` },
+  { q: 'Is diabetes a large problem in Guatemala?', a: `It is common: the IDF estimate for ${dia.year} covers ${dia.text} of Guatemalans between 20 and 79, more than one adult in eight.` },
+  { q: 'Has Guatemala\'s DPT vaccine coverage slipped?', a: `Yes: ${dpt.text} of infants were immunised against DPT in ${dpt.year}, compared with a ${pct(dptTop[1])} high in ${dptTop[0]}. For measles the ${measles.year} figure is ${measles.text}.` },
+  { q: 'Are Guatemalan mothers and young children safer than in 1990?', a: `Yes: the MMEIG maternal ratio dropped from ${int(m90)} in 1990 to ${mat.text} in ${mat.year}, and UN IGME's under-five rate from ${dec(u90, 1)} to ${u5.text} (${U}).` },
+];
+const headline = `Guatemala health ${U}: nearly half of small children stunted, families paying most bills, road deaths up`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Guatemala's health: stunted growth, costly care, few hospital beds"
+  headline={headline}
+  tableTitle={`Guatemalan health figures by year, 1990 to ${U}`}
+  tableSubtitle="Selected years displayed; Guatemala's full World Bank series is in the CSV."
+  faq={faq}
+  faqTitle="Guatemalan health: four more questions"
+  related={[
+    { href: '/country/guatemala/', label: 'Guatemala in figures' },
+    { href: '/country/guatemala/population/', label: 'Guatemala population' },
+    { href: '/country/mexico/health/', label: 'Mexico health' },
+    { href: '/country/colombia/health/', label: 'Colombia health' },
+    { href: '/country/peru/health/', label: 'Peru health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Nearly half of Guatemala's young children have stunted growth: <strong>{stunt.text}</strong> in the {stunt.year} survey, fifth highest of {stunt.of}. Households pay <strong>{oop.text}</strong> of all health spending themselves, and hospital beds are among the scarcest anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>How widespread is stunting among Guatemalan children?</h2>
+    <p>Very. The {stunt.year} estimate from the UNICEF–WHO–World Bank joint malnutrition series, {stunt.text}, is Guatemala's lowest since the first survey in 1987 ({pct(s87)}), yet only four countries record more.</p>
+  </div>
+  <LineChart
+    title="Stunted children under five in Guatemala, survey years"
+    subtitle="Joint malnutrition estimates (UNICEF/WHO/World Bank); share too short for their age."
+    points={s.stuntingPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={stunt.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is Guatemalan health care mostly paid for by patients?</h2>
+    <p>Mostly: patients' direct payments formed {oop.text} of Guatemala's {oop.year} health outlays; only twenty-one of {oop.of} countries rely on them more. Beds are scarce: {beds.text} for each thousand Guatemalans in {beds.year}, {ordinal(fromBottom(beds))} lowest of {beds.of} and under half the {dec(b90, 1)} of 1990.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are road deaths rising in Guatemala?</h2>
+    <p>WHO's series says so: from a low of {dec(r05, 1)} per 100,000 in 2005 to {road.text} in {road.year}, the highest value it records for Guatemala. For births and lifespans, see the <a href={path('/country/guatemala/population/')}>population page for Guatemala</a>.</p>
+  </div>
+  <LineChart
+    title="Guatemala road traffic deaths per 100,000 residents"
+    subtitle="WHO Global Health Observatory estimates, 2000–2019."
+    points={s.roadDeathsPer100k.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={road.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

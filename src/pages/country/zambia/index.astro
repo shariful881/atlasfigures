@@ -1,0 +1,76 @@
+---
+// Zambia country hub (task 177). Every figure comes from the country profile (src/data/profiles/ZMB.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/zambia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { countryIndex, countryData, assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const gini = st('economy', 'gini'), povNat = st('economy', 'povNat'), pov = st('economy', 'pov300');
+const hydro = st('energy', 'hydroShare'), elec = st('internet', 'electricity');
+const prot = st('environment', 'protLand'), forest = st('environment', 'forestArea'), debt = st('economy', 'extDebtPct');
+const net = st('internet', 'internet'), infl = st('economy', 'inflation'), agriJobs = st('jobs', 'empAgri');
+const gr = (iso: string) => (countryData(iso).years.find((y) => y.year === Y) as any).growthRatePct as number;
+const faster = countryIndex.countries.filter((c) => gr(c.iso3) > gr('ZMB')).length;
+
+assertClaim(fromTop(gini) === 3 && fromTop(povNat) === 5 && fromTop(pov) === 5 && Number(pov.value) > 70, 'Gini third; national poverty fifth; $3 poverty fifth, over 70%');
+assertClaim(fromTop(hydro) === 11 && Number(elec.value) > 50 && Number(elec.value) < 55, 'hydro 11th; electricity access just over half');
+assertClaim(fromTop(prot) === 11 && Number(prot.value) > 40 && fromTop(forest) === 18, 'protected land 11th, over 40%; forest area 18th');
+assertClaim(fromTop(debt) === 10 && Number(debt.value) > 100, 'external debt above GNI, tenth');
+assertClaim(fromBottom(net) === 9 && fromTop(infl) === 16 && fromTop(agriJobs) === 18 && faster === 13, 'internet ninth lowest; inflation 16th; farm jobs 18th; 13 faster-growing places');
+
+const title = `Zambia in Figures ${Y}: Inequality, Hydro Dams, Wild Land, Debt | AtlasFigures`;
+const description = `Zambia's Gini index of ${gini.text} (${gini.year}) is the world's third highest. Hydropower provides ${hydro.text} of its electricity, and ${prot.text} of the land is protected.`;
+
+const faq = [
+  { q: 'Are many Zambians online?', a: `Not yet: ${net.text} of Zambians were online in ${net.year}; only eight of the ${net.of} places with data had a lower share.` },
+  { q: 'Did Zambian inflation run high in recent data?', a: `Yes. Inflation hit ${infl.text} in ${infl.year}, ${ordinal(fromTop(infl))} sharpest of ${infl.of}.` },
+  { q: 'Is Zambia still a nation of farmers?', a: `Mostly. The ILO's modelled figure has ${agriJobs.text} of Zambian jobs in agriculture for ${agriJobs.year}, ${ordinal(fromTop(agriJobs))} highest of ${agriJobs.of}.` },
+  { q: 'Is Zambia\'s population growing quickly?', a: `Yes, by ${grow.text} in ${Y} on UN projections; only ${faster} places out of ${countryIndex.countries.length} grow faster.` },
+];
+const headline = `Zambia in figures ${Y}: a very unequal economy, hydro-powered and heavily protected`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Zambia in figures: wide income gaps, dammed rivers, vast protected areas"
+  headline={headline}
+  faq={faq}
+  faqTitle="Zambia FAQ: four short replies"
+  related={[
+    { href: '/country/zambia/population/', label: 'Zambia population: live count' },
+    { href: '/country/zambia/economy/', label: 'Zambia economy: GDP and debt' },
+    { href: '/country/zambia/health/', label: 'Zambia health: hunger, TB, nurses' },
+    { href: '/country/malawi/', label: 'Malawi in figures' },
+    { href: '/country/mozambique/', label: 'Mozambique hub' },
+    { href: '/country/angola/', label: 'Angola at a glance' },
+    { href: '/country/dr-congo/', label: 'DR Congo in figures' },
+    { href: '/rankings/forest-area-by-country/', label: 'Forest area by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Zambia's population: <strong>{people(Number(pop.value))}</strong> for {Y}, a UN projection. Incomes there are among the most unequal measured, with a Gini index of <strong>{gini.text}</strong>, while hydro dams generate most of its electricity.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Zambia one of the most unequal countries?</h2>
+    <p>On the World Bank's Gini index it is: {gini.text} in {gini.year}, beaten by only two of {gini.of} countries surveyed. Poverty runs deep too, at {povNat.text} under the national line ({ordinal(fromTop(povNat))} of {povNat.of}) and {pov.text} below $3 daily on the international one.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Where does Zambian electricity come from?</h2>
+    <p>Mostly from falling water: dams produced {hydro.text} of generation in {hydro.year}, {ordinal(fromTop(hydro))} of {hydro.of} on that measure. Access is another matter: {elec.text} of Zambians had a connection in {elec.year}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much of Zambia is set aside as protected land?</h2>
+    <p>{prot.text} of its land area was protected as of {prot.year}, putting Zambia {ordinal(fromTop(prot))} of {prot.of}. Forests stretch over {forest.text} km², the {ordinal(fromTop(forest))} biggest wooded area in FAO data.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Zambia's foreign debt larger than its national income?</h2>
+    <p>Yes. Debt owed abroad reached {debt.text} of GNI in {debt.year}, ranking {ordinal(fromTop(debt))} among {debt.of} borrowers that report to the World Bank. GDP and growth: <a href={path('/country/zambia/economy/')}>Zambian economy page</a>.</p>
+  </div>
+</CountryHub>
