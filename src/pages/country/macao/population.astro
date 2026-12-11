@@ -48,6 +48,7 @@ const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a))
 const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
 assertClaim(inTop.year === 1964 && outTop.year === 1973, 'largest net inflow 1964, outflow 1973');
 assertClaim(c.fertility < 1 && y[1950].fertility > 5, 'below one child now, above five in 1950');
+assertClaim(un.years.filter((r) => r.year >= 2018 && r.year <= 2065).every((r) => r.fertility < 1) && y[2017].fertility >= 1 && un.years.filter((r) => r.year >= 2066).every((r) => r.fertility >= 1), 'fertility under one 2018–2065, one or more from 2066');
 
 const title = `Macao Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Fewest Births per Woman Anywhere | AtlasFigures`;
 const description = `Macao, named China, Macao SAR in UN data, counts ${thou(c.population)} residents for ${CURRENT_YEAR}. Its ${dec(c.fertility, 2)} births per woman sit below every other place the UN tracks, 237 in all.`;
@@ -139,10 +140,10 @@ const schema = countrySchema({
       <section class="panel" data-panel="story" aria-label="The story">
         <div class="story-block prose">
           <h2>Where in the world do women have the fewest children?</h2>
-          <p>In Macao, on UN estimates, where the {CURRENT_YEAR} rate is {dec(c.fertility, 2)} children per woman, lower than anywhere else in World Population Prospects 2024. In 1950 the figure was {dec(y[1950].fertility, 2)}. That year also produced the most births in the whole series, {int(bTop.births)}; {CURRENT_YEAR} brings {int(c.births)}, less than half as many.</p>
+          <p>In Macao, according to UN figures, where the {CURRENT_YEAR} rate is {dec(c.fertility, 2)} children per woman, lower than anywhere else in World Population Prospects 2024. In 1950 the figure was {dec(y[1950].fertility, 2)}. That year also produced the most births in the whole series, {int(bTop.births)}; {CURRENT_YEAR} brings {int(c.births)}, less than half as many.</p>
         </div>
         <LineChart
-          title="Macao fertility, 1950–2100, from above five to below one"
+          title="Macao fertility, 1950–2100: under one from 2018 to 2065, back above it after"
           subtitle="Average children per woman, with UN projected years dashed and a line at 2.1."
           points={rows.map((r) => ({ x: r.year, y: r.fertility, projection: r.projection }))}
           unit="births per woman"

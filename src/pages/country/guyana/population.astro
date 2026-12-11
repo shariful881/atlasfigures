@@ -36,6 +36,7 @@ assertClaim(c.urbanPct! < y[1950].urbanPct! && uTop.year === 1970, 'urban share 
 assertClaim(un.years.filter((r) => r.year >= 1960 && r.year <= 2017).every((r) => r.netMigrants < 0) && y[1959].netMigrants > 0, 'net departures every year 1960–2017');
 assertClaim(un.years.filter((r) => r.year >= 1960 && r.netMigrants > 0).map((r) => r.year).join() === '2018', '2018 the only year of net arrivals, 1960–2100');
 assertClaim(un.years.filter((r) => r.year >= 2019).every((r) => r.netMigrants < 0), 'net departures every year 2019–2100');
+assertClaim(un.years.find((r) => r.projection)!.year === 2024, 'UN projection starts in 2024');
 const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
 assertClaim(outTop.year === 1990, 'largest outflow 1990');
 const falls = un.years.filter((r) => r.year > 1950 && r.year <= CURRENT_YEAR && r.population < y[r.year - 1].population).map((r) => r.year);
@@ -84,7 +85,7 @@ const highlights = [
 const rows = displayRows(un.years, guy.tableYears);
 
 const faq = [
-  { q: 'Has Guyana ever gained more migrants than it lost?', a: `From 1960 onward, in a single year: 2018, a net gain of ${int(y[2018].netMigrants)}. All of 1960–2017 is in deficit, the deepest being 1990, at ${int(-outTop.netMigrants)}, and the UN projection turns negative again for 2019 and stays there to 2100.` },
+  { q: 'Has Guyana ever gained more migrants than it lost?', a: `From 1960 onward, in a single year: 2018, a net gain of ${int(y[2018].netMigrants)}. All of 1960–2017 is in deficit, the deepest being 1990, at ${int(-outTop.netMigrants)}. The balance was negative again in 2019 (${int(y[2019].netMigrants)}) and in each estimated year after it, and the UN projection, which starts in 2024, holds it under zero all the way to 2100.` },
   { q: 'Is Guyana a rural country?', a: `Largely, yes: roughly three in four people live outside urban areas. Under the national definition, urban places hold ${pct(c.urbanPct!)} of residents in ${CURRENT_YEAR}, the lowest proportion among South America's 14 countries and areas, and a little under the ${pct(y[1950].urbanPct!)} recorded for 1950. Its peak, ${pct(uTop.urbanPct!)}, came in 1970.` },
   { q: 'When did Guyana get back above its 1982 head count?', a: `Only in 2018. Lower figures followed 1982's ${thou(pre.population)} in 1983–1991 and again in 2001–2011.` },
   { q: 'Will Guyana ever have a million inhabitants?', a: `Not on the UN medium variant, which levels off in 2067 at ${thou(peak.population)} and then declines annually, to ${thou(y[2100].population)} by 2100.` },
@@ -161,7 +162,7 @@ const schema = countrySchema({
 
         <div class="story-block prose">
           <h2>What made 2018 different for Guyana?</h2>
-          <p>It is the one year since 1959 with more people arriving than leaving: a net gain of {int(y[2018].netMigrants)}, which lifted the total to {thou(y[2018].population)}. The UN file shows the swing but not its cause. A net loss of {int(-y[2019].netMigrants)} followed in 2019, and relative to its size Guyana has the largest net outflow in South America for {CURRENT_YEAR} ({int(-c.netMigrants)}).</p>
+          <p>It is the one year since 1959 with more people arriving than leaving: a net gain of {int(y[2018].netMigrants)}, which lifted the total to {thou(y[2018].population)}. The UN file shows the swing but not its cause. A net loss of {int(-y[2019].netMigrants)} followed in 2019, and measured per head Guyana has South America's largest net outflow for {CURRENT_YEAR}: {int(-c.netMigrants)} people, about {pct(-c.netMigrants / c.population * 100)} of the population.</p>
         </div>
 
         <div class="story-block prose">

@@ -54,7 +54,7 @@
       "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
     ],
     "against": [
-      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 86 of 86 checks match",
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 87 of 87 checks match",
       "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
     ],
     "result": "All figures match. Counts only; no causes given."

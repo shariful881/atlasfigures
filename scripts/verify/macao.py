@@ -15,6 +15,7 @@ assert max(R, key=lambda yr: P(I, yr)) == 2031 and all(P(I, yr) < P(I, yr - 1) f
 assert 2 * P(I, 2100) < P(I, y) and all(D(yr) > B(yr) for yr in range(2030, 2101)) and B(2029) > D(2029)
 assert max(R, key=B) == 1950 and 2 * B(y) < B(1950)
 assert [yr for yr in range(1951, 1963) if P(I, yr) < P(I, yr - 1)] == list(range(1953, 1961)) and P(I, 1960) < P(I, 1950)
+assert all(F(yr, 'TFR') < 1 for yr in range(2018, 2066)) and F(2017, 'TFR') >= 1 and all(F(yr, 'TFR') >= 1 for yr in range(2066, 2101))
 assert max(R, key=NM) == 1964 and min(R, key=NM) == 1973 and F(y, 'TFR') < 1 and F(1950, 'TFR') > 5
 exp = exp_base(I, y, U) | {'population (millions)': th(P(I, y)),
  'tfr': f"the 2026 rate is {F(y, 'TFR'):.2f} children per woman", 't50': f"In 1950 the figure was {F(1950, 'TFR'):.2f}",
