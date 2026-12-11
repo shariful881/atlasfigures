@@ -1,0 +1,79 @@
+---
+// Niger country hub (task 176). Every figure comes from the country profile (src/data/profiles/NER.json), built
+// from the generated UN and World Bank data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/niger.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), births = st('population', 'births'), deaths = st('population', 'deaths');
+const fert = st('population', 'fertility');
+const agri = st('economy', 'agriGdp'), farmJobs = st('jobs', 'empAgri'), elec = st('internet', 'electricity'), cook = st('internet', 'cleanCook');
+const comp = st('education', 'priComp'), lit = st('education', 'literacy'), infl = st('economy', 'inflation'), gdpPc = st('economy', 'gdpPc');
+const lfpF = st('jobs', 'lfpF'), land = st('facts', 'landArea');
+
+const ratio = Number(births.value) / Number(deaths.value);
+assertClaim(fromTop(agri) === 1 && fromTop(farmJobs) === 3, 'agriculture: largest share of GDP; third by share of jobs');
+assertClaim(fromBottom(elec) === 6 && Number(elec.value) < 25, 'electricity access sixth lowest, under a quarter');
+assertClaim(fromBottom(comp) === 1 && fromBottom(lit) === 2, 'primary completion lowest; literacy second lowest');
+assertClaim(ratio > 4.7 && ratio < 4.8, 'almost five births per death');
+const mig = st('population', 'netMigrants');
+assertClaim(Math.abs(Number(mig.value)) < 0.02 * (Number(births.value) - Number(deaths.value)), 'migration barely changes natural increase');
+assertClaim(Number(comp.value) < 50 && Number(farmJobs.value) > 70 && Number(farmJobs.value) < 75, 'completion under half; nearly three in four jobs on the land');
+assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 3 && fromBottom(gdpPc) === 8, 'prices fell, third lowest; GDP per head eighth lowest');
+assertClaim(fromTop(lfpF) === 13 && fromTop(land) === 20, "women's participation 13th; land area 20th");
+
+const title = `Niger in Figures ${Y}: Farming, Electricity, Schooling | AtlasFigures`;
+const description = `Farming made up ${agri.text} of Niger's GDP in ${agri.year}, the largest share in the world. Just ${elec.text} of Nigeriens have electricity and ${comp.text} finish primary school.`;
+
+const faq = [
+  { q: `Were Nigerien prices falling in ${infl.year}?`, a: `Yes: Nigerien consumer prices changed by ${infl.text} that year. Just two of ${infl.of} economies saw prices drop further.` },
+  { q: 'Where does Niger stand on income per head?', a: `About ${gdpPc.text} per Nigerien for ${gdpPc.year}; seven of ${gdpPc.of} economies came in lower at current dollar prices.` },
+  { q: 'Are most Nigerien women in the labour force?', a: `Yes. The ILO's modelled rate for women aged 15 and above is ${lfpF.text} (${lfpF.year}), ${ordinal(fromTop(lfpF))} of ${lfpF.of}.` },
+  { q: 'Where does Niger rank among countries by land area?', a: `${land.text} km² of land, which puts it ${ordinal(fromTop(land))} of ${land.of} countries and areas by size.` },
+];
+const headline = `Niger in figures ${Y}: agriculture first, scarce electricity, short schooling`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Niger in figures: fields, darkness after sunset and short school careers"
+  headline={headline}
+  faq={faq}
+  faqTitle="Niger: four extra facts"
+  related={[
+    { href: '/country/niger/population/', label: 'Niger population: live count' },
+    { href: '/country/niger/economy/', label: 'Niger economy: growth and prices' },
+    { href: '/country/niger/health/', label: 'Niger health: child survival, malaria, doctors' },
+    { href: '/country/nigeria/', label: 'Nigeria in figures' },
+    { href: '/country/mali/', label: 'Mali at a glance' },
+    { href: '/country/burkina-faso/', label: 'Burkina Faso data hub' },
+    { href: '/country/algeria/', label: 'Algeria in figures' },
+    { href: '/rankings/employment-in-agriculture-by-country/', label: 'Employment in agriculture by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Niger's {Y} population, which the UN projects at <strong>{people(Number(pop.value))}</strong>, grows <strong>{grow.text}</strong> yearly, with women averaging {fert.text} children. Crops and herds dominate both output and work, while power lines and classrooms reach fewer people than almost anywhere else.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Niger the world's most agricultural economy?</h2>
+    <p>By share of output, yes: farming, forestry and fishing contributed {agri.text} of output for {agri.year}, more than in any of the other {agri.of - 1} economies with data. Nearly three in four Nigerien jobs ({farmJobs.text}) are on the land too, {ordinal(fromTop(farmJobs))} of {farmJobs.of} in ILO estimates.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Niger is connected to electricity?</h2>
+    <p>Under a quarter of residents, {elec.text} as of {elec.year}; five of {elec.of} countries and areas had lower access. Gas, electric and other clean cooking reaches just {cook.text} of households' members.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do Nigerien children finish primary school?</h2>
+    <p>Fewer than half do. UNESCO's completion indicator stood at {comp.text} for {comp.year}, bottom of all {comp.of} entries. Only {lit.text} of adults could read in {lit.year}, second from the bottom among {lit.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Why does Niger add so many people each year?</h2>
+    <p>Births far outnumber deaths: the UN projects {people(Number(births.value))} newborns against {deaths.text} deaths for {Y}, almost five to one, and migration barely changes that. The running figure ticks on <a href={path('/country/niger/population/')}>the Niger population counter</a>.</p>
+  </div>
+</CountryHub>

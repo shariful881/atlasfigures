@@ -6,7 +6,7 @@ Downloaded automatically by .github/workflows/fetch-facts.yml. Do not edit by ha
 - IANA time zone database 2026f — https://www.iana.org/time-zones — public domain (tz-LICENSE.txt)
 - GeoNames — https://www.geonames.org — CC BY 4.0 (stated in geonames-readme.txt)
 - Wikidata — https://www.wikidata.org — CC0 1.0 (structured data); queries in data/facts-queries/
-- Downloaded (UTC): 2026-11-27T06:42:13Z
+- Downloaded (UTC): 2026-11-30T07:18:18Z
 
 | Source | File | Licence | URL | Bytes | SHA-256 |
 |---|---|---|---|---|---|
@@ -24,9 +24,9 @@ Downloaded automatically by .github/workflows/fetch-facts.yml. Do not edit by ha
 | Wikidata (query data/facts-queries/calling.rq) | wikidata/calling.json | CC0 1.0 | https://query.wikidata.org/sparql | 25231 | cbbab8b5291d5833f780b16464555efd40db0919006801cd81e9226569905a29 |
 | Wikidata (query data/facts-queries/driving.rq) | wikidata/driving.json | CC0 1.0 | https://query.wikidata.org/sparql | 41191 | d4a655c3177076658437092e4e1bdcd37a939648804b31d61fbca70c2d3bffc2 |
 | Wikidata (query data/facts-queries/emergency.rq) | wikidata/emergency.json | CC0 1.0 | https://query.wikidata.org/sparql | 94811 | 20ad8d8f7544a72a0a47489fb4f1e81594dca697cd32f82f06341f961e4adb69 |
-| Wikidata (query data/facts-queries/highest.rq) | wikidata/highest.json | CC0 1.0 | https://query.wikidata.org/sparql | 48488 | 41f812095511b3ebc12f0c9b9158429734aa4dae4defc37fa5d05146163004b4 |
-| Wikidata (query data/facts-queries/items.rq) | wikidata/items.json | CC0 1.0 | https://query.wikidata.org/sparql | 37091 | 948ba315a4ab18dd41a72d638ae2c8c8d08282d57abc1691f5aae49bbd25f8b2 |
+| Wikidata (query data/facts-queries/highest.rq) | wikidata/highest.json | CC0 1.0 | https://query.wikidata.org/sparql | 48488 | 42e30e75ed2e87e3ff494252713d4242d83308b8297f9528472cf6704803b0f3 |
+| Wikidata (query data/facts-queries/items.rq) | wikidata/items.json | CC0 1.0 | https://query.wikidata.org/sparql | 36963 | b4e28c519fd1d620a76385afcc17ac1f9d67691d5416c3b81605a1dee843f4dd |
 | Wikidata (query data/facts-queries/landlocked.rq) | wikidata/landlocked.json | CC0 1.0 | https://query.wikidata.org/sparql | 2969 | 7c611cded97d37e7223346e287eb7bc0e88d1d067ec99938c4762b8ff5107a7b |
 | Wikidata (query data/facts-queries/languages.rq) | wikidata/languages.json | CC0 1.0 | https://query.wikidata.org/sparql | 78145 | 72dbea8ed21329d9b89f5499a6a14cbe34915f09cea344a35ed80be0026ce89e |
 | Wikidata (query data/facts-queries/plugs.rq) | wikidata/plugs.json | CC0 1.0 | https://query.wikidata.org/sparql | 85817 | 48fc8e736e61dea3e9b3b6df0cbbb7929a3aff3e0255f8a10278f023eddb6b65 |
-| Wikidata (query data/facts-queries/tld.rq) | wikidata/tld.json | CC0 1.0 | https://query.wikidata.org/sparql | 45678 | ef08ebb67c2f1421cf0b9a2bb9f770c937d4aa3eb3e29b91160ef8c16f466023 |
+| Wikidata (query data/facts-queries/tld.rq) | wikidata/tld.json | CC0 1.0 | https://query.wikidata.org/sparql | 45840 | a2dd8a5d2913917c4a7899157cdcd8f01c6259d0413bd457a9369d7313e52e9e |

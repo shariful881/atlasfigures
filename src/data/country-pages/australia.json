@@ -1,0 +1,85 @@
+{
+  "_about": "Editorial data for the Australia country hub (/country/australia/) and its health page, written in task 176. Figures are never stored here: pages take them from src/data/profiles/AUS.json and the generated series.",
+  "slug": "australia",
+  "name": "Australia",
+  "demonym": "Australian",
+  "capital": "Canberra",
+  "iso3": "AUS",
+  "wikipedia": "https://en.wikipedia.org/wiki/Australia",
+  "checkedFacts": [
+    "driving",
+    "emergency"
+  ],
+  "factChecks": [
+    {
+      "fact": "driving",
+      "value": "Left",
+      "wikidata": "Left",
+      "checkedOn": "2026-12-07",
+      "against": "RAC, Driving on the left or right across the world: Australia – L",
+      "url": "https://www.rac.co.uk/drive/travel/advice/driving-on-the-left-or-right-across-the-world/",
+      "label": "driving on the left",
+      "sourceName": "RAC"
+    },
+    {
+      "fact": "emergency",
+      "value": "000",
+      "wikidata": "000",
+      "checkedOn": "2026-12-07",
+      "against": "Australian Government, Department of Infrastructure, Triple Zero: Triple Zero (000) is Australia's main emergency number; say which service you need – police, fire or ambulance (112 reaches the same service)",
+      "url": "https://www.infrastructure.gov.au/triple-zero",
+      "label": "emergency number 000",
+      "sourceName": "Australian Government"
+    }
+  ],
+  "pages": {
+    "hub": {
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "changelog": [
+        {
+          "date": "2026-12-07",
+          "type": "new",
+          "note": "Page published (task 176)."
+        }
+      ],
+      "verification": {
+        "checkedOn": "2026-12-07",
+        "checkedBy": "Claude (task 176)",
+        "what": "Every statistic row (value, year, world rank) on the page, every number in the text, title, description and JSON-LD, and every claim in the story and FAQ (ranks, comparisons, trends, our counts, data gaps); the build also asserts each claim (assertClaim); driving side and emergency numbers by hand (factChecks)",
+        "against": "Original UN WPP 2024, UN WUP 2025 and World Bank WDI files read by scripts/verify/batch-176.py (independent of the site code); energy rows by check-energy and country facts by check-facts against their original files"
+      }
+    },
+    "health": {
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "tableYears": [
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-07",
+          "type": "new",
+          "note": "Page published (task 176)."
+        }
+      ],
+      "verification": {
+        "checkedOn": "2026-12-07",
+        "checkedBy": "Claude (task 176)",
+        "what": "Every figure in the text, cards, Key facts, title, description, JSON-LD, statistic rows and every cell of the yearly table; every claim in the story, chart captions and FAQ (ranks, comparisons, trends, our counts, missing series)",
+        "against": "Original World Bank WDI files read by scripts/verify/batch-176.py; check-country-pages compares the table and CSV with the World Bank values"
+      }
+    }
+  }
+}

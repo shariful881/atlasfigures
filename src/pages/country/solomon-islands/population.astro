@@ -1,0 +1,200 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import slb from '../../../data/countries/solomon-islands.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: about 1% urban in 1950, about a third now,
+// still under half in 2050; nearly eight times the 1950 headcount; net arrivals every year 2010–2018 (largest 2018),
+// departures in 2019, arrivals again 2020–2036; births rising until 2063; total more than doubles by 2100; births
+// above deaths in every year; life expectancy from 41.4 in 1950 to 71.0.
+const PAGE = '/country/solomon-islands/population/';
+const un = countryData(slb.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (slb.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const big = wpp.filter((d: any) => at(d).population >= 1e7);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+assertClaim(y[1950].urbanPct! < 1.05 && c.urbanPct! > 31.5 && c.urbanPct! < 33 && y[2050].urbanPct! < 50, 'urban 1% to a third, under half 2050');
+const mult = c.population / y[1950].population;
+assertClaim(mult > 7.8 && mult < 8, 'nearly eight times 1950');
+assertClaim(un.years.filter((r) => r.year >= 2010 && r.year <= 2018).every((r) => r.netMigrants > 0) && y[2009].netMigrants < 0 && y[2019].netMigrants < 0, 'arrivals 2010–2018, departures 2019');
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(inTop.year === 2018, 'largest inflow 2018');
+assertClaim(un.years.filter((r) => r.year >= 2020 && r.year <= 2036).every((r) => r.netMigrants > 0) && y[2037].netMigrants < 0, 'arrivals 2020–2036');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 2063 && c.births < bTop.births, 'births peak 2063');
+assertClaim(y[2100].population / c.population > 2 && un.years.every((r) => r.births > r.deaths), 'more than doubles; births above deaths');
+assertClaim(y[1950].lifeExpectancy < 42 && un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a)).year === 1952, 'lifespan 1950, fertility 1952');
+assertClaim(un.years.filter((r) => r.year > 1950).every((r) => r.population > y[r.year - 1].population) && c.change / c.population > 0.02, 'growth in every year, above 2% now');
+
+const title = `Solomon Islands Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): From 1% Urban to a Third, Eight Times 1950 | AtlasFigures`;
+const description = `The UN puts Solomon Islands at ${thou(c.population)} for ${CURRENT_YEAR}, almost eight times the 1950 figure. Barely 1% lived in towns then, about a third do now; births keep rising until 2063 and the total more than doubles by 2100.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: slb.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, slb.tableYears);
+
+const faq = [
+  { q: 'How many people lived in Solomon Islands in 1950?', a: `${int(y[1950].population)} by UN estimates, roughly an eighth of today's ${thou(c.population)}.` },
+  { q: 'What percentage of Solomon Islanders are urban?', a: `${pct(c.urbanPct!)} on the islands' official urban definition, compared with about ${pct(y[1950].urbanPct!)} in 1950; even by 2050 UN World Urbanization Prospects expects only ${pct(y[2050].urbanPct!)}.` },
+  { q: 'Does Solomon Islands gain or lose people through migration?', a: `Mostly gains lately: a positive balance from 2010 through 2018 (largest in 2018, ${int(inTop.netMigrants)}), a negative one in 2019, then positive again from 2020. Causes are not in the series.` },
+  { q: 'Will Solomon Islands have more births in future?', a: `Yes; the yearly total climbs until 2063 (${int(bTop.births)}) from roughly ${int(c.births)} now.` },
+  { q: 'What is the projected population of Solomon Islands in 2100?', a: `${millions(y[2100].population)}, over twice today's level, and no year in the series has more deaths than births.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: slb.slug, name: slb.name, wikipedia: slb.wikipedia,
+  headline: `Solomon Islands at ${thou(c.population)}: eight times 1950; urban share from 1% to a third; births rising to 2063`,
+  description,
+  datasetName: 'Solomon Islands population, urban share and migration, 1950–2100',
+  datasetDescription: `Mid-year population of Solomon Islands for selected years from 1950 to ${CURRENT_YEAR}, including 1956, 1975, 2008 and 2018–2020, with UN medium-variant projections to 2100 (2063 included), plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: slb.published, updated: slb.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Solomon Islands"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Solomon Islands", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Solomon Islands: a young, fast-growing island nation</h1>
+        <LiveCounter
+          label="Solomon Islands: approximate number of residents now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Steps on from the UN World Population Prospects 2024 mid-${CURRENT_YEAR} level, roughly ${int(c.change / 365)} more each day`}
+        />
+        <p class="answer">
+          Solomon Islands holds an estimated <strong>{thou(c.population)}</strong> residents in {CURRENT_YEAR} (UN), close to eight times the <strong>{int(y[1950].population)}</strong> of 1950.
+        </p>
+        <div class="dates"><span>Updated <time datetime={slb.updated}>{longDate(slb.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Solomon Islands" code="sb" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How has Solomon Islands grown since 1950?</h2>
+          <p>Almost eightfold, from {int(y[1950].population)} to {thou(c.population)}; at no point in the UN record do deaths match births. Life expectancy rose from {dec(y[1950].lifeExpectancy, 1)} years in 1950 to {dec(c.lifeExpectancy, 1)}; fertility, which peaked at {dec(y[1952].fertility, 2)} in 1952, is {dec(c.fertility, 2)} now, and the median age stands at {dec(c.medianAge, 1)}.</p>
+        </div>
+        <LineChart
+          title="Solomon Islands, 1950–2100: rising all the way"
+          subtitle="Mid-year totals; UN projection drawn dashed."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Is urban life still a minority in Solomon Islands?</h2>
+          <p>Yes. About a third, {pct(c.urbanPct!)}, are classed as urban by the islands' own definition, the yardstick UN World Urbanization Prospects adopts. In 1950 it was {pct(y[1950].urbanPct!)}, roughly one person in a hundred; by 2050 the share reaches {pct(y[2050].urbanPct!)}, still short of half.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Where will Solomon Islands' population be in 2100?</h2>
+          <p>{millions(y[2100].population)} by 2100, on the medium variant, which shows growth in every year; yearly births climb from {int(c.births)} now to a 2063 high of {int(bTop.births)}. Migration contributes modestly, with net arrivals in 2010–2018, net departures in 2019, then net arrivals again from 2020 to 2036 (UN projection for the later years).</p>
+        </div>
+        <RelatedPages iso3={slb.iso3} name={slb.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Solomon Islands over time, with the 2018–2020 migration swing"
+          subtitle="The 2019 row is the lone recent year of net departures."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${slb.slug}-population.csv`)}
+          csvName={`${slb.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Solomon Islands: UN figures answered</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{slb.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={slb.published}>{longDate(slb.published)}</time> · Updated <time datetime={slb.updated}>{longDate(slb.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Solomon Islands population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Solomon Islands" code="sb" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

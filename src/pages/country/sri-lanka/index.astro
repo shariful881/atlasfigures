@@ -1,0 +1,74 @@
+---
+// Sri Lanka country hub (task 176). Every figure comes from the country profile (src/data/profiles/LKA.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/sri-lanka.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), urban = st('population', 'urban'), dens = st('population', 'density'), life = st('population', 'lifeExp');
+const infl = st('economy', 'inflation'), growth = st('economy', 'growth'), edu = st('education', 'eduSpend'), tax = st('economy', 'tax'), budget = st('economy', 'budget');
+const ren = st('energy', 'renShare'), hydro = st('energy', 'hydroShare'), ws = st('energy', 'wsShare'), fossil = st('energy', 'fossilShare');
+const parl = st('governance', 'womenParl'), stock = st('population', 'migrantStock'), migPct = st('population', 'migrantPct'), gdp = st('economy', 'gdp');
+const remit = st('trade', 'remit');
+
+assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 2 && Number(growth.value) > 0, 'prices fell, second steepest; real growth positive');
+assertClaim(fromBottom(edu) === 12 && fromBottom(tax) === 21 && fromBottom(budget) === 9, 'education spending 12th lowest; tax 21st lowest; deficit ninth largest');
+assertClaim(Number(urban.value) < 25 && fromTop(dens) === 37, 'about one in five urban; density 37th');
+assertClaim(Number(ren.value) > 50 && fromTop(hydro) === 20 && Math.abs(Number(ren.value) + Number(fossil.value) - 100) < 0.2, 'renewables over half; hydro 20th');
+assertClaim(fromBottom(parl) === 21, 'women MPs 21st lowest');
+
+const title = `Sri Lanka in Figures ${Y}: Falling Prices, Rural Living, Hydropower | AtlasFigures`;
+const description = `Sri Lanka's price index dropped ${infl.text.replace('-', '')} in ${infl.year}, a fall exceeded in one economy only. Just ${urban.text} of its people are classed as urban; renewables supply ${ren.text} of power.`;
+
+const faq = [
+  { q: 'Are many Sri Lankan MPs women?', a: `${parl.text} of members in ${parl.year}; twenty parliaments of ${parl.of} had a smaller female share.` },
+  { q: 'How many years does a Sri Lankan newborn have ahead?', a: `${life.text} years on average, by the UN's ${Y} life-expectancy estimate.` },
+  { q: 'Does Sri Lanka have many immigrants?', a: `Very few. UN DESA's ${stock.year} count of people born abroad is ${int(Number(stock.value))}, which is ${migPct.text} of everyone living there.` },
+  { q: `How large was Sri Lanka's economy in ${gdp.year}?`, a: `${gdp.text} at current prices; in real terms output rose ${growth.text}, and workers abroad sent home ${remit.text}.` },
+];
+const headline = `Sri Lanka in figures ${Y}: deflation, a mostly rural population and a hydro-heavy grid`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Sri Lanka in figures: cheaper prices, village life and power from reservoirs"
+  headline={headline}
+  faq={faq}
+  faqTitle="Sri Lanka: four more questions answered"
+  related={[
+    { href: '/country/sri-lanka/population/', label: 'Sri Lanka population: live count' },
+    { href: '/country/sri-lanka/economy/', label: 'Sri Lanka economy: GDP and debt' },
+    { href: '/country/sri-lanka/health/', label: 'Sri Lanka health: malaria, children, costs' },
+    { href: '/country/india/', label: 'India in figures' },
+    { href: '/country/bangladesh/', label: 'Bangladesh at a glance' },
+    { href: '/country/nepal/', label: 'Nepal data hub' },
+    { href: '/country/pakistan/', label: 'Pakistan in figures' },
+    { href: '/rankings/inflation-rate-by-country/', label: 'Inflation rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Most of the <strong>{people(Number(pop.value))}</strong> Sri Lankans counted in the UN's {Y} projection live outside towns as the country defines them. Prices <strong>fell {infl.text.replace('-', '')}</strong> in {infl.year} while the economy grew, and more than half of its electricity now comes from renewable sources.</Fragment>
+  <div class="story-block prose">
+    <h2>How much did Sri Lankan consumer prices drop in {infl.year}?</h2>
+    <p>Sri Lanka's CPI changed by {infl.text} during {infl.year}, the second steepest decline among {infl.of} economies with a figure, while real GDP grew {growth.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much does Sri Lanka's government spend on education?</h2>
+    <p>Government outlays on education came to {edu.text} of GDP for {edu.year}, twelfth lowest of {edu.of}. The state collects little in taxes, {tax.text} of GDP, and ran a budget balance of {budget.text}, the ninth deepest deficit out of {budget.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Sri Lanka is classed as urban?</h2>
+    <p>Only {urban.text} in {urban.year}, under Sri Lanka's own rules for what counts as a town (UN World Urbanization Prospects 2025), although the island packs {dens.text} people into each km², {ordinal(fromTop(dens))} densest of {dens.of}. Live figures: <a href={path('/country/sri-lanka/population/')}>Sri Lanka's population counter</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is most of Sri Lanka's electricity renewable?</h2>
+    <p>Yes, {ren.text} in {ren.year}. Hydropower alone gave {hydro.text}, placing the island {ordinal(fromTop(hydro))} of {hydro.of} reporting countries on that share, and wind and solar {ws.text}; fossil plants made the remaining {fossil.text}.</p>
+  </div>
+</CountryHub>

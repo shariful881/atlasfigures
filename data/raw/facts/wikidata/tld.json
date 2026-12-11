@@ -198,6 +198,12 @@
     "valueLabel": ".pr"
   },
   {
+    "iso3": "XKS",
+    "item": "http://www.wikidata.org/entity/Q1246",
+    "value": "http://www.wikidata.org/entity/Q106687887",
+    "valueLabel": ".xk"
+  },
+  {
     "iso3": "MAF",
     "item": "http://www.wikidata.org/entity/Q126125",
     "value": "http://www.wikidata.org/entity/Q160295",

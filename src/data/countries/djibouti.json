@@ -1,0 +1,65 @@
+{
+  "slug": "djibouti",
+  "name": "Djibouti",
+  "demonym": "Djiboutian",
+  "capital": "Djibouti",
+  "iso3": "DJI",
+  "code": "dj",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/Djibouti",
+  "unName": "Djibouti",
+  "published": "2026-12-09",
+  "updated": "2026-12-09",
+  "tableYears": [
+    1950,
+    1960,
+    1970,
+    1980,
+    1989,
+    1990,
+    1991,
+    1992,
+    1993,
+    1994,
+    2000,
+    2003,
+    2005,
+    2010,
+    2020,
+    2024,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-09",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/djibouti.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population, rank, share, growth, density, land area; smallest of the 1 million+ nations",
+      "About 19 times 1950: largest multiple among African 1 million+ countries, sixth among all 1 million+ (after UAE, Qatar, Kuwait, Jordan, Saudi Arabia)",
+      "Falls only in 1992 and 1993; largest net inflow 1990, largest net outflow 1992; 1991 level passed again in 1995; births above deaths every year 1950–2100",
+      "Urban majority every year since 1960, fourth among African 1 million+ countries; births peak 2003; fertility peak 1971, under 2.1 from 2047; 2100 projection",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 72 of 72 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) found scope and wording issues, all fixed before this record."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-09",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

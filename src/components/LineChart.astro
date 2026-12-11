@@ -21,12 +21,14 @@ const { title, subtitle, points, format = 'plain', unit = '', source, sourceUrl,
 
 const big = format === 'millions' && Math.max(...Astro.props.points.map((p) => p.y)) >= 1e9;
 const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
-const short = (v: number) => (format === 'millions' ? (big ? `${Number((v / 1e9).toFixed(1))}B` : `${Math.round(v / 1e6)}M`)
-  : format === 'usdBillions' ? (v >= 1e12 ? `$${Number((v / 1e12).toFixed(1))}T` : `$${Math.round(v / 1e9)}B`) : format === 'percent' ? `${Number(v.toFixed(1))}%` : format === 'usd' ? money(v) : String(Number(v.toFixed(2))));
+const num = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const mDec = (step: number) => (step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2); // tick steps under 1M need decimals, or labels repeat
+const short = (v: number, step = Infinity) => (format === 'millions' ? (big ? `${Number((v / 1e9).toFixed(1))}B` : `${Number((v / 1e6).toFixed(mDec(step)))}M`)
+  : format === 'usdBillions' ? (v >= 1e12 ? `$${Number((v / 1e12).toFixed(1))}T` : `$${Number((v / 1e9).toFixed(mDec(step / 1e3)))}B`) : format === 'percent' ? `${Number(v.toFixed(1))}%` : format === 'usd' ? money(v) : num(Number(v.toFixed(2))));
 const label = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)}B` : `${(v / 1e6).toFixed(1)}M`)
-  : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(1)}B`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : String(v));
+  : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(1)}B`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : num(v));
 const long = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)} billion` : `${(v / 1e6).toFixed(1)} million`)
-  : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : `$${(v / 1e9).toFixed(1)} billion`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : `${v}${unit ? ` ${unit}` : ''}`);
+  : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : `$${(v / 1e9).toFixed(1)} billion`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : `${num(v)}${unit ? ` ${unit}` : ''}`);
 
 const xs = points.map((p) => p.x);
 const ys = points.map((p) => p.y);
@@ -39,14 +41,16 @@ function niceStep(range: number, n: number) {
 }
 
 function geometry(W: number, H: number, fs: number, nTicks: number, minGap: number) {
-  const L = fs * (format === 'usdBillions' || format === 'usd' ? 4.4 : 3.4), R = fs * 3.2, T = fs * 1.6, B = fs * 2.4;
   const step = niceStep(yMaxRaw - yMinRaw, nTicks);
   const yMax = Math.ceil((yMaxRaw * 1.08) / step) * step;
   const yMin = yMinRaw < 0 ? Math.floor((yMinRaw * 1.08) / step) * step : 0;
-  const X = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
-  const Y = (v: number) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
   const ticks: number[] = [];
   for (let v = yMin; v <= yMax + 1e-9; v += step) ticks.push(Number(v.toFixed(6)));
+  // Left margin fits the longest tick label (labels end 8px left of the plot; ~0.62em per character, plus padding).
+  const longest = Math.max(...ticks.map((t) => short(t, step).length));
+  const L = Math.max(fs * (format === 'usdBillions' || format === 'usd' ? 4.4 : 3.4), longest * fs * 0.62 + 12), R = fs * 3.2, T = fs * 1.6, B = fs * 2.4;
+  const X = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+  const Y = (v: number) => T + ((yMax - v) / (yMax - yMin)) * (H - T - B);
   const labels: number[] = [];
   const pri = (x: number) => (x === highlight ? 0 : x === x1 ? 1 : x === x0 ? 2 : 3);
   const order = [...xs].sort((a, b) => pri(a) - pri(b));
@@ -59,7 +63,7 @@ function geometry(W: number, H: number, fs: number, nTicks: number, minGap: numb
   const first = points[0], end = points[points.length - 1];
   const callouts = [first, points.find((p) => p.x === highlight), end].filter(Boolean) as Point[];
   return {
-    W, H, L, R, T, B, fs, X, Y, ticks, labels, last, callouts,
+    W, H, L, R, T, B, fs, X, Y, ticks, step, labels, last, callouts,
     measuredPath: line(measured), area,
     projPath: projected.length > 1 ? line(projected) : '',
     data: points.map((p) => ({ x: X(p.x), y: Y(p.y), label: `${p.x}${p.projection ? ' (UN projection)' : ''}: ${long(p.y)}` })),
@@ -98,7 +102,7 @@ const gid = `${id}g`;
       {g.ticks.map((t) => (
         <g>
           <line x1={g.L} x2={g.W - g.R} y1={g.Y(t)} y2={g.Y(t)} stroke={t === 0 ? '#9fb0bb' : '#e7eef1'} stroke-width={t === 0 ? 1.2 : 1} />
-          <text x={g.L - 8} y={g.Y(t) + g.fs / 3} text-anchor="end" font-size={g.fs} fill="#61707c">{short(t)}</text>
+          <text x={g.L - 8} y={g.Y(t) + g.fs / 3} text-anchor="end" font-size={g.fs} fill="#61707c">{short(t, g.step)}</text>
         </g>
       ))}
       {refLine && (

@@ -1,0 +1,231 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import cyp from '../../../data/countries/cyprus.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: net arrivals in every year from 1983 through
+// the UN projection to 2100; mid-year totals lower only in 1974 and 1975 before the projected 2052 peak; fertility
+// under 2.1 since 1995; deaths above births from 2037 (projection); life expectancy fourth in Western Asia.
+// Coverage: one UN row for Cyprus; the WPP 2024 data-sources notes describe the inputs (census results for the
+// Government Controlled Area; estimates that include Turkish Cypriots also considered). Neutral wording, no causes.
+const PAGE = '/country/cyprus/population/';
+const un = countryData(cyp.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const DS_URL = 'https://population.un.org/wpp/Publications/Files/WPP2024_Data_Sources.pdf';
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (cyp.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+assertClaim(un.subregion === 'Western Asia', 'UN subregion Western Asia');
+
+const inflowFrom = 1983;
+assertClaim(un.years.filter((r) => r.year >= inflowFrom).every((r) => r.netMigrants > 0) && y[inflowFrom - 1].netMigrants <= 0, 'net arrivals every year 1983–2100');
+assertClaim(un.years.filter((r) => r.year >= 1961 && r.year < inflowFrom).every((r) => r.netMigrants < 0), 'outflows every year 1961–1982');
+assertClaim(un.years.filter((r) => r.netMigrants <= 0).map((r) => r.year).join() === [1950, 1951, ...Array.from({ length: 22 }, (_, i) => 1961 + i)].join(), 'negative only in 1950–51 and 1961–82');
+assertClaim(c.netMigrants > c.naturalChange && c.naturalChange > 0, 'migration adds more than natural increase in 2026');
+const times = c.population / y[1950].population;
+assertClaim(times > 2.75 && times < 2.85, 'about 2.8 times 1950');
+
+const falls = un.years.filter((r) => r.year > 1950 && r.year <= CURRENT_YEAR && r.population < y[r.year - 1].population).map((r) => r.year);
+assertClaim(falls.join() === '1974,1975', 'mid-year totals lower only in 1974 and 1975');
+assertClaim(y[1974].change < 0 && un.years.filter((r) => r.year <= CURRENT_YEAR && r.year !== 1974).every((r) => r.change >= 0), 'only calendar-year fall 1974');
+assertClaim(y[1974].netMigrants === Math.min(...un.years.map((r) => r.netMigrants)), 'largest net outflow in 1974');
+const regain = un.years.find((r) => r.year > 1973 && r.population > y[1973].population)!;
+assertClaim(regain.year === 1977 && y[1975].population < y[1973].population, 'above the 1973 total again in 1977');
+
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2052, 'UN projection peak 2052');
+assertClaim(un.years.filter((r) => r.year >= 1995).every((r) => r.fertility < 2.1) && y[1994].fertility >= 2.1, 'fertility below 2.1 since 1995');
+const natNeg = un.years.find((r) => r.naturalChange < 0)!;
+assertClaim(natNeg.year === 2037 && un.years.filter((r) => r.year >= 2037).every((r) => r.naturalChange < 0), 'deaths above births from 2037');
+const wa = wpp.filter((d: any) => d.subregion === 'Western Asia');
+const leOrder = [...wa].sort((a: any, b: any) => at(b).lifeExpectancy - at(a).lifeExpectancy).map((d: any) => d.iso3);
+assertClaim(leOrder.indexOf('CYP') === 3, 'fourth-highest life expectancy in Western Asia');
+
+const title = `Cyprus Population ${CURRENT_YEAR} (${(c.population / 1e6).toFixed(1)}M): Inflows Each Year Since 1983 | AtlasFigures`;
+const description = `For ${CURRENT_YEAR}, UN estimates credit Cyprus with ${millions(c.population)} residents, and migration has added people in every year since ${inflowFrom}. See how the UN counts the island, the 1974–75 dip and a projected ${peak.year} peak.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: cyp.capital },
+    { label: 'UN subregion', value: un.subregion },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: millionsShort(c.population) },
+  { label: 'Net migrants this year', value: `+${int(c.netMigrants)}` },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Life expectancy', value: dec(c.lifeExpectancy, 1) },
+];
+
+const rows = displayRows(un.years, cyp.tableYears);
+
+const faq = [
+  { q: 'How does the UN arrive at its population figure for Cyprus?', a: `It publishes a single series for Cyprus. The WPP 2024 notes on data sources list census results for the Government Controlled Area among the inputs and state that estimates that include Turkish Cypriots were also considered. The ${CURRENT_YEAR} result is ${millions(c.population)}.` },
+  { q: 'Which UN region does Cyprus belong to?', a: `Western Asia, part of Asia, in the UN's geographic grouping used by World Population Prospects; within that group it ranks fourth for lifespan, at ${dec(c.lifeExpectancy, 1)} years.` },
+  { q: 'Has Cyprus lost people to emigration lately?', a: `No. Every year from ${inflowFrom} shows newcomers outnumbering leavers, and the UN puts the ${CURRENT_YEAR} surplus at ${int(c.netMigrants)}, larger than the ${int(c.naturalChange)} by which births top deaths.` },
+  { q: 'In which year does the UN expect Cypriot numbers to top out?', a: `${peak.year}, at ${millions(peak.population)}, after which the medium variant traces a gradual descent; ${millions(y[2100].population)} remain by 2100.` },
+  { q: 'Did the population of Cyprus go down in the 1970s?', a: `Briefly. The mid-year total was lower in 1974 and 1975 than in 1973, and the 1973 level was exceeded again in ${regain.year}. The UN files give figures only, not reasons.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: cyp.slug, name: cyp.name, wikipedia: cyp.wikipedia,
+  headline: `Cyprus at ${millions(c.population)}: a migration surplus each year from ${inflowFrom}; lower totals only in 1974–75; a projected peak in ${peak.year}`,
+  description,
+  datasetName: 'Cyprus population, net migration and natural change, 1950–2100',
+  datasetDescription: `Mid-year population of Cyprus as one UN country or area, selected years 1950 to ${CURRENT_YEAR} including 1973–1975 and 1982–1983, extended by the medium variant out to 2100 (peak year included); columns hold persons per km², fertility, median age, net migrants, world position and the urban share by national definition up to 2050.`,
+  temporalCoverage: '1950/2100',
+  published: cyp.published, updated: cyp.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  extraCitations: [{ name: 'World Population Prospects 2024: Data Sources', url: DS_URL, publisher: 'United Nations, Department of Economic and Social Affairs, Population Division' }],
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Cyprus"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: 'Cyprus', href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Cyprus: more people arriving than leaving, year after year since {inflowFrom}</h1>
+        <LiveCounter
+          label="Cyprus: running UN-based tally"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Advances from the UN World Population Prospects 2024 figure for 1 July ${CURRENT_YEAR} at about ${int(c.change / 365)} a day`}
+        />
+        <p class="answer">
+          Cypriot numbers stand at <strong>{millions(c.population)}</strong> in the latest UN figures, nearly {dec(times, 1)}-fold the 1950 count, and arrivals have outnumbered departures each year from <strong>{inflowFrom}</strong>.
+        </p>
+        <div class="dates"><span>Updated <time datetime={cyp.updated}>{longDate(cyp.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Cyprus" code="cy" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>What exactly does the UN's Cyprus number cover?</h2>
+          <p>One series for one country or area: World Population Prospects carries a single row for Cyprus and files it under Western Asia. Its 2024 notes on data sources say the estimates rest on census results for the Government Controlled Area, and that estimates that include Turkish Cypriots were also considered. Dividing the UN's population by its density gives a land base of {int(un.landAreaKm2)} km² and {int(c.densityPerKm2)} people per km² today. This page reports that UN series as published and takes no position beyond it.</p>
+        </div>
+        <LineChart
+          title="Cypriot residents at mid-year, 1950–2100"
+          subtitle="A short 1974–75 dip, then steady gains toward a projected 2052 high (dashed)."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Since when has migration added to the Cypriot population?</h2>
+          <p>Since {inflowFrom}: every year from then on shows more newcomers than leavers, and the medium variant keeps that balance positive right through 2100. This year's migration balance, about {int(c.netMigrants)}, outweighs the natural surplus of {int(c.naturalChange)}, the gap between {int(c.births)} births and {int(c.deaths)} deaths. Before {inflowFrom}, outflows were the norm from 1961 onward.</p>
+        </div>
+        <LineChart
+          title="Net migration to Cyprus by year, 1950–2100"
+          subtitle="Arrivals minus departures; negative in 1950–51 and 1961–82, positive in all other years."
+          points={un.years.filter((r) => r.year % 5 === 0 || [1974, 1982, 1983, 1993, CURRENT_YEAR].includes(r.year)).map((r) => ({ x: r.year, y: r.netMigrants, projection: r.projection }))}
+          unit="people"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Did Cyprus shrink at any point before now?</h2>
+          <p>Only around 1974. The 1 July count of {int(y[1973].population)} in 1973 slipped to {int(y[1975].population)} by 1975; UN tables show a 1974 net outflow of {int(-y[1974].netMigrants)}, the largest in its series, and life expectancy for that year at {dec(y[1974].lifeExpectancy, 1)}, down from {dec(y[1973].lifeExpectancy, 1)} in 1973. The count rose again in 1976; by {regain.year} the total had overtaken its 1973 level. The data list no causes, and none is offered here.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Are Cypriot families having fewer children than they used to?</h2>
+          <p>Far fewer. Fertility was {dec(y[1950].fertility, 2)} children per woman back in 1950; it has stayed beneath 2.1 each year after 1994 and is {dec(c.fertility, 2)} today. As the median age climbs ({dec(c.medianAge, 1)} now), the UN expects deaths to outnumber births from {natNeg.year}; migration alone then props up growth until numbers crest in {peak.year} at {millions(peak.population)}, followed by a drift down to {millions(y[2100].population)} by 2100.</p>
+        </div>
+        <RelatedPages iso3={cyp.iso3} name={cyp.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Cyprus table: the 1973–1975 rows, the 1983 turn and the 2052 crest"
+          subtitle="From the 1983 row on, the net migration column is above zero in every line."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${cyp.slug}-population.csv`)}
+          csvName={`${cyp.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Cyprus numbers: common queries</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{cyp.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={DS_URL}>UN DESA Population Division, World Population Prospects 2024: Data Sources</a> (entry "Cyprus"): census results for the Government Controlled Area among the inputs; estimates that include Turkish Cypriots also considered.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={cyp.published}>{longDate(cyp.published)}</time> · Updated <time datetime={cyp.updated}>{longDate(cyp.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl('Cyprus population', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Cyprus" code="cy" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

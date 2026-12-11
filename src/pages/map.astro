@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import HexWorld from '../components/HexWorld.astro';
+import SourceBadge from '../components/SourceBadge.astro';
+import meta from '../data/pages/map.json';
+import { hexWorld, LENS_ORDER } from '../lib/hexmap';
+import { assertClaim, pct, int, people, ord, CURRENT_YEAR } from '../lib/figures';
+import { usdWhole, econMeta } from '../lib/econ';
+import { energyMeta } from '../lib/energy';
+import { abs, path, longDate, ORG_ID, WEBSITE_ID, PUBLISHER, reportErrorUrl } from '../site';
+
+// The hexagon world map (task 201). Every figure comes from src/lib/hexmap.ts, which takes it from the generated
+// UN, World Bank and Global Carbon Project data through the same ranking functions as the ranking pages.
+const PAGE = '/map/';
+const PUBLISHED = meta.published, UPDATED = meta.updated;
+const iso = (d: string) => `${d}T12:00:00+06:00`;
+const hw = hexWorld();
+const L = Object.fromEntries(hw.lenses.map((l) => [l.key, l])) as Record<(typeof LENS_ORDER)[number], (typeof hw.lenses)[number]>;
+const places = hw.places;
+const N = places.length;
+const onMap = places.filter((p) => p.cells > 0);
+const single = onMap.filter((p) => p.cells === 1).length;
+const bySize = [...onMap].sort((a, b) => b.cells - a.cells);
+const top = bySize.slice(0, 6);
+const topShare = (top[0].cells / hw.totalCells) * 100;
+const listJoin = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+
+assertClaim(onMap.length === N, 'every country or area in the UN list has at least one hexagon');
+assertClaim(top[0].iso3 === 'RUS' && top[0].cells > 2 * top[2].cells, 'Russia covers the most hexagons, more than twice the third');
+assertClaim(L.pop.projection, 'the 2026 population figures are UN projections');
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const nLenses = WORDS[hw.lenses.length], nShades = WORDS[L.pop.colors.length];
+assertClaim(hw.lenses.length === 6, 'the title says six data lenses');
+assertClaim(hw.lenses.every((l) => l.colors.length === L.pop.colors.length && l.legend.length === l.colors.length), 'every lens has the same number of shades');
+const drawn = hw.totalCells - hw.neutralCells;
+const dispCells = hw.disputed.reduce((a, d) => a + d.cells, 0);
+const esh = places.find((p) => p.iso3 === 'ESH')!, mar = places.find((p) => p.iso3 === 'MAR')!;
+assertClaim(hw.disputed.find((d) => d.key === 'crimea')!.cells > 0 && hw.disputed.find((d) => d.key === 'kashmir')!.cells > 0 && esh.cells > mar.cells / 3, 'Crimea and Kashmir are neutral; Western Sahara has its full territory');
+
+// leaders per lens (ties named together)
+const leaders = (k: (typeof LENS_ORDER)[number]) => {
+  const ranked = places.filter((p) => p.values[k]).sort((a, b) => b.values[k]!.v - a.values[k]!.v);
+  return ranked.filter((p) => p.values[k]!.v === ranked[0].values[k]!.v);
+};
+const lead = Object.fromEntries(LENS_ORDER.map((k) => [k, leaders(k)])) as Record<(typeof LENS_ORDER)[number], typeof places>;
+const popTop = lead.pop[0];
+const popTopGdpRank = popTop.values.gdppc?.rank;
+assertClaim(popTop.iso3 === 'IND' && popTopGdpRank != null && popTopGdpRank > 100, 'India has the most people and ranks below 100th by GDP per person');
+const withAll = places.filter((p) => LENS_ORDER.every((k) => p.values[k])).length;
+const lensFigure = (k: (typeof LENS_ORDER)[number], v: number) =>
+  k === 'pop' ? people(v) : k === 'dens' ? `${int(v)} per km²` : k === 'gdppc' ? usdWhole(v) : k === 'co2pc' ? `${v.toFixed(2)} tonnes` : pct(v);
+
+const title = 'World Hex Map: Every Country in Hexagons, Six Data Lenses';
+const description = `Every country and area drawn in hexagon cells on one world map. Colour it by population, density, GDP per person, CO₂ per person, internet use or forest cover.`;
+
+const schema = [
+  {
+    '@type': 'WebPage', '@id': abs(`${PAGE}#webpage`), url: abs(PAGE), name: 'The world in hexagons', description,
+    datePublished: iso(PUBLISHED), dateModified: iso(UPDATED), inLanguage: 'en',
+    isPartOf: { '@id': WEBSITE_ID }, publisher: { '@id': ORG_ID },
+    author: { '@type': 'Organization', name: PUBLISHER, url: abs('/about/') },
+    citation: [
+      { '@type': 'CreativeWork', name: 'World Population Prospects 2024', url: L.pop.sourceUrl, publisher: { '@type': 'Organization', name: 'United Nations, Department of Economic and Social Affairs' } },
+      { '@type': 'CreativeWork', name: 'World Development Indicators', url: econMeta.sourceUrl, publisher: { '@type': 'Organization', name: 'The World Bank' } },
+      { '@type': 'CreativeWork', name: energyMeta.gcb.name, url: energyMeta.gcb.url },
+      { '@type': 'CreativeWork', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/' },
+    ],
+  },
+];
+const sortedRows = [...places].sort((a, b) => (b.values.pop?.v ?? 0) - (a.values.pop?.v ?? 0));
+---
+<Base
+  title={title} description={description} section="rankings" appTitle="World hex map" back="/rankings/"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Rankings', href: '/rankings/' }, { name: 'World hex map', href: PAGE }]}
+  schema={schema}
+>
+  <article class="country-main map-page">
+    <h1>The world in hexagons</h1>
+    <p class="answer">This map draws all <strong>{N} countries and areas</strong> in the UN's list as {int(drawn)} hexagon cells, from {top[0].cells} for {top[0].name} to a single cell each for {single} smaller countries and areas. Switch between {nLenses} lenses to colour it by population, density, GDP per person, CO₂ per person, internet use or forest cover; the table below the map holds every figure.</p>
+    <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source="UN World Population Prospects 2024, World Bank World Development Indicators, Global Carbon Project" /></div>
+
+    <HexWorld />
+
+    <section class="story-block prose">
+      <h2>How is the hexagon map drawn?</h2>
+      <p>Each cell sits on a fixed grid of hexagons laid over a world map, and it takes the country or area whose outline holds the cell's centre. Islands and city-states too small to hold a centre get the nearest free sea cell, or one cell from the country around them, so even the smallest place in the UN list can be found and clicked. Cells in a pale stone colour belong to no country on this map: {dispCells} cover areas whose control is disputed, such as Crimea and the Kashmir region{hw.unlistedCells ? `, and ${hw.unlistedCells} cover land with no separate entry in the UN data` : ''}. Western Sahara, an entry of its own in the UN data, takes every cell inside its whole territory. The grid and its colours are for reference only and imply no position on any boundary or territorial claim.</p>
+    </section>
+
+    <section class="story-block prose">
+      <h2>Which countries cover the most hexagons?</h2>
+      <p>{top[0].name} fills {top[0].cells} cells, {pct(topShare)} of all land cells on the map, followed by {listJoin(top.slice(1).map((p) => `${p.name} (${p.cells})`))}. Cell counts follow land area on the map's projection, so they say nothing about people: switch to the population lens and {popTop.name}, with {top.some((p) => p.iso3 === popTop.iso3) ? 'a large block of cells' : `only ${popTop.cells} cells`}, turns the darkest shade.</p>
+    </section>
+
+    <section class="story-block prose">
+      <h2>What does each lens show?</h2>
+      <ul class="lens-list">
+        {hw.lenses.map((l) => (
+          <li><b>{l.label}</b> ({l.year}{l.projection ? ', UN projection' : ''}): world figure {lensFigure(l.key, l.world.value)}; {l.n} places ranked. Highest: {listJoin(lead[l.key].map((p) => p.name))} at {lensFigure(l.key, lead[l.key][0].values[l.key]!.v)}. Source: {l.source}. {l.rankNote ? `Ranks on this map are ${l.rankNote}; the linked page ranks totals. ` : 'Ranks match the ranking page. '}Full list: <a href={path(l.href)}>{l.rankLabel}</a>.</li>
+        ))}
+      </ul>
+      <p>Shades split the places that have a figure into {nShades} equal-sized groups, lightest to darkest, so each colour holds about a fifth of them; grey means no figure for that year. {popTop.name} has the most people but ranks {ord(popTopGdpRank!)} by GDP per person, which is why the map changes so much from one lens to the next. {withAll} places have a figure in all {nLenses} lenses.</p>
+    </section>
+
+    <section class="tcard" aria-labelledby="hw-table-h">
+      <header class="tcard-head">
+        <div>
+          <h2 id="hw-table-h">Every country and area, lens by lens</h2>
+          <p class="tcard-sub">The figures behind each colour, most populous first. Select a column heading to sort by it; a dash means no figure for that year.</p>
+        </div>
+      </header>
+      <div class="table-scroll">
+        <table class="data hw-table" id="hw-table">
+          <caption class="visually-hidden">Population, density, GDP per person, CO₂ per person, internet users and forest cover for {N} countries and areas</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="name">Country or area</button></th>
+              {hw.lenses.map((l) => <th scope="col" data-k={l.key} data-year={l.year} aria-sort={l.key === 'pop' ? 'descending' : 'none'}><button type="button" data-sort={l.key}>{l.colHead}<span class="yr">{l.year}{l.projection ? ' (UN projection)' : ''}</span></button></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {sortedRows.map((p) => (
+              <tr data-iso3={p.iso3}>
+                <th scope="row">{p.href ? <a href={path(p.href)}>{p.name}</a> : p.name}</th>
+                {hw.lenses.map((l) => p.values[l.key]
+                  ? <td data-k={l.key} data-r={p.values[l.key]!.rank}>{l.table(p.values[l.key]!.v)}</td>
+                  : <td data-k={l.key}>–</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <footer class="tcard-foot">
+        <SourceBadge source="UN WPP 2024 · World Bank WDI · Global Carbon Project" variant="footer" />
+        <span class="lic">UN WPP: CC BY 3.0 IGO · World Bank: CC BY 4.0 · Global Carbon Project: {energyMeta.gcb.licence} · Outlines: Natural Earth (public domain)</span>
+      </footer>
+    </section>
+
+    <details class="sources-details" id="sources">
+      <summary><h2>Sources and methodology</h2></summary>
+      <div class="sources-block">
+        <ul class="sources">
+          <li><a href={L.pop.sourceUrl}>United Nations, World Population Prospects 2024</a> (with the interim update of 19 January 2026): mid-{CURRENT_YEAR} population and people per km² of land (medium variant, UN projection). Licence CC BY 3.0 IGO.</li>
+          <li><a href={econMeta.sourceUrl}>World Bank, World Development Indicators</a> (original bulk files, update of {longDate(econMeta.indicators.gdpPerCapita.wdiLastUpdated)}): GDP per person in current US dollars ({L.gdppc.year}), individuals using the internet from ITU ({L.net.year}) and forest area as a share of land from FAO ({L.forest.year}). Licence CC BY 4.0. The World Bank does not endorse this page.</li>
+          <li><a href={energyMeta.gcb.url}>{energyMeta.gcb.name}</a> ({energyMeta.gcb.version}): fossil CO₂ per person ({L.co2pc.year}). Licence {energyMeta.gcb.licence}.</li>
+          <li>Country outlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:50m (public domain), through the world-atlas package. The hexagon grid, colours and drawing are AtlasFigures' own.</li>
+        </ul>
+        <p class="note">Lens by lens: population and density use {CURRENT_YEAR} for every place, and GDP per person (latest year with a World total) and internet use (latest year most economies report) use the year of their ranking pages; for these four the ranks are the ranking pages' ranks. CO₂ per person uses the year of the CO₂ emissions ranking (latest year at least nine in ten countries report) and forest cover the year of the forest area ranking, but those two pages rank totals, so the ranks shown here, per person and by share of land, are this map's own. Places without a figure for that year are grey on the map and show a dash in the table. The {N} places are the countries and areas of UN World Population Prospects. See our <a href={path('/methodology/')}>methodology</a> and the <a href={path('/rankings/')}>rankings</a>.</p>
+        <p class="note">Published <time datetime={PUBLISHED}>{longDate(PUBLISHED)}</time> · Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time> · By {PUBLISHER}</p>
+        <p class="note report-error">Spotted an error? <a href={reportErrorUrl('World hex map', PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+      </div>
+    </details>
+  </article>
+</Base>
+<style>
+  .map-page { max-width: none; }
+  .map-page .answer { max-width: 80ch; }
+  .map-page .story-block { max-width: 76ch; }
+  .lens-list { padding-left: 18px; }
+  .lens-list li { margin-bottom: 8px; }
+  .hw-table th[scope="col"] button { all: unset; cursor: pointer; display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  .hw-table th[scope="col"]:first-child button { align-items: flex-start; }
+  .hw-table th[scope="col"] button:focus-visible { outline: 3px solid var(--contour); outline-offset: 2px; border-radius: 4px; }
+  .hw-table th[aria-sort="descending"] button::after { content: "▼"; font-size: .6rem; }
+  .hw-table th[aria-sort="ascending"] button::after { content: "▲"; font-size: .6rem; }
+  .hw-table .yr { font-weight: 500; font-size: .72rem; color: #4f5c67; }
+  .hw-table th[scope="row"] { white-space: normal; min-width: 150px; }
+  @media (max-width: 767px) {
+    .map-page .story-block { background: var(--surface); border-radius: var(--r-lg); padding: 16px 18px 6px; margin: 12px 0; }
+    .map-page .story-block h2 { margin-top: 0; }
+    .hw-table th[scope="row"] { min-width: 120px; }
+  }
+</style>
+<script>
+  // Sort the table by a column (numbers parsed from the cells; dashes last).
+  const table = document.getElementById('hw-table') as HTMLTableElement | null;
+  if (table) {
+    const body = table.tBodies[0];
+    const num = (t: string) => (t === '–' ? NaN : Number(t.replace(/[$,%]/g, '')));
+    table.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((b) => b.addEventListener('click', () => {
+      const th = b.closest('th')!, k = b.dataset.sort!;
+      const cur = th.getAttribute('aria-sort');
+      const dir = cur === 'descending' ? 'ascending' : cur === 'ascending' ? 'descending' : k === 'name' ? 'ascending' : 'descending';
+      table.querySelectorAll('th[aria-sort]').forEach((x) => x.setAttribute('aria-sort', 'none'));
+      th.setAttribute('aria-sort', dir);
+      const rows = Array.from(body.rows);
+      const key = (tr: HTMLTableRowElement) => (k === 'name' ? tr.cells[0].textContent!.trim() : num(tr.querySelector<HTMLElement>(`td[data-k="${k}"]`)!.textContent!.trim()));
+      rows.sort((a, z) => {
+        const x = key(a), y = key(z);
+        if (typeof x === 'string') return dir === 'descending' ? (y as string).localeCompare(x) : x.localeCompare(y as string);
+        if (Number.isNaN(x)) return 1; if (Number.isNaN(y as number)) return -1;
+        return dir === 'descending' ? (y as number) - x : x - (y as number);
+      });
+      body.append(...rows);
+    }));
+  }
+</script>
