@@ -1,0 +1,66 @@
+{
+  "slug": "montenegro",
+  "name": "Montenegro",
+  "demonym": "Montenegrin",
+  "capital": "Podgorica",
+  "iso3": "MNE",
+  "code": "me",
+  "continent": "Europe",
+  "wikipedia": "https://en.wikipedia.org/wiki/Montenegro",
+  "unName": "Montenegro",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1953,
+    1954,
+    1960,
+    1970,
+    1980,
+    1990,
+    2000,
+    2003,
+    2010,
+    2011,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/montenegro.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (626 thousand), rank, share, growth, density, land area",
+      "Highest UN figure in 2024 (638,479), lower every year 2025–2100; 2100 about half of today",
+      "Net migration negative every year 1953–2026 except 2011 (zero), 2022 (largest inflow) and 2023; departures again 2024",
+      "Deaths above births every year 2020–2100; births from 1954 high to fewest since 1950; fertility under 2.1 since 1986; urban majority since 1993; life expectancy low 2021",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 76 of 76 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught a zero-migration year counted as a gain and other scope issues, all fixed."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
