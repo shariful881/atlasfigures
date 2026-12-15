@@ -1,0 +1,201 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import cpv from '../../../data/countries/cabo-verde.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: net emigration in every year from 1950 to
+// 2100 except 1961–1970 and 2021, the largest outflow in 2011; urban share from 6.8% in 1950 to 78.5% now (majority
+// since 1996) and 94.1% in 2050; births from a 1992 high to the fewest of the series in 2026; fertility from 6.99
+// (1965) to 1.49; projected peak 2051.
+const PAGE = '/country/cabo-verde/population/';
+const un = countryData(cpv.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (cpv.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const big = wpp.filter((d: any) => at(d).population >= 1e7);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const pos = un.years.filter((r) => r.netMigrants >= 0).map((r) => r.year);
+assertClaim(pos.join() === '1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,2021' && y[2021].netMigrants === 0, 'departures every year except 1961–1970 and 2021');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 2011, 'largest outflow 2011');
+const urbanHalf = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
+assertClaim(urbanHalf === 1996 && y[1950].urbanPct! < 7 && un.years.filter((r) => r.year >= 1996 && r.urbanPct != null).every((r) => r.urbanPct! > 50), 'urban majority since 1996');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+const bLow = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.births < a.births ? b : a));
+assertClaim(bTop.year === 1992 && bLow.year === CURRENT_YEAR && c.births < bTop.births / 2, 'births 1992 to now, under half');
+const tTop = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(tTop.year === 1965 && peak.year === 2051, 'fertility peak 1965, population peak 2051');
+assertClaim(c.fertility < 2.1, 'fertility below replacement');
+
+const title = `Cabo Verde Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Islands of Emigration, Now Mostly Urban | AtlasFigures`;
+const description = `UN figures give Cabo Verde ${thou(c.population)} residents for ${CURRENT_YEAR}. Emigration has exceeded immigration in nearly all years since 1950, and the urban share has climbed from ${pct(y[1950].urbanPct!)} to ${pct(c.urbanPct!)}.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: cpv.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+];
+
+const rows = displayRows(un.years, cpv.tableYears);
+
+const faq = [
+  { q: "Has migration drained Cabo Verde's islands?", a: `Net losses dominate: UN net migration is below zero in all years 1950–2100 except 1961–1970 and 2021. The biggest outflow, ${int(-outTop.netMigrants)}, was in 2011. Motives are not recorded.` },
+  { q: 'Urban or rural: where does Cabo Verde live?', a: `Mostly urban since 1996: ${pct(c.urbanPct!)} today (1950: ${pct(y[1950].urbanPct!)}), heading for ${pct(y[2050].urbanPct!)} by 2050 according to the 2025 urbanization round.` },
+  { q: "What is Cabo Verde's annual birth count?", a: `Roughly ${int(c.births)} this year; no earlier year since 1950 had fewer, and 1992 had ${int(bTop.births)}, more than twice as many.` },
+  { q: "What is Cabo Verde's total fertility rate?", a: `${dec(c.fertility, 2)} on current UN estimates, compared with a 1965 peak of ${dec(tTop.fertility, 2)}.` },
+  { q: "How much higher will Cabo Verde's population go?", a: `Only until 2051 (${thou(peak.population)}), the UN projects; by 2100 it is down to ${thou(y[2100].population)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: cpv.slug, name: cpv.name, wikipedia: cpv.wikipedia,
+  headline: `Cabo Verde at ${thou(c.population)}: net emigration nearly every year since 1950; urban share from under 7% to over 78%`,
+  description,
+  datasetName: 'Cabo Verde population, net migration and urban share, 1950–2100',
+  datasetDescription: `Mid-year population of Cabo Verde for selected years from 1950 to ${CURRENT_YEAR}, including 1961, 1965, 1971, 1992, 1996, 2011 and 2021, with UN medium-variant projections to 2100 (2051 included), plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: cpv.published, updated: cpv.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Cabo Verde"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Cabo Verde", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Cabo Verde: a country that sends its people abroad</h1>
+        <LiveCounter
+          label="Cabo Verde: live estimate built on UN data"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Steps ahead from the UN World Population Prospects 2024 mid-${CURRENT_YEAR} total, about ${int(c.change / 365)} more per day`}
+        />
+        <p class="answer">
+          Cabo Verde holds roughly <strong>{thou(c.population)}</strong> people in {CURRENT_YEAR} by UN estimates, after decades in which emigration outweighed immigration almost every year.
+        </p>
+        <div class="dates"><span>Updated <time datetime={cpv.updated}>{longDate(cpv.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Cabo Verde" code="cv" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How much has emigration shaped Cabo Verde?</h2>
+          <p>Heavily. Departures beat arrivals in each year 1950–{CURRENT_YEAR} apart from 1961–1970 and 2021 (which nets to zero), and projected years stay negative through 2100; the peak outflow, {int(-outTop.netMigrants)}, came in 2011. Motives are absent from UN tables.</p>
+        </div>
+        <LineChart
+          title="Cabo Verde, 1950–2100: growth until mid-century"
+          subtitle="Mid-year residents; UN projection appears dashed."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>In what year did Cabo Verde's urban share pass 50%?</h2>
+          <p>1996. Just {pct(y[1950].urbanPct!)} of islanders were urban in 1950; {pct(c.urbanPct!)} of the population counts as urban now, with {pct(y[2050].urbanPct!)} foreseen for 2050 (World Urbanization Prospects, 2025 edition, national definition).</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Has Cabo Verde's fertility dropped below replacement?</h2>
+          <p>Yes, well below 2.1. Cabo Verdean women averaged {dec(tTop.fertility, 2)} births at the 1965 high and {dec(c.fertility, 2)} now, and {CURRENT_YEAR}'s {int(c.births)} births undercut every earlier UN year back to 1950 (1992: {int(bTop.births)}). Population still inches upward to {thou(peak.population)} in 2051, then declines.</p>
+        </div>
+        <RelatedPages iso3={cpv.iso3} name={cpv.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Cabo Verde by year, with 1961, 1965, 1970–1971 and the 2011 outflow"
+          subtitle="Includes 1992 for the birth high and 1996 for the urban majority."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${cpv.slug}-population.csv`)}
+          csvName={`${cpv.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Cabo Verde: UN figures in brief</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{cpv.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={cpv.published}>{longDate(cpv.published)}</time> · Updated <time datetime={cpv.updated}>{longDate(cpv.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Cabo Verde population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Cabo Verde" code="cv" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

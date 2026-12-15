@@ -1,0 +1,64 @@
+{
+  "slug": "malta",
+  "name": "Malta",
+  "demonym": "Maltese",
+  "capital": "Valletta",
+  "iso3": "MLT",
+  "code": "mt",
+  "continent": "Europe",
+  "wikipedia": "https://en.wikipedia.org/wiki/Malta",
+  "unName": "Malta",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1956,
+    1960,
+    1970,
+    1980,
+    1985,
+    1986,
+    1990,
+    2000,
+    2006,
+    2010,
+    2019,
+    2020,
+    2023,
+    2025,
+    2026,
+    2030,
+    2033,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/malta.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (549 thousand), rank, share, growth, density, land area",
+      "Third-densest in Europe after Monaco and Gibraltar; life expectancy 17th of 237; fertility 15th-lowest of 237",
+      "Net departures every year 1951–1985, net arrivals every year 1986–2100, largest 2019",
+      "Deaths above births every year from 2026; peak 2033; births peak 1956; fertility 4.23 in 1950",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 72 of 72 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught a 'every year to 1985' overstatement (1950 was a gain), fixed."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

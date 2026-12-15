@@ -561,9 +561,11 @@
    "unSubregion": "Western Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Praia",
+   "demonym": "Cabo Verdean",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "KHM",
@@ -2064,9 +2066,11 @@
    "unSubregion": "Southern Asia",
    "wbRegion": "South Asia",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Malé",
+   "demonym": "Maldivian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MLI",
@@ -2097,9 +2101,11 @@
    "unSubregion": "Southern Europe",
    "wbRegion": "Middle East & North Africa",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Valletta",
+   "demonym": "Maltese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MHL",
@@ -2264,9 +2270,11 @@
    "unSubregion": "Southern Europe",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Podgorica",
+   "demonym": "Montenegrin",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MSR",
@@ -3840,9 +3848,11 @@
    "unSubregion": "Northern Africa",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Western Sahara",
+   "demonym": "Western Saharan",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "YEM",

@@ -1,0 +1,67 @@
+{
+  "slug": "western-sahara",
+  "name": "Western Sahara",
+  "demonym": "Western Saharan",
+  "capital": "Western Sahara",
+  "iso3": "ESH",
+  "code": "eh",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/Western_Sahara",
+  "unName": "Western Sahara",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1960,
+    1969,
+    1970,
+    1971,
+    1972,
+    1973,
+    1974,
+    1975,
+    1976,
+    1977,
+    1978,
+    1980,
+    1990,
+    2000,
+    2010,
+    2020,
+    2026,
+    2030,
+    2040,
+    2046,
+    2050,
+    2060,
+    2070,
+    2080,
+    2089,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/western-sahara.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "UN entry 'Western Sahara' (Northern Africa) described neutrally as a UN listing / country or area; no position on status; no causes",
+      "Population (611 thousand), rank, share, growth, density, land area; about 47 times 1950, third-largest multiple of 237 after UAE and Qatar",
+      "Net departures only 1971–1975 (largest 1975); totals fall 1972–1976, above 1971 again in 1978",
+      "Sex ratio 122.0; urban 31.0% to 87.0%; births peak 2046; population peak 2089",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 78 of 78 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent); life-expectancy sentence removed from the migration section for neutrality, other fixes applied."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

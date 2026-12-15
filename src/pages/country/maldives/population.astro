@@ -1,0 +1,202 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import mdv from '../../../data/countries/maldives.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, millions, millionsShort, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: 159.8 men per 100 women, fifth-highest of 237
+// (after Qatar, UAE, Oman, Bahrain); about 1,772 people per km², seventh of 237; about seven times the 1950 count;
+// fertility from 7.40 (1973) to 1.53; urban share 43% now, a majority only from 2037; largest net inflow 2019;
+// projected peak 2057.
+const PAGE = '/country/maldives/population/';
+const un = countryData(mdv.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (mdv.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const big = wpp.filter((d: any) => at(d).population >= 1e7);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const sr = (d: any) => at(d).male / at(d).female;
+assertClaim([...wpp].sort((a: any, b: any) => sr(b) - sr(a)).slice(0, 5).map((d: any) => d.iso3).join() === 'QAT,ARE,OMN,BHR,MDV', 'fifth-highest sex ratio');
+assertClaim([...wpp].sort((a: any, b: any) => at(b).densityPerKm2 - at(a).densityPerKm2).findIndex((d: any) => d.iso3 === 'MDV') === 6, 'seventh-densest');
+const mult = c.population / y[1950].population;
+assertClaim(mult > 7 && mult < 7.3, 'about seven times 1950');
+const tTop = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+assertClaim(tTop.year === 1973, 'fertility peak 1973');
+const urbanHalf = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
+assertClaim(urbanHalf === 2037 && c.urbanPct! < 44, 'urban majority 2037');
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(inTop.year === 2019 && peak.year === 2057 && bTop.year === 1989, 'inflow 2019, peak 2057, births 1989');
+assertClaim(un.years.filter((r) => r.year >= 2022 && r.year <= CURRENT_YEAR).every((r) => r.netMigrants < 0) && y[2021].netMigrants >= 0, 'net departures since 2022');
+
+const title = `Maldives Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Male-Heavy, Crowded, Seven Times 1950 | AtlasFigures`;
+const description = `UN estimates put the Maldives at ${thou(c.population)} in ${CURRENT_YEAR}, roughly seven times its 1950 size, a sex ratio of ${dec((c.male / c.female) * 100, 1)} (men per 100 women) and about ${int(c.densityPerKm2)} people per km².`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: mdv.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Men per 100 women', value: dec((c.male / c.female) * 100, 1) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+];
+
+const rows = displayRows(un.years, mdv.tableYears);
+
+const faq = [
+  { q: 'What is the gender ratio in the Maldives?', a: `${dec((c.male / c.female) * 100, 1)} men per 100 women, fifth-highest of 237 UN entries after Qatar, the UAE, Oman and Bahrain. Reasons are not given.` },
+  { q: 'Where do the Maldives rank for density?', a: `Seventh of 237, at roughly ${int(c.densityPerKm2)} residents per km².` },
+  { q: 'How fast has the Maldives grown?', a: `From ${int(y[1950].population)} in 1950 to ${thou(c.population)} now, about sevenfold.` },
+  { q: 'Is the Maldives mostly urban?', a: `Not yet: ${pct(c.urbanPct!)} under the Maldives' own definition, and towns are not projected to hold most residents before 2037, per the 2025 World Urbanization Prospects.` },
+  { q: 'When will the population of the Maldives peak?', a: `In 2057, at ${thou(peak.population)}, according to UN projections; by 2100 it falls to ${thou(y[2100].population)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: mdv.slug, name: mdv.name, wikipedia: mdv.wikipedia,
+  headline: `Maldives at ${thou(c.population)}: fifth-highest male share of 237, seventh-densest, about seven times 1950`,
+  description,
+  datasetName: 'Maldives population, sex ratio and urban share, 1950–2100',
+  datasetDescription: `Mid-year population of the Maldives for selected years from 1950 to ${CURRENT_YEAR}, including 1973, 1989, 2014, 2019 and 2022–2023, with UN medium-variant projections to 2100 (2037 and 2057 included), plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: mdv.published, updated: mdv.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Maldives"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Maldives", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Maldives: far more men than women, many people per island</h1>
+        <LiveCounter
+          label="Maldives: estimated head count at present"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Updated from the UN World Population Prospects 2024 mid-${CURRENT_YEAR} level, roughly ${int(c.change / 365)} more daily`}
+        />
+        <p class="answer">
+          Some <strong>{thou(c.population)}</strong> people live across the Maldives in {CURRENT_YEAR}, the UN estimates, with men ahead of women by <strong>{dec((c.male / c.female) * 100, 1)}</strong> to 100.
+        </p>
+        <div class="dates"><span>Updated <time datetime={mdv.updated}>{longDate(mdv.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Maldives" code="mv" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How unbalanced is the Maldives' sex ratio?</h2>
+          <p>Strongly, at {dec((c.male / c.female) * 100, 1)} to 100; just four places in the UN's 237 score higher (Qatar, the UAE, Oman, Bahrain). The data do not explain why. Migration added most in 2019 ({int(inTop.netMigrants)}), but 2022 through {CURRENT_YEAR} all register net departures.</p>
+        </div>
+        <LineChart
+          title="Maldives, 1950–2100: rising toward a 2057 top"
+          subtitle="Residents each July; projection marked by dashes."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Is the Maldives one of the world's densest nations?</h2>
+          <p>Yes: roughly {int(c.densityPerKm2)} per km², seventh of 237. Its population is about seven times 1950's {int(y[1950].population)} and is projected to top out at {thou(peak.population)} in 2057.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>How has family size changed in the Maldives?</h2>
+          <p>Sharply: the average fell from {dec(tTop.fertility, 2)} children in 1973 to {dec(c.fertility, 2)}. The yearly birth count crested in 1989 at {int(bTop.births)} and is about {int(c.births)} now. Just {pct(c.urbanPct!)} of the islands' residents count as town-dwellers by the country's definition; an urban majority arrives, on projection, in 2037.</p>
+        </div>
+        <RelatedPages iso3={mdv.iso3} name={mdv.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Maldives over time, the 1973 fertility peak included"
+          subtitle="Includes 1973, 1989 and 2019, the fertility, birth and inflow highs."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${mdv.slug}-population.csv`)}
+          csvName={`${mdv.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Maldives: short UN answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{mdv.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={mdv.published}>{longDate(mdv.published)}</time> · Updated <time datetime={mdv.updated}>{longDate(mdv.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Maldives population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Maldives" code="mv" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

@@ -1,0 +1,64 @@
+{
+  "slug": "cabo-verde",
+  "name": "Cabo Verde",
+  "demonym": "Cabo Verdean",
+  "capital": "Praia",
+  "iso3": "CPV",
+  "code": "cv",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/Cabo_Verde",
+  "unName": "Cabo Verde",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1960,
+    1961,
+    1965,
+    1970,
+    1971,
+    1980,
+    1990,
+    1992,
+    1996,
+    2000,
+    2010,
+    2011,
+    2020,
+    2021,
+    2026,
+    2030,
+    2040,
+    2050,
+    2051,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/cabo-verde.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (530 thousand), rank, share, growth, density, land area",
+      "Net migration negative every year 1950–2100 except 1961–1970 and 2021 (zero); largest outflow 2011",
+      "Urban 6.8% in 1950, majority since 1996, 78.5% now, 94.1% in 2050",
+      "Births peak 1992, 2026 fewest since 1950; fertility peak 1965 (6.99), now 1.49; peak 2051; 2100 projection",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 71 of 71 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught a false table subtitle and record-low scope, fixed."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
