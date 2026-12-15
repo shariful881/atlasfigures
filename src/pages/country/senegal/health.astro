@@ -1,0 +1,104 @@
+---
+// Senegal health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/senegal.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const tob = st('tobacco'), dia = st('diabetes'), mal = st('malaria'), und = st('undernour'), nur = st('nurses'), doc = st('doctors');
+const mat = st('maternal'), u5 = st('u5'), oop = st('oop'), measles = st('measles'), beds = st('beds'), stunt = st('stunting');
+const U = u5.year!;
+const t00 = v('tobaccoPct', 2000), mal00 = v('malariaIncidence', 2000), u90 = v('under5Mortality', 1990), m22 = v('maternalMortality', 2022);
+const malLow = s.malariaIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+const measTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(Number(tob.value) / t00 > 0.33 && Number(tob.value) / t00 < 0.36 && fromBottom(dia) === 12, 'tobacco about a third of 2000; diabetes 12th lowest');
+assertClaim(Number(mal.value) < mal00 / 6 && malLow[0] === 2009 && mal.year === 2024, 'malaria under a sixth of 2000; low in 2009');
+assertClaim(Math.min(...s.undernourishedPct.map(([, x]) => x)) === Number(und.value) && und.year === 2024, 'undernourishment at its series low');
+assertClaim(fromBottom(nur) === 8 && fromBottom(beds) === 20, 'nurses eighth lowest; beds 20th lowest');
+assertClaim(Math.min(...s.maternalMortality.map(([, x]) => x)) === m22 && Number(mat.value) > m22 && mat.year === 2023, 'maternal low in 2022, slightly higher in 2023');
+assertClaim(Number(u5.value) / u90 > 0.26 && Number(u5.value) / u90 < 0.27, 'under-five a little over a quarter of 1990');
+assertClaim(measTop[0] === 2016 && Number(measles.value) < measTop[1], 'measles below its 2016 peak');
+
+const title = `Senegal Health Statistics ${U}: Tobacco, Malaria, Nurses, Mothers | AtlasFigures`;
+const description = `Tobacco use among Senegalese adults is just ${tob.text} (${tob.year}) after a two-thirds drop since 2000. Malaria incidence fell from ${dec(mal00, 1)} to ${mal.text} per 1,000 at risk between 2000 and ${mal.year}.`;
+
+const faq = [
+  { q: 'Do Senegalese households pay much of the health bill directly?', a: `A large part: ${oop.text} of current health expenditure in ${oop.year} came straight from households, WHO's accounts show.` },
+  { q: 'Is Senegal reaching every child with measles vaccine?', a: `Not yet: ${measles.text} of infants were covered in ${measles.year}, short of the ${pct(measTop[1])} achieved in ${measTop[0]}.` },
+  { q: 'Are there enough hospital beds in Senegal?', a: `No: the latest figure is ${beds.text} beds per thousand people (${beds.year}), ${ordinal(fromBottom(beds))} lowest of ${beds.of}.` },
+  { q: 'How common is stunting among young Senegalese children?', a: `The ${stunt.year} measurement put stunting at ${stunt.text} among Senegalese under-fives.` },
+];
+const headline = `Senegal health ${U}: very little smoking or diabetes, malaria cut sharply, a thin nursing workforce`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Senegal's health: few smokers, malaria pushed back, nurses still scarce"
+  headline={headline}
+  tableTitle={`Senegalese health indicators up to ${U}`}
+  tableSubtitle="Key years since 1990; the CSV lists Senegal's whole series."
+  faq={faq}
+  faqTitle="Senegal's health: four follow-ups"
+  related={[
+    { href: '/country/senegal/', label: 'Senegal in figures' },
+    { href: '/country/senegal/population/', label: 'Senegal population' },
+    { href: '/country/mali/health/', label: 'Mali health' },
+    { href: '/country/cote-divoire/health/', label: "Côte d'Ivoire health" },
+    { href: '/country/ghana/health/', label: 'Ghana health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Few Senegalese adults use tobacco, <strong>{tob.text}</strong> in {tob.year}, and diabetes is rarer than in most countries. Malaria incidence has dropped to <strong>{mal.text} per 1,000</strong> people at risk ({mal.year}), under one-sixth of its 2000 level, though nursing staff remain very thin on the ground.</Fragment>
+  <div class="story-block prose">
+    <h2>How few Senegalese use tobacco?</h2>
+    <p>Very few: {tob.text} of people aged 15+ in {tob.year}, about a third of the {pct(t00)} of 2000. Diabetes affects {dia.text} of adults, {ordinal(fromBottom(dia))} lowest of {dia.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much has malaria declined in Senegal?</h2>
+    <p>By more than five-sixths since 2000: WHO's estimate went from {dec(mal00, 1)} infections per thousand exposed to {mal.text} in {mal.year}. The minimum, {dec(malLow[1], 1)}, was reached in {malLow[0]}.</p>
+  </div>
+  <LineChart
+    title="Malaria incidence in Senegal per 1,000 at risk, yearly"
+    subtitle="WHO incidence estimates for Senegal, from 2000."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Does Senegal have enough nurses and doctors?</h2>
+    <p>No. Senegal's nursing and midwifery density was {nur.text} per thousand in {nur.year}, {ordinal(fromBottom(nur))} lowest of {nur.of}, alongside {doc.text} doctors per thousand. Undernourishment, by contrast, is at its lowest yet: {und.text} ({und.year}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are childbirth and early childhood safer in Senegal?</h2>
+    <p>Much safer than in 1990. In {U}, the under-five mortality rate was {u5.text} per thousand, a little over one-quarter of the 1990 rate ({dec(u90, 1)}). Maternal mortality stood at {mat.text} in {mat.year} on the MMEIG scale (deaths per 100,000 live births), marginally above the record low of {int(m22)} a year earlier. Ages and births: <a href={path('/country/senegal/population/')}>Senegal population page</a>.</p>
+  </div>
+  <LineChart
+    title="Senegal's death rate before age five, from 1990"
+    subtitle="Deaths before age five relative to 1,000 Senegalese live births (UN IGME)."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

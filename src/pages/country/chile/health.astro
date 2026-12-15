@@ -1,0 +1,100 @@
+---
+// Chile health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/chile.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const hGdp = st('healthGdp'), hPc = st('healthPc'), doc = st('doctors'), nur = st('nurses'), oop = st('oop'), tob = st('tobacco');
+const dia = st('diabetes'), beds = st('beds'), u5 = st('u5'), mat = st('maternal'), tb = st('tb'), measles = st('measles');
+const U = u5.year!;
+const d90 = v('doctorsPer1000', 1990), n10 = v('nursesPer1000', 2010), t00 = v('tobaccoPct', 2000), m90 = v('maternalMortality', 1990), u90 = v('under5Mortality', 1990);
+const oopLow = s.outOfPocketPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const bedTop = s.hospitalBedsPer1000.reduce((a, b) => (b[1] > a[1] ? b : a));
+const tbLow = s.tbIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+
+assertClaim(fromTop(hGdp) === 23 && hGdp.year === 2024 && s.healthSpendPctGdp.filter(([y]) => y >= 2012).every(([, x], i, a) => i === 0 || x > a[i - 1][1]) && Number(hGdp.value) > 10, 'health share 23rd, above 10%, up every year since 2012');
+assertClaim(Number(doc.value) / d90 > 3 && Number(doc.value) / d90 < 3.1 && Number(nur.value) > 4 * n10 && doc.year === 2023 && nur.year === 2023, 'doctors about three times 1990; nurses more than four times 2010');
+assertClaim(oopLow[0] === 2020 && Number(oop.value) > oopLow[1] + 10 && oop.year === 2024, 'out-of-pocket low 2020, up over ten points');
+assertClaim(fromTop(tob) === 41 && Number(tob.value) < 0.6 * t00 && fromTop(dia) === 53 && Number(dia.value) > 11.5 && Number(dia.value) < 13, 'tobacco 41st, under three-fifths of 2000; diabetes 53rd');
+assertClaim(bedTop[0] === 1970 && Number(beds.value) < bedTop[1] / 1.9 && Math.min(...s.hospitalBedsPer1000.map(([, x]) => x)) === Number(beds.value), 'beds lowest on record, about half the 1970 peak');
+assertClaim(tbLow[0] === 2020 && Number(tb.value) > tbLow[1], 'TB low 2020, higher since');
+
+const title = `Chile Health Data ${U}: Spending, Doctors, Nurses, Tobacco, Beds | AtlasFigures`;
+const description = `Chilean health expenditure took ${hGdp.text} of GDP in ${hGdp.year} and has risen in each year after 2012. Doctors per person have tripled since 1990.`;
+
+const faq = [
+  { q: 'Does diabetes affect many Chilean adults?', a: `About one in eight: ${dia.text} of Chileans aged 20 to 79 in ${dia.year}, on IDF figures, ${ordinal(fromTop(dia))} of ${dia.of}.` },
+  { q: 'How rare are maternal deaths in Chile now?', a: `Very rare: MMEIG's ${mat.year} ratio is ${mat.text}, down from ${int(m90)} in 1990, on its scale of deaths per 100,000 live births.` },
+  { q: 'Has tuberculosis in Chile started to rise again?', a: `Slightly. WHO's estimate fell to ${int(tbLow[1])} per 100,000 in ${tbLow[0]} and was ${tb.text} in ${tb.year}.` },
+  { q: 'Are Chilean under-fives dying less often than in 1990?', a: `Far less often. UN IGME records ${u5.text} deaths under age five per 1,000 Chilean births in ${U}, down from ${dec(u90, 1)}.` },
+];
+const headline = `Chile health ${U}: health spending passes a tenth of GDP, doctors tripled, smoking down`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Chile's health: more money, many more doctors, fewer smokers"
+  headline={headline}
+  tableTitle={`Chilean health over the decades, 1990 to ${U}`}
+  tableSubtitle="Every fifth year, then each recent year; the CSV adds the remainder for Chile."
+  faq={faq}
+  faqTitle="Four further Chilean health questions"
+  related={[
+    { href: '/country/chile/', label: 'Chile in figures' },
+    { href: '/country/chile/population/', label: 'Chile population' },
+    { href: '/country/argentina/health/', label: 'Argentina health' },
+    { href: '/country/peru/health/', label: 'Peru health' },
+    { href: '/country/brazil/health/', label: 'Brazil health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Chile devotes <strong>{hGdp.text} of GDP</strong> to health ({hGdp.year}); only twenty-two of {hGdp.of} countries put a larger share in. That is about {hPc.text} per inhabitant. Its medical workforce has grown fast, while adult tobacco use has fallen to {tob.text} from {pct(t00)} in 2000.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Chile's health budget keep growing?</h2>
+    <p>Relative to GDP, yes: WHO's expenditure series for Chile has gone up every year from 2012, reaching {hGdp.text} in {hGdp.year}. Households paid {oop.text} of that bill directly; the share was smallest, {pct(oopLow[1])}, in {oopLow[0]}.</p>
+  </div>
+  <LineChart
+    title="Chile's current health expenditure as a share of GDP"
+    subtitle="WHO Global Health Expenditure data for Chile, 2000 onward."
+    points={s.healthSpendPctGdp.map(([x, y]) => ({ x, y: Math.round(y * 100) / 100 }))}
+    format="percent"
+    highlight={hGdp.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Does Chile have more doctors than it used to?</h2>
+    <p>About three times as many relative to population: {doc.text} physicians per thousand in {doc.year}, compared with {dec(d90, 1)} in 1990. Nurses and midwives rose to {nur.text} per thousand, a density that has more than quadrupled since 2010 ({dec(n10, 2)}). Hospital beds went the other way, to {beds.text} per thousand ({beds.year}), the fewest on record.</p>
+  </div>
+  <LineChart
+    title="Physicians for every 1,000 Chileans since 1990"
+    subtitle="WHO and OECD workforce data for Chile (gaps where no figure exists)."
+    points={s.doctorsPer1000.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y: Math.round(y * 100) / 100 }))}
+    format="plain"
+    highlight={doc.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Chileans giving up tobacco?</h2>
+    <p>Markedly, though the habit persists: tobacco users made up {tob.text} of Chilean adults in {tob.year}, {ordinal(fromTop(tob))} of {tob.of}. Measles vaccination reached {measles.text} of infants. For life expectancy see <a href={path('/country/chile/population/')}>Chile population page</a>.</p>
+  </div>
+</HealthTopic>

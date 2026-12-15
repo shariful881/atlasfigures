@@ -1,0 +1,74 @@
+---
+// Malawi country hub (task 177). Every figure comes from the country profile (src/data/profiles/MWI.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/malawi.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const elec = st('internet', 'electricity'), cook = st('internet', 'cleanCook');
+const hydro = st('energy', 'hydroShare'), ren = st('energy', 'renShare'), gen = st('energy', 'gen');
+const pov = st('economy', 'pov300'), gdpPc = st('economy', 'gdpPc');
+const ptr = st('education', 'ptr'), enr = st('education', 'enrPri'), ter = st('education', 'enrTer');
+const infl = st('economy', 'inflation'), agriJobs = st('jobs', 'empAgri'), arable = st('farming', 'arable'), co2pc = st('environment', 'co2pc');
+
+assertClaim(fromBottom(elec) === 3 && Number(elec.value) < 20 && Number(cook.value) < 5, 'electricity third lowest, under a fifth; clean cooking under 5%');
+assertClaim(fromTop(hydro) === 13 && Number(ren.value) > 95 && ren.year === hydro.year, 'hydro 13th; renewables above 95%');
+assertClaim(fromTop(pov) === 4 && Number(pov.value) > 75 && fromBottom(gdpPc) === 7, 'extreme poverty fourth, three in four; GDP per head seventh lowest');
+assertClaim(fromTop(ptr) === 3 && fromTop(enr) === 3 && fromBottom(ter) === 2, 'pupils per teacher third; gross primary enrolment third; tertiary second lowest');
+assertClaim(fromTop(infl) === 9 && fromTop(agriJobs) === 8 && fromTop(arable) === 12 && fromBottom(co2pc) === 5, 'inflation ninth, farm jobs eighth, arable land 12th, CO2 per person fifth lowest');
+
+const title = `Malawi in Figures ${Y}: Unlit Homes, Hydropower, Poverty, Classrooms | AtlasFigures`;
+const description = `Only ${elec.text} of Malawians had electricity in ${elec.year}; just two countries had less. Rivers supply ${hydro.text} of the power that is made, and ${pov.text} survive on less than $3 daily.`;
+
+const faq = [
+  { q: `Did Malawian shoppers face steep price rises in ${infl.year}?`, a: `Yes: consumer prices climbed ${infl.text} that year, ${ordinal(fromTop(infl))} steepest among the ${infl.of} economies with a reading.` },
+  { q: 'What share of Malawian workers farm?', a: `${agriJobs.text} of employed Malawians were farm workers in ${agriJobs.year}, an ILO model suggests, ${ordinal(fromTop(agriJobs))} highest of ${agriJobs.of}. Arable fields cover ${arable.text} of the land.` },
+  { q: 'Does Malawi emit much carbon dioxide?', a: `Hardly any: ${co2pc.text} tonnes of fossil CO₂ for every resident in ${co2pc.year}, with just four of the ${co2pc.of} places tracked emitting less per head.` },
+  { q: 'Can a primary enrolment ratio really pass 100% in Malawi?', a: `Yes. The gross figure, ${enr.text} for ${enr.year}, counts every pupil in primary classes, including over-age and repeating children, against the official age group; it ranks ${ordinal(fromTop(enr))} of ${enr.of}.` },
+];
+const headline = `Malawi in figures ${Y}: few homes on the grid, a hydro-powered supply, deep poverty`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Malawi in figures: rivers make the power, most households go without"
+  headline={headline}
+  faq={faq}
+  faqTitle="Malawi, briefly: four more facts"
+  related={[
+    { href: '/country/malawi/population/', label: 'Malawi population: live count' },
+    { href: '/country/malawi/economy/', label: 'Malawi economy: GDP and prices' },
+    { href: '/country/malawi/health/', label: 'Malawi health: malaria, clinics, children' },
+    { href: '/country/zambia/', label: 'Zambia in figures' },
+    { href: '/country/mozambique/', label: 'Mozambique at a glance' },
+    { href: '/country/tanzania/', label: 'Tanzania data hub' },
+    { href: '/rankings/renewable-electricity-by-country/', label: 'Renewable electricity by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Malawi's {Y} headcount, a UN projection, is <strong>{people(Number(pop.value))}</strong>, adding {grow.text} a year. Barely <strong>{elec.text}</strong> of residents have power at home, even though almost all the electricity the country does produce comes from renewable sources.</Fragment>
+  <div class="story-block prose">
+    <h2>How many Malawian homes are connected to electricity?</h2>
+    <p>Few: the World Bank puts access at {elec.text} of the population for {elec.year}, and only two of the {elec.of} countries or territories measured trail it. Clean cooking fuels reach just {cook.text} ({cook.year}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Malawi's electricity mostly renewable?</h2>
+    <p>Overwhelmingly. Ember counts {ren.text} of Malawi's {gen.text} TWh of generation in {ren.year} as renewable, with hydro stations alone at {hydro.text}, {ordinal(fromTop(hydro))} out of {hydro.of} on dependence on water power.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Malawi falls below the $3 poverty line?</h2>
+    <p>Three in four. The {pov.year} survey estimate, {pov.text}, is the {ordinal(fromTop(pov))} highest extreme-poverty rate among {pov.of} measured countries. GDP divided by population gave {gdpPc.text} in {gdpPc.year}; six of {gdpPc.of} economies sit lower.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How crowded are Malawi's primary classrooms?</h2>
+    <p>Very. A primary teacher typically had {ptr.text} children to teach ({ptr.year}), the {ordinal(fromTop(ptr))} heaviest load of {ptr.of}. Higher education is the other extreme: gross university and college enrolment of {ter.text} ({ter.year}) is second lowest of {ter.of}. Births and age structure live on <a href={path('/country/malawi/population/')}>Malawi's population page</a>.</p>
+  </div>
+</CountryHub>

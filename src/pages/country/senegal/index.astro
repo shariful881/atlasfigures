@@ -1,0 +1,67 @@
+---
+// Senegal country hub (task 177). Every figure comes from the country profile (src/data/profiles/SEN.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/senegal.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), urban = st('population', 'urban');
+const growth = st('economy', 'growth'), debt = st('economy', 'extDebtPct'), curr = st('economy', 'currAcct');
+const edu = st('education', 'eduSpend'), out = st('education', 'outSchool'), lit = st('education', 'literacy');
+const pm = st('environment', 'pm25'), remPct = st('trade', 'remitPct'), rem = st('trade', 'remit'), gdpPc = st('economy', 'gdpPc');
+
+assertClaim(fromTop(growth) === 23 && Number(growth.value) > 6, 'growth 23rd, above 6%');
+assertClaim(fromTop(debt) === 5 && Number(debt.value) > 125 && fromBottom(curr) === 10 && curr.year === 2023, 'external debt fifth, over 1.25 times GNI; current account tenth lowest');
+assertClaim(fromTop(edu) === 24 && fromTop(out) === 15 && fromBottom(lit) === 10 && Number(lit.value) > 50 && Number(lit.value) < 51, 'education spending 24th; out-of-school 15th; literacy tenth lowest, about half');
+assertClaim(fromTop(pm) === 21 && fromTop(remPct) === 26 && remPct.year === 2023, 'PM2.5 21st; remittances share 26th (2023)');
+
+const title = `Senegal in Figures ${Y}: Growth, Foreign Debt, Schools, Air | AtlasFigures`;
+const description = `Real GDP in Senegal rose ${growth.text} in ${growth.year} (${ordinal(fromTop(growth))} fastest of ${growth.of}), and external debt hit ${debt.text} of national income.`;
+
+const faq = [
+  { q: 'What do Senegalese emigrants send back?', a: `${rem.text} for ${rem.year}, the latest the World Bank has published, worth ${remPct.text} of GDP (${ordinal(fromTop(remPct))} of ${remPct.of}).` },
+  { q: 'How dirty is Senegal\'s air?', a: `Fine-particle (PM2.5) exposure was ${pm.text} µg per m³ on average through ${pm.year}, ${ordinal(fromTop(pm))} highest of ${pm.of}.` },
+  { q: 'What is Senegal\'s output per head?', a: `${gdpPc.text} per resident in ${gdpPc.year}, in current dollars.` },
+  { q: 'Do more Senegalese live in cities than in villages?', a: `Slightly more do: ${urban.text} are urban in ${Y}, World Urbanization Prospects 2025 estimates, on the national definition of urban.` },
+];
+const headline = `Senegal in figures ${Y}: rapid growth, heavy external debt, high school spending and modest literacy`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Senegal in figures: quick growth, big foreign debts, many children out of school"
+  headline={headline}
+  faq={faq}
+  faqTitle="Senegal: four further points"
+  related={[
+    { href: '/country/senegal/population/', label: 'Senegal population: live count' },
+    { href: '/country/senegal/economy/', label: 'Senegal economy: GDP and remittances' },
+    { href: '/country/senegal/health/', label: 'Senegal health: malaria, tobacco, nurses' },
+    { href: '/country/mali/', label: 'Mali in figures' },
+    { href: '/country/cote-divoire/', label: "Côte d'Ivoire hub" },
+    { href: '/country/ghana/', label: 'Ghana at a glance' },
+    { href: '/rankings/education-spending-by-country/', label: 'Education spending by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">For {Y}, UN projections count <strong>{people(Number(pop.value))}</strong> Senegalese. Inflation-adjusted output expanded <strong>{growth.text}</strong> in {growth.year}, one of the faster rates measured, but debts owed abroad now exceed its gross national income.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Senegal one of the faster-growing economies?</h2>
+    <p>Yes: {growth.text} in real terms, which places Senegal {ordinal(fromTop(growth))} among {growth.of} economies; more detail is on <a href={path('/country/senegal/economy/')}>the Senegal economy page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How large is Senegal's foreign debt?</h2>
+    <p>Larger than a year's national income: external debt was {debt.text} of GNI as of {debt.year}, fifth highest of {debt.of}. The current account showed a deficit of {curr.text.replace('-', '')} of GDP in {curr.year}, {ordinal(fromBottom(curr))} deepest of {curr.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Senegal spend much on education?</h2>
+    <p>A relatively high {edu.text} of GDP in {edu.year}, {ordinal(fromTop(edu))} of {edu.of}. Even so, {out.text} youngsters who should be in primary classes were outside school in {out.year}, {ordinal(fromTop(out))} most, and adult literacy stood at {lit.text} ({lit.year}), {ordinal(fromBottom(lit))} lowest of {lit.of}.</p>
+  </div>
+</CountryHub>

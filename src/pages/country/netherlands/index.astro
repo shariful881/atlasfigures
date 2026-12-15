@@ -1,0 +1,73 @@
+---
+// Netherlands country hub (task 177). Every figure comes from the country profile (src/data/profiles/NLD.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/netherlands.json';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), births = st('population', 'births'), deaths = st('population', 'deaths'), mig = st('population', 'netMigrants');
+const migPct = st('population', 'migrantPct'), urban = st('population', 'urban');
+const exp = st('trade', 'exports'), expPct = st('trade', 'exportsPct'), ws = st('energy', 'wsShare'), hydro = st('energy', 'hydroShare');
+const acct = st('internet', 'account'), gdpPc = st('economy', 'gdpPc'), remPaid = st('trade', 'remitPaid'), lpi = st('internet', 'lpi'), parl = st('governance', 'womenParl');
+const natural = Number(births.value) - Number(deaths.value);
+
+assertClaim(fromTop(exp) === 6 && fromTop(expPct) === 16 && Number(expPct.value) > 80, 'exports sixth in dollars, 16th by share, above 80% of GDP');
+assertClaim(natural > 0 && Number(mig.value) > 15 * natural, 'net migration more than fifteen times natural increase');
+assertClaim(fromTop(ws) === 4 && ws.year === 2025 && ws.of === 95 && Number(hydro.value) < 0.5, 'wind and solar fourth of 95 with 2025 data; hydro under 0.5%');
+assertClaim(fromTop(acct) === 6 && Number(acct.value) > 99, 'accounts sixth, above 99%');
+assertClaim(fromTop(gdpPc) === 17 && fromTop(remPaid) === 7 && fromTop(parl) === 20, 'GDP per head 17th; remittances sent seventh; women MPs 20th');
+
+const title = `Netherlands in Figures ${Y}: Exports, Migration, Wind and Solar | AtlasFigures`;
+const description = `Dutch exports reached ${exp.text} in ${exp.year}: sixth largest in the world. Net migration of ${int(Number(mig.value))} far outstrips the ${int(natural)} surplus of births in ${Y}.`;
+
+const faq = [
+  { q: 'How rich is the Netherlands per head?', a: `Very: output per inhabitant was ${gdpPc.text} in ${gdpPc.year}, ${ordinal(fromTop(gdpPc))} of ${gdpPc.of}.` },
+  { q: 'Do migrants in the Netherlands send much money abroad?', a: `Yes: transfers sent out by workers in the Netherlands added up to ${remPaid.text} over ${remPaid.year}, ${ordinal(fromTop(remPaid))} largest outflow of ${remPaid.of}.` },
+  { q: 'What logistics score does the Netherlands get?', a: `${lpi.text}, with 5 the maximum, when the World Bank last compiled its Logistics Performance Index (${lpi.year}).` },
+  { q: 'What share of Dutch lower-house seats do women hold?', a: `Women held ${parl.text} of lower-house seats in ${parl.year}; ${ordinal(fromTop(parl))} of ${parl.of} parliaments in IPU data.` },
+];
+const headline = `The Netherlands in figures ${Y}: a top-six exporter, growth from migration, a wind-and-solar grid`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="The Netherlands in figures: a trading giant growing through immigration"
+  headline={headline}
+  faq={faq}
+  faqTitle="The Netherlands: four extra facts"
+  related={[
+    { href: '/country/netherlands/population/', label: 'Netherlands population: live count' },
+    { href: '/country/netherlands/economy/', label: 'Netherlands economy: GDP and trade' },
+    { href: '/country/netherlands/health/', label: 'Netherlands health: spending, nurses, beds' },
+    { href: '/country/germany/', label: 'Germany in figures' },
+    { href: '/country/france/', label: 'France data hub' },
+    { href: '/country/united-kingdom/', label: 'United Kingdom at a glance' },
+    { href: '/rankings/exports-by-country/', label: 'Exports by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Projected Dutch numbers for {Y} stand at <strong>{people(Number(pop.value))}</strong> (UN), {urban.text} of them townspeople. Its exports, <strong>{exp.text}</strong> in {exp.year}, are the world's sixth largest, and almost all its population growth now comes from migration.</Fragment>
+  <div class="story-block prose">
+    <h2>How much does the Netherlands export?</h2>
+    <p>Dutch sales abroad hit {exp.text} in {exp.year}, sixth highest of {exp.of} and worth {expPct.text} of Dutch GDP ({ordinal(fromTop(expPct))} by share). Economic detail: <a href={path('/country/netherlands/economy/')}>Netherlands economy page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Dutch population growth driven by immigration?</h2>
+    <p>Almost entirely. Projected Dutch births for {Y}, {births.text}, barely exceed the {deaths.text} expected deaths, leaving a surplus of {int(natural)}; net migration adds {mig.text}. In {migPct.year}, {migPct.text} of the people living there had been born abroad.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Dutch power is wind and solar?</h2>
+    <p>{ws.text} in {ws.year} per Ember, 4th of the {ws.of} countries reporting generation for {ws.year}. Hydropower contributes almost nothing, {hydro.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are almost all Dutch adults banked?</h2>
+    <p>Yes: {acct.text} held an account in {acct.year}, {ordinal(fromTop(acct))} of {acct.of} economies in the Global Findex survey.</p>
+  </div>
+</CountryHub>

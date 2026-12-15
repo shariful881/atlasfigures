@@ -1,0 +1,100 @@
+---
+// Romania health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/romania.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const beds = st('beds'), measles = st('measles'), dpt = st('dpt'), u5 = st('u5'), tob = st('tobacco'), tb = st('tb'), mat = st('maternal');
+const doc = st('doctors'), nur = st('nurses'), hPc = st('healthPc'), oop = st('oop'), neo = st('neonatal');
+const U = u5.year!;
+const tbTop = s.tbIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const m90 = v('maternalMortality', 1990), u21 = v('under5Mortality', 2021);
+const measLowYears = s.measlesVaccPct.filter(([, x]) => x === Number(measles.value)).map(([y]) => y);
+const isMax = (k: keyof typeof s, val: number) => Math.max(...s[k].map(([, x]) => x)) === val;
+
+assertClaim(fromTop(beds) === 8 && beds.year === 2022, 'hospital beds eighth');
+assertClaim(Math.min(...s.measlesVaccPct.map(([, x]) => x)) === Number(measles.value) && measLowYears.join() === '1988,2023,2024' && Math.min(...s.dptVaccPct.map(([, x]) => x)) === Number(dpt.value) && s.dptVaccPct.filter(([, x]) => x === Number(dpt.value)).map(([y]) => y).join() === '2023,2024', 'measles at its series low (also 1988, 2023); DPT lowest in 2023 and 2024');
+assertClaim(Math.min(...s.under5Mortality.map(([, x]) => x)) === u21 && v('under5Mortality', 2022) > u21 && v('under5Mortality', 2023) > v('under5Mortality', 2022) && Number(u5.value) > v('under5Mortality', 2023) && U === 2024, 'under-five low in 2021, up three years in a row');
+assertClaim(fromTop(tob) === 30 && tbTop[0] === 2002 && Number(tb.value) < tbTop[1] / 3, 'tobacco 30th; TB under a third of 2002 peak');
+assertClaim(Number(mat.value) / m90 > 0.1 && Number(mat.value) / m90 < 0.11, 'maternal about a tenth of 1990');
+assertClaim(isMax('doctorsPer1000', Number(doc.value)) && isMax('nursesPer1000', Number(nur.value)) && isMax('healthSpendPerCapita', Number(hPc.value)) && doc.year === nur.year, 'doctors, nurses and spending per head at series highs');
+
+const title = `Romania Health Statistics ${U}: Hospital Beds, Vaccines, Child Deaths | AtlasFigures`;
+const description = `With ${beds.text} beds per 1,000 residents (${beds.year}), Romania ranks eighth worldwide; measles vaccination fell to ${measles.text} in ${measles.year} and so matches its record low.`;
+
+const faq = [
+  { q: 'Is smoking widespread in Romania?', a: `Fairly: ${tob.text} of adults in ${tob.year}, putting Romania ${ordinal(fromTop(tob))} among ${tob.of} in WHO's estimates.` },
+  { q: 'Does Romania have more doctors and nurses now?', a: `Yes, more than ever: Romania had ${doc.text} physicians for each 1,000 people in ${doc.year}, and its nurses and midwives reached ${nur.text}.` },
+  { q: 'What does Romania spend on each resident\'s health?', a: `${hPc.text} per resident in ${hPc.year}, a new high; patients paid ${oop.text} out of pocket.` },
+  { q: 'Is newborn mortality low in Romania?', a: `Fairly low: UN IGME puts first-month deaths at ${neo.text} for every 1,000 live-born Romanian babies (${neo.year}).` },
+];
+const headline = `Romania health ${U}: one of the largest bed counts, vaccination at record lows, child mortality edging up`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Romania's health: plenty of beds, falling vaccine uptake, a child-death uptick"
+  headline={headline}
+  tableTitle={`Romanian health data, 1990 up to ${U}`}
+  tableSubtitle="Selected years; open the CSV for every Romanian figure we hold."
+  faq={faq}
+  faqTitle="Romanian health: four more answers"
+  related={[
+    { href: '/country/romania/', label: 'Romania in figures' },
+    { href: '/country/romania/population/', label: 'Romania population' },
+    { href: '/country/ukraine/health/', label: 'Ukraine health' },
+    { href: '/country/poland/health/', label: 'Poland health' },
+    { href: '/country/italy/health/', label: 'Italy health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Romania has more hospital beds per head than all but seven countries: <strong>{beds.text}</strong> per thousand ({beds.year}). Childhood vaccination has slipped to record lows, and deaths before age five have risen for three straight years to <strong>{u5.text} per 1,000</strong> births ({U}).</Fragment>
+  <div class="story-block prose">
+    <h2>Is measles vaccination falling in Romania?</h2>
+    <p>Yes. WHO and UNICEF estimate that {measles.text} of Romanian infants received a measles dose in {measles.year}, equal to the lowest values in the series ({measLowYears.join(', ')}). DPT coverage, {dpt.text}, is the lowest Romania has recorded.</p>
+  </div>
+  <LineChart
+    title="Romanian infants vaccinated against measles, 1990 onward"
+    subtitle="Romanian one-year-olds vaccinated, WHO/UNICEF estimates."
+    points={s.measlesVaccPct.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={measles.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Has child mortality in Romania gone up?</h2>
+    <p>Slightly, three years running: UN IGME's figure climbed from {dec(u21, 1)} in 2021, its lowest point, to {u5.text} in {U}. Over the longer run maternal mortality has fallen to {mat.text} ({mat.year}; MMEIG, per 100,000 births), about a tenth of 1990's {int(m90)}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How far has TB fallen in Romania?</h2>
+    <p>To {tb.text} per 100,000 Romanians ({tb.year}), under a third of WHO's {int(tbTop[1])} estimate for {tbTop[0]}. Ages, births and deaths: <a href={path('/country/romania/population/')}>Romania population page</a>.</p>
+  </div>
+  <LineChart
+    title="Romania's tuberculosis incidence since 2000"
+    subtitle="WHO estimates of new and relapse TB cases per 100,000 Romanians."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

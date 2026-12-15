@@ -1,0 +1,74 @@
+---
+// Chile country hub (task 177). Every figure comes from the country profile (src/data/profiles/CHL.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/chile.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { countryIndex, countryData, assertClaim, people, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), tfr = st('population', 'fertility'), births = st('population', 'births'), deaths = st('population', 'deaths'), mig = st('population', 'netMigrants'), urban = st('population', 'urban');
+const ter = st('education', 'enrTer'), ws = st('energy', 'wsShare'), gini = st('economy', 'gini'), tariff = st('trade', 'tariff');
+const gdp = st('economy', 'gdp'), cereal = st('farming', 'cereal'), sea = st('environment', 'protSea');
+const yr = (iso: string) => countryData(iso).years.find((y) => y.year === Y) as any;
+const lowerTfr = countryIndex.countries.filter((c) => yr(c.iso3).fertility < yr('CHL').fertility).length;
+const natural = Number(births.value) - Number(deaths.value);
+
+assertClaim(lowerTfr === 13 && Number(mig.value) > natural && natural > 0, 'fertility 14th lowest; net migration exceeds natural increase');
+assertClaim(fromTop(ter) === 7 && Number(ter.value) > 100, 'tertiary enrolment seventh, above 100%');
+assertClaim(fromTop(ws) === 11 && ws.year === 2025 && ws.of === 95, 'wind and solar 11th of the 95 with 2025 data');
+assertClaim(Number(gini.value) > 40 && fromBottom(tariff) === 8, 'Gini above 40; tariff eighth lowest');
+assertClaim(fromTop(gdp) === 45 && fromTop(cereal) === 17 && fromTop(sea) === 11, 'GDP 45th; cereal yield 17th; protected sea 11th');
+
+const title = `Chile in Figures ${Y}: Low Fertility, Universities, Solar and Wind | AtlasFigures`;
+const description = `Chilean women average ${tfr.text} children (UN projection, ${Y}); only ${lowerTfr} places are lower. Wind and solar made ${ws.text} of Chile's power in ${ws.year}.`;
+
+const faq = [
+  { q: 'Are Chilean import tariffs low?', a: `Very low. Weighted by trade, applied duties came to ${tariff.text} for ${tariff.year}; just seven of ${tariff.of} economies charged less.` },
+  { q: `What did Chile's economy produce in ${gdp.year}?`, a: `Output worth ${gdp.text} at current prices, ${ordinal(fromTop(gdp))} of ${gdp.of} economies.` },
+  { q: 'Are Chile\'s grain yields high?', a: `Fairly: ${cereal.text} kg of cereals per hectare in ${cereal.year}, ${ordinal(fromTop(cereal))} of ${cereal.of}.` },
+  { q: 'How much of Chile\'s sea is protected?', a: `${sea.text} of its territorial waters were marine protected areas in ${sea.year}, ${ordinal(fromTop(sea))} of ${sea.of}.` },
+];
+const headline = `Chile in figures ${Y}: one of the lowest fertility rates, crowded universities, a sun-and-wind grid`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Chile in figures: few babies, packed campuses, a grid turning to sun and wind"
+  headline={headline}
+  faq={faq}
+  faqTitle="Chile: four more figures explained"
+  related={[
+    { href: '/country/chile/population/', label: 'Chile population: live count' },
+    { href: '/country/chile/economy/', label: 'Chile economy: GDP and growth' },
+    { href: '/country/chile/health/', label: 'Chile health: spending, staff, tobacco' },
+    { href: '/country/argentina/', label: 'Argentina in figures' },
+    { href: '/country/peru/', label: 'Peru data hub' },
+    { href: '/country/brazil/', label: 'Brazil at a glance' },
+    { href: '/rankings/renewable-electricity-by-country/', label: 'Renewable electricity by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">In {Y} Chile counts some <strong>{people(Number(pop.value))}</strong> inhabitants on UN projections, with {urban.text} in urban areas. Births have slumped to <strong>{tfr.text} per woman</strong>, so net arrivals from abroad now outnumber the natural increase.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Chile's fertility rate among the world's lowest?</h2>
+    <p>Yes: {tfr.text} children per woman in the UN's {Y} projection, and only {lowerTfr} of the {countryIndex.countries.length} places in the UN data sit lower. Births ({births.text}) still exceed deaths ({deaths.text}) by {int(natural)}, but projected net migration of {mig.text} is larger.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How can Chile's university enrolment exceed 100%?</h2>
+    <p>The gross ratio, {ter.text} in {ter.year}, sets every tertiary student, of any age, against the five-year age group after secondary school. On that measure Chile is {ordinal(fromTop(ter))} of {ter.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much of Chile's power comes from wind and solar?</h2>
+    <p>{ws.text} of electricity generated in {ws.year}, according to Ember, putting Chile {ordinal(fromTop(ws))} among the {ws.of} countries with data for that year.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Chilean income distribution very uneven?</h2>
+    <p>Fairly. Chile scored {gini.text} on the Gini index ({gini.year}), a scale where 0 means everyone has the same income and 100 means one person has it all. GDP and prices: <a href={path('/country/chile/economy/')}>Chilean economy page</a>.</p>
+  </div>
+</CountryHub>

@@ -1,0 +1,67 @@
+---
+// Kazakhstan country hub (task 177). Every figure comes from the country profile (src/data/profiles/KAZ.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/kazakhstan.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), dens = st('population', 'density');
+const arPc = st('farming', 'arablePc'), land = st('facts', 'landArea'), agLand = st('farming', 'agriLand'), forest = st('environment', 'forestPct');
+const co2pc = st('environment', 'co2pc'), co2 = st('environment', 'co2'), fossil = st('energy', 'fossilShare');
+const hitech = st('trade', 'hitech'), growth = st('economy', 'growth'), infl = st('economy', 'inflation'), debt = st('economy', 'extDebt');
+
+assertClaim(fromTop(arPc) === 1 && fromTop(land) === 9 && fromTop(agLand) === 9 && fromBottom(dens) === 16, 'arable land per person first; land ninth; farmland share ninth; density 16th lowest');
+assertClaim(fromTop(co2pc) === 11 && fromTop(co2) === 19 && Number(fossil.value) > 85 && fossil.year === 2025, 'CO2 per head 11th, total 19th; fossil power over 85%');
+assertClaim(fromTop(hitech) === 11 && Number(hitech.value) > 40, 'high-tech exports 11th, over 40%');
+assertClaim(fromTop(growth) === 25 && fromTop(infl) === 20 && fromTop(debt) === 13 && fromBottom(forest) === 21, 'growth 25th; inflation 20th; external debt 13th; forest 21st lowest');
+
+const title = `Kazakhstan in Figures ${Y}: Steppe Farmland, CO₂, Tech Exports | AtlasFigures`;
+const description = `Each Kazakhstani has ${arPc.text} ha of arable land (${arPc.year}), the largest allowance of any country, and fossil CO₂ output reaches ${co2pc.text} t per person.`;
+
+const faq = [
+  { q: 'Was Kazakhstan\'s recent GDP growth strong?', a: `Yes: inflation-adjusted GDP rose ${growth.text} in ${growth.year}, ${ordinal(fromTop(growth))} quickest of ${growth.of}, while consumer prices rose ${infl.text} (${ordinal(fromTop(infl))} of ${infl.of}).` },
+  { q: 'How much does Kazakhstan owe to foreign creditors?', a: `Gross external debt: ${debt.text} (${debt.year}), ${ordinal(fromTop(debt))} largest of ${debt.of} reporting economies.` },
+  { q: 'Is Kazakhstan forested?', a: `Barely: woodland occupies ${forest.text} of Kazakhstan's land (${forest.year}); only twenty of ${forest.of} have less.` },
+  { q: 'Does Kazakhstan have few people for its size?', a: `Very. At ${dens.text} inhabitants per km² (${Y}, UN projection), only fifteen places are more sparsely peopled.` },
+];
+const headline = `Kazakhstan in figures ${Y}: the most cropland per person, heavy emissions, a tech-export surprise`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Kazakhstan in figures: endless fields, a carbon-heavy grid, high-tech sales abroad"
+  headline={headline}
+  faq={faq}
+  faqTitle="Kazakhstan: four extra answers"
+  related={[
+    { href: '/country/kazakhstan/population/', label: 'Kazakhstan population: live count' },
+    { href: '/country/kazakhstan/economy/', label: 'Kazakhstan economy: GDP and growth' },
+    { href: '/country/kazakhstan/health/', label: 'Kazakhstan health: TB, roads, beds' },
+    { href: '/country/uzbekistan/', label: 'Uzbekistan in figures' },
+    { href: '/country/russia/', label: 'Russia data hub' },
+    { href: '/country/china/', label: 'China at a glance' },
+    { href: '/rankings/co2-emissions-by-country/', label: 'CO₂ emissions by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Kazakhstan's UN-projected {Y} headcount, <strong>{people(Number(pop.value))}</strong>, is spread across the {ordinal(fromTop(land))} largest land area on Earth. Each resident has <strong>{arPc.text} hectares</strong> of arable land, the world's biggest allowance, and a fossil-fuelled grid goes with high emissions per person.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Kazakhstan have the most farmland per person?</h2>
+    <p>Of arable land, yes: {arPc.text} ha for every inhabitant in {arPc.year}, top of {arPc.of}. Agricultural land of all kinds, pasture included, makes up {agLand.text} of the territory, the {ordinal(fromTop(agLand))} highest share, across {land.text} km².</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What are Kazakhstan's carbon emissions per head?</h2>
+    <p>{co2pc.text} t of fossil CO₂ per person in {co2pc.year}, {ordinal(fromTop(co2pc))} of {co2pc.of}; the national total, {co2.text} million t, ranks {ordinal(fromTop(co2))}. Ember data show fossil plants generating {fossil.text} of Kazakhstan's electricity in {fossil.year}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Kazakhstan's manufactured exports counts as high-tech?</h2>
+    <p>{hitech.text} in {hitech.year}, {ordinal(fromTop(hitech))} of {hitech.of} by the World Bank's measure. The base is manufactured goods alone, so crude oil and raw metal ores are not part of the comparison. Totals of trade and GDP: <a href={path('/country/kazakhstan/economy/')}>Kazakhstan economy page</a>.</p>
+  </div>
+</CountryHub>

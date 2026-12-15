@@ -1,0 +1,101 @@
+---
+// Chad health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/chad.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const mat = st('maternal'), u5 = st('u5'), nur = st('nurses'), beds = st('beds'), doc = st('doctors'), measles = st('measles'), dpt = st('dpt');
+const oop = st('oop'), neo = st('neonatal'), und = st('undernour'), tob = st('tobacco'), road = st('road');
+const U = u5.year!;
+const matTop = s.maternalMortality.reduce((a, b) => (b[1] > a[1] ? b : a));
+const matAfter = s.maternalMortality.filter(([y]) => y >= matTop[0]);
+const oopTop = s.outOfPocketPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const m90 = v('measlesVaccPct', 1990);
+const rising = (k: keyof typeof s, y0: number) => s[k].filter(([y]) => y >= y0).every(([, x], i, a) => i === 0 || x > a[i - 1][1]);
+
+assertClaim(fromTop(mat) === 2 && matTop[0] === 2009 && matAfter.every(([, x], i) => i === 0 || x < matAfter[i - 1][1]) && mat.year === 2023, 'maternal second highest; peak 2009, lower every year since');
+assertClaim(fromTop(u5) === 4 && 1000 / Number(u5.value) > 10 && 1000 / Number(u5.value) < 10.5, 'under-five fourth; roughly one in ten');
+assertClaim(fromBottom(nur) === 1 && fromBottom(beds) === 1 && beds.year === 2020, 'nurses and hospital beds lowest');
+assertClaim(Math.max(...s.measlesVaccPct.map(([, x]) => x)) === Number(measles.value) && rising('measlesVaccPct', 2019) && Math.max(...s.dptVaccPct.map(([, x]) => x)) === Number(dpt.value) && rising('dptVaccPct', 2017) && measles.year === 2024 && dpt.year === 2024, 'measles and DPT at series highs; measles up every year since 2019, DPT since 2017');
+assertClaim(oopTop[0] === 2020 && fromTop(oop) === 31 && Number(oop.value) > 50, 'out-of-pocket peak 2020; 31st; over half');
+assertClaim(fromTop(neo) === 11 && fromTop(und) === 9 && Number(tob.value) < v('tobaccoPct', 2000), 'newborn 11th; undernourishment ninth; tobacco below 2000');
+
+const title = `Chad Health Figures ${U}: Maternal Deaths, Nurses, Vaccination | AtlasFigures`;
+const description = `Chad's maternal mortality ratio, ${mat.text} (MMEIG, ${mat.year}), trails only one country, and its nurse and hospital-bed numbers per person are the world's lowest.`;
+
+const faq = [
+  { q: 'How likely is a Chadian baby to die in its first month?', a: `In ${neo.year}, ${neo.text} babies in every 1,000 born alive in Chad died within 28 days (UN IGME), ${ordinal(fromTop(neo))} of ${neo.of}.` },
+  { q: 'What proportion of Chadians are undernourished?', a: `${und.text} in ${und.year}, by FAO's estimate, the ${ordinal(fromTop(und))} largest share of ${und.of}.` },
+  { q: 'Is tobacco use widespread in Chad?', a: `No. Tobacco use among people aged 15 or more was ${tob.text} in ${tob.year}, down from ${pct(v('tobaccoPct', 2000))} in 2000.` },
+  { q: 'Do Chadian patients carry most medical costs?', a: `About half: households' own payments covered ${oop.text} of spending in ${oop.year}, down from the ${pct(oopTop[1])} series high of ${oopTop[0]}.` },
+];
+const headline = `Chad health ${U}: maternal deaths falling from extreme levels, the thinnest nursing workforce, vaccines catching up`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Chad's health: perilous childbirth, the fewest nurses, more children vaccinated"
+  headline={headline}
+  tableTitle={`Health in Chad: a table of years to ${U}`}
+  tableSubtitle="Sample years here; every Chadian observation goes into the CSV."
+  faq={faq}
+  faqTitle="Chad's health in four questions"
+  related={[
+    { href: '/country/chad/', label: 'Chad in figures' },
+    { href: '/country/chad/population/', label: 'Chad population' },
+    { href: '/country/niger/health/', label: 'Niger health' },
+    { href: '/country/sudan/health/', label: 'Sudan health' },
+    { href: '/country/cameroon/health/', label: 'Cameroon health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Childbirth remains exceptionally dangerous in Chad: MMEIG's {mat.year} ratio stands at <strong>{mat.text}</strong>, measured per 100,000 live births, worse than everywhere bar one country, though lower each year since {matTop[0]}. Childhood immunisation has meanwhile reached its best levels on record.</Fragment>
+  <div class="story-block prose">
+    <h2>How risky is pregnancy for Chadian women?</h2>
+    <p>Extremely. MMEIG's {mat.year} ratio of {mat.text} ranks {ordinal(fromTop(mat))} of {mat.of}. It peaked at {int(matTop[1])} in {matTop[0]} and has eased in each later year. For children under five the death rate is {u5.text} per thousand births ({U}), {ordinal(fromTop(u5))} worst: roughly one in ten.</p>
+  </div>
+  <LineChart
+    title="Chad's maternal mortality ratio, 1990 to the latest year"
+    subtitle="MMEIG model: Chad's maternal mortality ratio, by year."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Does Chad have the fewest nurses in the world?</h2>
+    <p>Among the {nur.of} countries with recent data, yes: Chad has {nur.text} nurses and midwives on staff per thousand inhabitants ({nur.year}). Its bed supply, {beds.text} per thousand ({beds.year}), is also last of {beds.of}, and there are {doc.text} doctors per thousand. The demographic picture is on <a href={path('/country/chad/population/')}>Chad's population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are more Chadian children being vaccinated?</h2>
+    <p>Many more than before. Measles coverage of infants hit {measles.text} in {measles.year}, Chad's highest, after rising every year since 2019; it was {pct(m90)} in 1990. DPT coverage, {dpt.text}, is also a record, with a rise in every year after 2017.</p>
+  </div>
+  <LineChart
+    title="Measles vaccination of Chadian infants since 1990"
+    subtitle="Measles immunisation of Chadian one-year-olds, WHO/UNICEF estimates."
+    points={s.measlesVaccPct.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={measles.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

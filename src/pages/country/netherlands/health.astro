@@ -1,0 +1,99 @@
+---
+// Netherlands health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/netherlands.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const hPc = st('healthPc'), hGdp = st('healthGdp'), nur = st('nurses'), doc = st('doctors'), beds = st('beds'), measles = st('measles');
+const tob = st('tobacco'), oop = st('oop'), neo = st('neonatal'), tb = st('tb'), u5 = st('u5'), mat = st('maternal');
+const U = u5.year!;
+const b90 = v('hospitalBedsPer1000', 1990), t00 = v('tobaccoPct', 2000);
+const measLow = s.measlesVaccPct.filter(([, x]) => x === Number(measles.value)).map(([y]) => y);
+const neoSince = s.neonatalMortality.filter(([y]) => y >= 2016);
+
+assertClaim(fromTop(hPc) === 11 && hPc.year === 2024 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value), 'spending per head 11th, series high');
+assertClaim(nur.year === 2022 && Number(nur.value) > 10, 'nurses above ten per thousand');
+assertClaim(beds.year === 2022 && Number(beds.value) < b90 / 2 && Math.min(...s.hospitalBedsPer1000.map(([, x]) => x)) === Number(beds.value) && s.hospitalBedsPer1000[0][0] === 1990, 'beds lowest since 1990, under half of 1990');
+assertClaim(measLow.join() === '2022,2023,2024' && Math.min(...s.measlesVaccPct.map(([, x]) => x)) === Number(measles.value) && s.measlesVaccPct[0][0] === 1980, 'measles at its series low 2022-2024 (series from 1980)');
+assertClaim(neoSince.every(([, x]) => x === Number(neo.value)) && v('neonatalMortality', 2015) > Number(neo.value) && neo.year === 2024, 'newborn deaths unchanged since 2016');
+assertClaim(Number(tob.value) < 0.6 * t00, 'tobacco under three-fifths of 2000');
+
+const title = `Netherlands Health Data ${U}: Spending, Nurses, Hospital Beds, Measles | AtlasFigures`;
+const description = `Health spending reached ${hPc.text} per Dutch resident in ${hPc.year} (11th highest). Hospital beds fell to ${beds.text} per 1,000 people, and measles cover is at a record low.`;
+
+const faq = [
+  { q: 'Has Dutch tobacco use fallen since 2000?', a: `Yes: ${tob.text} in ${tob.year}, down from ${pct(t00)}, by WHO's estimate.` },
+  { q: 'What share of Dutch health spending comes from patients?', a: `${oop.text} of current health expenditure was paid out of pocket in ${oop.year}; total spending equalled ${hGdp.text} of GDP.` },
+  { q: 'How rare is tuberculosis in the Netherlands?', a: `Very rare: WHO's ${tb.year} estimate is about ${tb.text} per 100,000 Dutch residents annually.` },
+  { q: 'Is maternal death rare in the Netherlands?', a: `Yes: the MMEIG model's ${mat.year} figure for the Netherlands is ${mat.text} maternal deaths in every 100,000 births, and ${u5.text} children per thousand die before five (${U}).` },
+];
+const headline = `Netherlands health ${U}: high spending, a large nursing workforce, half the beds of 1990`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Dutch health: big budgets, many nurses, far fewer hospital beds"
+  headline={headline}
+  tableTitle={`The Netherlands' health statistics through ${U}`}
+  tableSubtitle="Selected years only; every Dutch figure in the source is in the CSV."
+  faq={faq}
+  faqTitle="Dutch health: four more points"
+  related={[
+    { href: '/country/netherlands/', label: 'Netherlands in figures' },
+    { href: '/country/netherlands/population/', label: 'Netherlands population' },
+    { href: '/country/germany/health/', label: 'Germany health' },
+    { href: '/country/france/health/', label: 'France health' },
+    { href: '/country/united-kingdom/health/', label: 'United Kingdom health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Dutch health spending reached <strong>{hPc.text} per person</strong> in {hPc.year}, a record, {ordinal(fromTop(hPc))} of {hPc.of}. The country employs {nur.text} nurses and midwives for each thousand residents, yet has cut hospital beds to under half the 1990 number.</Fragment>
+  <div class="story-block prose">
+    <h2>How much does the Netherlands spend on health care?</h2>
+    <p>{hPc.text} per inhabitant in {hPc.year} at current prices, or {hGdp.text} of GDP. The {nur.year} workforce count finds {nur.text} in nursing or midwifery for each thousand inhabitants, beside {doc.text} doctors.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has the Netherlands cut its number of hospital beds?</h2>
+    <p>By more than half since 1990: from {dec(b90, 1)} beds per thousand people then to {beds.text} in {beds.year}, the fewest in the series.</p>
+  </div>
+  <LineChart
+    title="Dutch hospital beds for every 1,000 residents"
+    subtitle="WHO data, supplemented by national figures, 1990–2022."
+    points={s.hospitalBedsPer1000.map(([x, y]) => ({ x, y: Math.round(y * 100) / 100 }))}
+    format="plain"
+    highlight={beds.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is Dutch measles vaccination slipping?</h2>
+    <p>Coverage is the weakest since WHO and UNICEF figures for the Netherlands begin in 1980: {measles.text} of Dutch toddlers (12–23 months) in each of {measLow.join(', ')}. Since 2016 newborn mortality has been stuck at {neo.text} per thousand births each year. Life expectancy and age: <a href={path('/country/netherlands/population/')}>Netherlands population page</a>.</p>
+  </div>
+  <LineChart
+    title="Measles vaccine coverage among Dutch infants since 1990"
+    subtitle="WHO/UNICEF estimates, children aged 12–23 months."
+    points={s.measlesVaccPct.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={measles.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

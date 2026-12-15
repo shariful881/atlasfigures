@@ -1,0 +1,106 @@
+---
+// Malawi health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/malawi.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), mat = st('maternal'), doc = st('doctors'), nur = st('nurses'), mal = st('malaria'), und = st('undernour');
+const tb = st('tb'), tob = st('tobacco'), hPc = st('healthPc'), oop = st('oop'), road = st('road');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m90 = v('maternalMortality', 1990), t00 = v('tobaccoPct', 2000);
+const tbTop = s.tbIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const tbAfter = s.tbIncidence.filter(([y]) => y >= tbTop[0]);
+const undLow = s.undernourishedPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+
+assertClaim(v('under5Mortality', 2001) > v('under5Mortality', 2000) && v('under5Mortality', 2002) < v('under5Mortality', 2000) && s.under5Mortality.filter(([y]) => y >= 1990).every(([y, x], i, a) => i === 0 || x - a[i - 1][1] < 1 || y === 2001), 'only one sizeable year-on-year rise since 1990: a one-year jump in 2001');
+assertClaim(Number(u5.value) / u90 > 0.19 && Number(u5.value) / u90 < 0.21, 'under-five deaths about a fifth of 1990');
+assertClaim(fromBottom(doc) === 3 && fromBottom(nur) === 10, 'doctors third lowest, nurses tenth lowest');
+assertClaim(fromTop(mal) === 9 && v('malariaIncidence', 2021) < v('malariaIncidence', 2022) && v('malariaIncidence', 2022) < v('malariaIncidence', 2023) && v('malariaIncidence', 2023) < Number(mal.value) && mal.year === 2024, 'malaria ninth, up each year since 2021');
+assertClaim(Number(mat.value) / m90 > 0.19 && Number(mat.value) / m90 < 0.21 && Math.min(...s.maternalMortality.map(([, x]) => x)) === Number(mat.value), 'maternal about a fifth of 1990, lowest in series');
+assertClaim(tbTop[0] === 2003 && tbAfter.every(([, x], i) => i === 0 || x < tbAfter[i - 1][1]) && tb.year === 2024 && Number(tb.value) < tbTop[1] / 3, 'TB peak 2003, down every year since');
+assertClaim(fromTop(und) === 16 && Math.max(...s.undernourishedPct.map(([, x]) => x)) === Number(und.value) && undLow[0] === 2011, 'undernourishment 16th, series high, low in 2011');
+assertClaim(Number(tob.value) < t00 / 2.5 && fromTop(road) === 13, 'tobacco under 40% of 2000; road deaths 13th');
+
+const title = `Malawi Health Statistics ${U}: Child Survival, Doctors, Malaria | AtlasFigures`;
+const description = `Malawian under-five mortality was ${dec(u90, 1)} per 1,000 births in 1990 and ${u5.text} in ${U}. Yet Malawi counts just ${doc.text} physicians for every 1,000 residents, and malaria is rising again.`;
+
+const faq = [
+  { q: 'Has Malawi\'s tobacco habit faded?', a: `Steeply: WHO estimates ${tob.text} of adults (15+) in Malawi were tobacco users as of ${tob.year}, compared with ${pct(t00)} in 2000.` },
+  { q: 'What does health care cost Malawi per head?', a: `About ${hPc.text} per resident in ${hPc.year}, and households paid only ${oop.text} of current health spending out of their own pockets.` },
+  { q: 'How many Malawians die in road crashes?', a: `WHO's estimate for ${road.year} is ${road.text} fatalities on the roads for each 100,000 inhabitants, the ${ordinal(fromTop(road))} highest rate among ${road.of} countries.` },
+  { q: 'Has Malawi brought TB down?', a: `Largely: ${tb.text} newly diagnosed or relapsed patients for each 100,000 Malawians (${tb.year}), well under a third of the ${int(tbTop[1])} estimated for ${tbTop[0]}, with a fall every single year in between.` },
+];
+const headline = `Malawi health ${U}: children far likelier to survive, almost no doctors, malaria climbing`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Malawi's health: more children survive, but doctors are almost absent"
+  headline={headline}
+  tableTitle={`Malawian health indicators from 1990 to ${U}`}
+  tableSubtitle="Benchmark years only; the full Malawi record downloads as CSV."
+  faq={faq}
+  faqTitle="Malawian health questions"
+  related={[
+    { href: '/country/malawi/', label: 'Malawi in figures' },
+    { href: '/country/malawi/population/', label: 'Malawi population' },
+    { href: '/country/zambia/health/', label: 'Zambia health' },
+    { href: '/country/mozambique/health/', label: 'Mozambique health' },
+    { href: '/country/tanzania/health/', label: 'Tanzania health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">A Malawian child born today is far likelier to see a fifth birthday than in 1990: the inter-agency UN IGME model now records <strong>{u5.text}</strong> under-five deaths in every thousand Malawian births ({U}), against {dec(u90, 1)} back then. Medical staff remain extremely scarce, and malaria cases have edged up again.</Fragment>
+  <div class="story-block prose">
+    <h2>Do more Malawian children reach age five now?</h2>
+    <p>Many more. The {U} under-five rate of {u5.text} is roughly one-fifth of the 1990 level. Maternal deaths followed: {mat.text} women lost per 100,000 live births in Malawi ({mat.year}), the lowest MMEIG figure for Malawi and about a fifth of the {int(m90)} recorded for 1990.</p>
+  </div>
+  <LineChart
+    title="Child mortality under age five in Malawi, from 1990"
+    subtitle={`Inter-agency (UN IGME) mortality estimates, Malawi; the one-year jump to ${dec(v('under5Mortality', 2001), 1)} in 2001 is as published.`}
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How scarce are Malawian doctors and nurses?</h2>
+    <p>Extremely scarce: {doc.text} physicians per thousand people in {doc.year}, so only two of {doc.of} countries report fewer. Nurses and midwives number {nur.text} per thousand, {ordinal(fromBottom(nur))} lowest of {nur.of}. Population totals and births: <a href={path('/country/malawi/population/')}>Malawi population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has malaria in Malawi turned upward again?</h2>
+    <p>Slightly, after years of decline. WHO's incidence estimate rose in each year after 2021, reaching {mal.text} cases in {mal.year} for each thousand residents exposed, {ordinal(fromTop(mal))} heaviest of {mal.of}.</p>
+  </div>
+  <LineChart
+    title="Malawi malaria incidence, cases per thousand exposed"
+    subtitle="WHO incidence estimates for Malawi since 2000."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is undernourishment in Malawi rising?</h2>
+    <p>Yes. FAO's undernourishment estimate reached {und.text} in {und.year}, its worst Malawian reading, which ranks {ordinal(fromTop(und))} among {und.of}; the lowest reading was {pct(undLow[1])} in {undLow[0]}.</p>
+  </div>
+</HealthTopic>

@@ -1,0 +1,105 @@
+---
+// Somalia health (task 177). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand. Somalia has no tobacco series and its doctor and nurse
+// figures end in 2014; the page says so.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/somalia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const und = st('undernour'), u5 = st('u5'), neo = st('neonatal'), mat = st('maternal'), hPc = st('healthPc'), measles = st('measles');
+const doc = st('doctors'), nur = st('nurses'), tb = st('tb');
+const U = u5.year!;
+const undTop = s.undernourishedPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const measTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const m90 = v('maternalMortality', 1990), tb00 = v('tbIncidence', 2000), h22 = v('healthSpendPerCapita', 2022);
+
+assertClaim(fromTop(und) === 1 && Number(und.value) > 50 && undTop[0] === 2010 && s.undernourishedPct.filter(([y]) => y >= 2010).every(([, x]) => x > 50), 'undernourishment highest, over half; series peak 2010, above half every year since');
+assertClaim(fromTop(u5) === 3 && fromTop(neo) === 4 && 1000 / Number(u5.value) < 10, 'under-five third, newborn fourth; more than one in ten');
+assertClaim(fromTop(mat) === 6 && Number(mat.value) / m90 > 0.4 && Number(mat.value) / m90 < 0.42, 'maternal sixth, about two-fifths of 1990');
+assertClaim(fromBottom(hPc) === 3 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && s.healthSpendPerCapita[0][0] === 2013 && Number(hPc.value) > 1.3 * h22, 'health spending per head third lowest, series high since 2013, up over 30% on 2022');
+assertClaim(measTop[0] === 2022 && Number(measles.value) < measTop[1] && measles.year === 2024, 'measles below its 2022 peak');
+assertClaim(doc.year === 2014 && nur.year === 2014 && s.tobaccoPct.length === 0, 'doctor and nurse data end 2014; no tobacco series');
+assertClaim(Number(tb.value) / tb00 > 0.42 && Number(tb.value) / tb00 < 0.44, 'TB about 43% of 2000');
+
+const title = `Somalia Health Statistics ${U}: Hunger, Child Deaths, Mothers, Care | AtlasFigures`;
+const description = `FAO estimates ${und.text} of Somalis were undernourished in ${und.year}: more than in any other country. Deaths before age five stand at ${u5.text} per 1,000 births.`;
+
+const faq = [
+  { q: 'Is Somalia vaccinating more children against measles?', a: `Fewer than in 2022: coverage was ${measles.text} in ${measles.year}, below the series high of ${pct(measTop[1])} reached in ${measTop[0]} (WHO/UNICEF estimates for children aged 12–23 months).` },
+  { q: 'How many doctors and nurses work in Somalia?', a: `The newest Somali workforce data date from ${doc.year}, when there were ${doc.text} doctors per 1,000 people and ${nur.text} nurses and midwives.` },
+  { q: 'Has tuberculosis eased in Somalia?', a: `Yes, although it is still common: WHO estimates ${tb.text} cases per 100,000 for ${tb.year}, down from ${int(tb00)} in 2000.` },
+  { q: 'Why does this page lack a Somali tobacco figure?', a: 'The World Bank files have no Somali tobacco series, so the page shows none instead of guessing.' },
+];
+const headline = `Somalia health ${U}: the world's highest undernourishment, child mortality among the worst, care spending still tiny`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Somalia's health: more than half underfed, many children lost early"
+  headline={headline}
+  tableTitle={`Somali health series in selected years to ${U}`}
+  tableSubtitle="Gaps mark years without data; the CSV keeps all of Somalia's values."
+  faq={faq}
+  faqTitle="Somalia's health: four further answers"
+  related={[
+    { href: '/country/somalia/', label: 'Somalia in figures' },
+    { href: '/country/somalia/population/', label: 'Somalia population' },
+    { href: '/country/ethiopia/health/', label: 'Ethiopia health' },
+    { href: '/country/kenya/health/', label: 'Kenya health' },
+    { href: '/country/yemen/health/', label: 'Yemen health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">More than half of Somalia's people lacked enough food in {und.year}: <strong>{und.text}</strong> on FAO's estimate, more than in any of the other {und.of - 1} countries measured. Roughly one child in ten dies before turning five (<strong>{u5.text}</strong> per 1,000, {U}).</Fragment>
+  <div class="story-block prose">
+    <h2>Does Somalia have the world's highest rate of undernourishment?</h2>
+    <p>In FAO's {und.year} data, yes. The prevalence peaked at {pct(undTop[1])} in {undTop[0]} and has stayed above one-half every year since.</p>
+  </div>
+  <LineChart
+    title="Undernourished share of Somalia's population"
+    subtitle="FAO prevalence of undernourishment, Somalia, 2001 onward."
+    points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
+    format="percent"
+    highlight={und.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>What is the child death rate in Somalia?</h2>
+    <p>Before age five, {u5.text} of every thousand Somali children die ({U}), {ordinal(fromTop(u5))} highest of {u5.of}. Newborns face {neo.text} deaths per thousand in their first 28 days, {ordinal(fromTop(neo))} worst. Population and births: <a href={path('/country/somalia/population/')}>Somalia population page</a>.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are Somali mothers dying less often in childbirth?</h2>
+    <p>Less often than in 1990: in {mat.year}, MMEIG's model put Somalia's maternal mortality ratio at {mat.text}, about two-fifths of its 1990 level ({int(m90)}), but still {ordinal(fromTop(mat))} highest of {mat.of}.</p>
+  </div>
+  <LineChart
+    title="Somalia's maternal mortality ratio from 1990"
+    subtitle="Inter-agency (MMEIG) estimates for Somali women."
+    points={s.maternalMortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={mat.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How much health spending does each Somali receive?</h2>
+    <p>About {hPc.text} in {hPc.year}; only two of {hPc.of} countries spend less, even though that is the highest figure since WHO's Somali series began in 2013.</p>
+  </div>
+</HealthTopic>

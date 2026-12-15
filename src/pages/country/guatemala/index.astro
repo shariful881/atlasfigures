@@ -1,0 +1,71 @@
+---
+// Guatemala country hub (task 177). Every figure comes from the country profile (src/data/profiles/GTM.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles.
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/guatemala.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+
+const pop = st('population', 'population'), migPct = st('population', 'migrantPct');
+const rem = st('trade', 'remit'), remPct = st('trade', 'remitPct'), povNat = st('economy', 'povNat'), gini = st('economy', 'gini');
+const rd = st('education', 'rd'), hom = st('governance', 'homicide'), rev = st('economy', 'revenue');
+const lfpM = st('jobs', 'lfpM'), acct = st('internet', 'account'), gdp = st('economy', 'gdp');
+
+assertClaim(fromTop(rem) === 9 && fromTop(remPct) === 14 && Number(remPct.value) > 20, 'remittances ninth in dollars, 14th by share, over a fifth of GDP');
+assertClaim(fromTop(povNat) === 9 && Number(povNat.value) > 50 && fromTop(gini) === 12, 'national poverty ninth, over half; Gini 12th');
+assertClaim(fromBottom(rd) === 1 && fromTop(hom) === 17 && fromBottom(rev) === 12, 'R&D lowest; homicide 17th; revenue 12th lowest');
+assertClaim(fromTop(lfpM) === 20 && Number(acct.value) < 40 && fromTop(gdp) === 68, "men's participation 20th; accounts under 40%; GDP 68th");
+
+const title = `Guatemala in Figures ${Y}: Migrant Money, Poverty, R&D, Homicide | AtlasFigures`;
+const description = `Guatemalan emigrants' transfers home reached ${rem.text} in ${rem.year}: ninth most worldwide and ${remPct.text} of GDP. ${povNat.text} are below the national poverty line.`;
+
+const faq = [
+  { q: 'How many Guatemalan men work or look for work?', a: `${lfpM.text} of men aged 15+ were working or seeking work in ${lfpM.year}, the ILO's model shows, ${ordinal(fromTop(lfpM))} of ${lfpM.of}.` },
+  { q: 'How many Guatemalan adults have an account?', a: `${acct.text} had an account with a bank, other financial institution or mobile-money provider (${acct.year}, Global Findex).` },
+  { q: "What size is Guatemala's GDP?", a: `Gross domestic product was valued at ${gdp.text} in ${gdp.year} (current dollars), ${ordinal(fromTop(gdp))} of ${gdp.of}.` },
+  { q: 'Do many immigrants live in Guatemala?', a: `Very few: the foreign-born share of residents was ${migPct.text} in ${migPct.year} (UN DESA).` },
+];
+const headline = `Guatemala in figures ${Y}: money from migrants, widespread poverty, almost no research spending`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Guatemala in figures: family money from abroad, deep poverty, a high murder rate"
+  headline={headline}
+  faq={faq}
+  faqTitle="Guatemala FAQ: four short facts"
+  related={[
+    { href: '/country/guatemala/population/', label: 'Guatemala population: live count' },
+    { href: '/country/guatemala/economy/', label: 'Guatemala economy: GDP and remittances' },
+    { href: '/country/guatemala/health/', label: 'Guatemala health: stunting, costs, beds' },
+    { href: '/country/mexico/', label: 'Mexico in figures' },
+    { href: '/country/colombia/', label: 'Colombia data hub' },
+    { href: '/country/united-states/', label: 'United States at a glance' },
+    { href: '/rankings/remittances-by-country/', label: 'Remittances by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">By UN projection, <strong>{people(Number(pop.value))}</strong> Guatemalans live in the country in {Y}. Transfers from relatives working abroad are worth <strong>{remPct.text} of GDP</strong>, and over half the population lives below the national poverty line.</Fragment>
+  <div class="story-block prose">
+    <h2>How much money do Guatemalan migrants send home?</h2>
+    <p>{rem.text} in {rem.year}, ninth largest inflow of {rem.of} recipient countries. Relative to output it is {remPct.text}, {ordinal(fromTop(remPct))} of {remPct.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What share of Guatemala lives in poverty?</h2>
+    <p>{povNat.text} in {povNat.year}, judged by the country's national poverty line: only eight of {povNat.of} countries with such a line report more. Income inequality is high as well: a Gini index of {gini.text}, {ordinal(fromTop(gini))} of {gini.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Guatemalan R&amp;D spending the lowest measured?</h2>
+    <p>Yes: just {rd.text}% of GDP in {rd.year}, the lowest of the {rd.of} countries in UNESCO's recent figures. Government revenue excluding grants was {rev.text} of GDP, {ordinal(fromBottom(rev))} smallest of {rev.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How high is Guatemala's murder rate?</h2>
+    <p>UNODC counts {hom.text} intentional killings for every 100,000 Guatemalans in {hom.year}, {ordinal(fromTop(hom))} of {hom.of}. Population trends: <a href={path('/country/guatemala/population/')}>Guatemala population page</a>.</p>
+  </div>
+</CountryHub>
