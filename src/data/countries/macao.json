@@ -1,0 +1,67 @@
+{
+  "slug": "macao",
+  "name": "Macao",
+  "demonym": "Macanese",
+  "capital": "Special Administrative Region of China",
+  "iso3": "MAC",
+  "code": "mo",
+  "continent": "Asia",
+  "wikipedia": "https://en.wikipedia.org/wiki/Macau",
+  "unName": "China, Macao SAR",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "tableYears": [
+    1950,
+    1952,
+    1955,
+    1960,
+    1963,
+    1964,
+    1965,
+    1970,
+    1972,
+    1973,
+    1974,
+    1980,
+    1990,
+    2000,
+    2010,
+    2020,
+    2026,
+    2029,
+    2030,
+    2031,
+    2032,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-11",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/macao.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (723 thousand), rank, share, growth, density, land area; UN listing China, Macao SAR",
+      "Lowest fertility of all 237 countries and areas (0.70); second-densest after Monaco, more than twice Singapore and Hong Kong; fifth-longest life expectancy in Asia",
+      "Crest 2031, rising every year to 2031 and lower every year after; 2100 under half of today; deaths above births every year from 2030",
+      "Most births in 1950, under half that now; lower every year 1953–1960; largest net inflow 1964, largest net outflow 1973",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 84 of 84 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Neutral wording: UN listing China, Macao SAR; comparisons with countries and areas."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-11",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
