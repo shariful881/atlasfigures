@@ -1,0 +1,98 @@
+---
+// Burundi health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/burundi.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const stunt = st('stunting'), mal = st('malaria'), hPc = st('healthPc'), hGdp = st('healthGdp'), mat = st('maternal');
+const doc = st('doctors'), tb = st('tb'), road = st('road'), u5 = st('u5');
+const U = u5.year!;
+const m90 = v('maternalMortality', 1990), tb00 = v('tbIncidence', 2000);
+const stTop = s.stuntingPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const roadLow = s.roadDeathsPer100k.filter(([y]) => y >= 2014);
+
+assertClaim(fromTop(stunt) === 1 && stunt.year === 2024 && Number(stunt.value) > 50 && stTop[0] === 2000 && Math.min(...s.stuntingPct.map(([, x]) => x)) > 50, 'stunting highest, above half in every survey; survey peak 2000');
+assertClaim(fromTop(mal) === 6 && mal.year === 2024 && fromBottom(hPc) === 8 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && Number(hGdp.value) > 9, 'malaria 6th; spending per head 8th lowest yet a record; share of GDP above 9%');
+assertClaim(fromTop(mat) === 14 && Math.min(...s.maternalMortality.map(([, x]) => x)) === Number(mat.value) && Number(mat.value) / m90 > 0.24 && Number(mat.value) / m90 < 0.27, 'maternal 14th, lowest on record, roughly a quarter of 1990');
+assertClaim(fromBottom(doc) === 6 && s.tbIncidence[0][0] === 2000 && s.tbIncidence.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && Number(tb.value) < tb00 * 0.4, 'doctors 6th lowest; TB down every year since 2000, under two-fifths');
+assertClaim(fromTop(road) === 9 && road.year === 2019 && Math.max(...s.roadDeathsPer100k.map(([, x]) => x)) === Number(road.value) && roadLow.every(([, x], i) => i === 0 || x > roadLow[i - 1][1]) && (s.undernourishedPct ?? []).length === 0, 'road deaths 9th, series high, up every year from 2014; no undernourishment series');
+
+const title = `Burundi Health Data ${U}: Child Stunting, Malaria, Thin Budgets | AtlasFigures`;
+const description = `${stunt.text} of Burundian children under five were stunted in ${stunt.year}: no country with a recent survey has a higher share. Malaria incidence ranks ${ordinal(fromTop(mal))} worldwide.`;
+
+const faq = [
+  { q: 'How few physicians does Burundi have?', a: `Hardly any: ${doc.text} for every 1,000 Burundians in ${doc.year}, which puts Burundi sixth from last of ${doc.of} countries with data.` },
+  { q: 'Is TB in Burundi going down?', a: `It has dropped every single year since 2000, from ${int(tb00)} cases per 100,000 to ${tb.text} in ${tb.year} on WHO estimates.` },
+  { q: 'How many Burundians die on the roads?', a: `WHO estimated ${road.text} road fatalities for each 100,000 Burundians in ${road.year}, ninth highest of ${road.of} and the highest Burundian figure, after rising every year from 2014.` },
+  { q: 'Why is there no hunger figure for Burundi?', a: 'FAO publishes no Burundian undernourishment estimate in the series the World Bank carries, so the page leaves that indicator blank.' },
+];
+const headline = `Burundi health ${U}: the highest child stunting rate, heavy malaria, few doctors`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Burundi's health: more than half of young children stunted"
+  headline={headline}
+  tableTitle={`Burundi's health over time, from 1990 to ${U}`}
+  tableSubtitle="Twelve benchmark years shown; all Burundian years are in the CSV."
+  faq={faq}
+  faqTitle="Burundian health: further answers"
+  related={[
+    { href: '/country/burundi/', label: 'Burundi in figures' },
+    { href: '/country/burundi/population/', label: 'Burundi population' },
+    { href: '/country/rwanda/health/', label: 'Rwanda health' },
+    { href: '/country/tanzania/health/', label: 'Tanzania health' },
+    { href: '/country/dr-congo/health/', label: 'DR Congo health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">More than half of Burundi's young children are stunted: <strong>{stunt.text}</strong> in the {stunt.year} survey, topping all {stunt.of} countries with recent data. Malaria is widespread and spending per person, though a record, remains among the lowest anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>Is child stunting worse in Burundi than anywhere else?</h2>
+    <p>Among countries with a survey in recent years, yes. Burundi's {stunt.year} reading, {stunt.text}, is below the {pct(stTop[1])} measured in {stTop[0]} but still the top of the table; Burundian surveys have never found less than half of under-fives stunted.</p>
+  </div>
+  <LineChart
+    title="Burundi's child stunting rate in each survey"
+    subtitle="Height-for-age below the WHO standard; points are survey years only."
+    points={s.stuntingPct.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={stunt.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is health spending per Burundian among the world's smallest?</h2>
+    <p>It is: {hPc.text} for each Burundian in {hPc.year}, a Burundian record yet eighth smallest among {hPc.of} countries, even though that spending equals {hGdp.text} of GDP. Malaria incidence of {mal.text} per thousand at risk ({mal.year}) ranks sixth of {mal.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has maternal mortality in Burundi fallen?</h2>
+    <p>Yes, to the lowest MMEIG estimate so far: {mat.text} Burundian mothers lost against each 100,000 babies born alive ({mat.year}), roughly a quarter of the {int(m90)} reckoned for 1990, but still fourteenth highest of {mat.of}. Burundi's birth counts and live total: <a href={path('/country/burundi/population/')}>its population page</a>.</p>
+  </div>
+  <LineChart
+    title="Burundi tuberculosis incidence, cases per 100,000"
+    subtitle="WHO estimates from 2000, falling each year."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

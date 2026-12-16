@@ -1,0 +1,83 @@
+---
+// Ecuador country hub (task 178). Every figure comes from the country profile (src/data/profiles/ECU.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the homicide and
+// remittance trends come from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/ecuador.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData, valueIn } from '../../../lib/econ';
+import { countryIndex, countryData, assertClaim, people, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), tfr = st('population', 'fertility');
+const hydro = st('energy', 'hydroShare'), ren = st('energy', 'renShare'), ws = st('energy', 'wsShare'), gen = st('energy', 'gen');
+const hom = st('governance', 'homicide'), gini = st('economy', 'gini'), povNat = st('economy', 'povNat');
+const remit = st('trade', 'remit'), women = st('governance', 'womenParl'), debt = st('economy', 'extDebt'), debtPct = st('economy', 'extDebtPct');
+const cur = st('facts', 'currency');
+
+const h = s.homicideRate, hLow = h.reduce((a, b) => (b[1] < a[1] ? b : a));
+const hAfter = h.filter(([y]) => y >= hLow[0]);
+const h20 = valueIn(h, 2020)!;
+const r = s.remittances.filter(([y]) => y >= 2015), r15 = valueIn(s.remittances, 2015)!;
+const yr = (iso: string) => countryData(iso).years.find((x) => x.year === Y) as any;
+const moreTfr = countryIndex.countries.filter((c) => yr(c.iso3).fertility > yr('ECU').fertility).length;
+
+assertClaim(fromTop(hydro) === 7 && Number(ren.value) > 75 && ren.year === hydro.year && fromBottom(ws) === 8, 'hydro 7th; renewables above three-quarters; wind and solar 8th lowest');
+assertClaim(fromTop(hom) === 5 && hLow[0] === 2017 && hAfter.every(([, x], i) => i === 0 || x > hAfter[i - 1][1]) && hom.year === 2023 && Number(hom.value) / h20 > 5.8 && Number(hom.value) / h20 < 5.9, 'homicide 5th; low in 2017, up every year since; almost six times 2020');
+assertClaim(fromTop(gini) === 7 && povNat.year === gini.year && Number(povNat.value) > 20 && Number(povNat.value) < 25, 'Gini 7th; national poverty between a fifth and a quarter');
+assertClaim(fromTop(remit) === 30 && r.every(([, x], i) => i === 0 || x > r[i - 1][1]) && Number(remit.value) / r15 > 3 && remit.year === 2025, 'remittances 30th, up every year since 2015, over three times 2015');
+assertClaim(fromTop(women) === 14 && fromTop(debt) === 25 && Number(debtPct.value) > 50 && moreTfr === 126 && Number(tfr.value) < 2, 'women MPs 14th; external debt 25th, above half of GNI; 126 places with higher fertility');
+
+const title = `Ecuador in Figures ${Y}: Dam Power, Homicides, Remittances, Debt | AtlasFigures`;
+const description = `Rivers and dams gave Ecuador ${hydro.text} of its electricity in ${hydro.year}. The homicide rate hit ${hom.text} for every 100,000 Ecuadorians (${hom.year}) and remittances ${remit.text}.`;
+
+const faq = [
+  { q: 'How many seats in Ecuador\'s National Assembly do women hold?', a: `${women.text} in ${women.year}. On women's representation Ecuador comes ${ordinal(fromTop(women))} out of ${women.of} national parliaments.` },
+  { q: 'How deep in foreign debt is Ecuador?', a: `${debt.text} owed in ${debt.year}, so Ecuador comes ${ordinal(fromTop(debt))} on the World Bank's list of ${debt.of} debtor economies; set against gross national income that is ${debtPct.text}.` },
+  { q: 'What money do people in Ecuador pay with?', a: `Ecuadorians pay in the ${cur.text}, per Unicode CLDR.` },
+  { q: 'Is Ecuador now below two children per woman?', a: `Yes. UN projections give ${tfr.text} for ${Y}, and ${moreTfr} countries or areas sit higher on fertility.` },
+];
+const headline = `Ecuador in figures ${Y}: hydro-powered grid, a homicide surge, record money from abroad`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Ecuador in figures: river power, a violent turn and family money from abroad"
+  headline={headline}
+  faq={faq}
+  faqTitle="Four more Ecuador questions"
+  related={[
+    { href: '/country/ecuador/population/', label: 'Ecuador population: live count' },
+    { href: '/country/ecuador/economy/', label: 'Ecuador economy: GDP, dollar, trade' },
+    { href: '/country/ecuador/health/', label: 'Ecuador health: children, TB, vaccines' },
+    { href: '/country/peru/', label: 'Peru in figures' },
+    { href: '/country/colombia/', label: 'Colombia at a glance' },
+    { href: '/country/bolivia/', label: 'Bolivia data hub' },
+    { href: '/rankings/remittances-by-country/', label: 'Remittances by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Ecuador should count <strong>{people(Number(pop.value))}</strong> in {Y} (UN projection), a rise of {grow.text} a year. Hydropower runs most of its grid, killings have multiplied since 2020, and transfers from Ecuadorians living abroad keep setting records.</Fragment>
+  <div class="story-block prose">
+    <h2>What keeps the lights on in Ecuador?</h2>
+    <p>Mostly falling water. Ember credits hydro plants with {hydro.text} of the {gen.text} TWh Ecuador produced in {hydro.year}; just six of {hydro.of} power systems lean on dams more heavily. All renewables together supplied {ren.text}, while wind and solar contributed a mere {ws.text}, the {ordinal(fromBottom(ws))} smallest slice among {ws.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has violent crime in Ecuador surged since 2020?</h2>
+    <p>Dramatically. UNODC counts {hom.text} intentional homicides for each 100,000 residents in {hom.year}, a rate that only four of {hom.of} countries exceed, nearly sixfold the 2020 rate ({dec(h20, 1)}). Ecuador's figure bottomed out at {dec(hLow[1], 1)} in {hLow[0]} and has risen annually ever since.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Ecuador have a wide gap between rich and poor?</h2>
+    <p>Yes. Ecuador's Gini coefficient, {gini.text} for {gini.year}, sits {ordinal(fromTop(gini))} among {gini.of} surveyed countries, and {povNat.text} of Ecuadorians counted as poor by the government's own yardstick that year.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is money from Ecuadorians overseas still climbing?</h2>
+    <p>Yes, to a new record: {remit.text} came in from abroad during {remit.year}, the {ordinal(fromTop(remit))} biggest receipt among {remit.of} countries and over triple the 2015 figure, after ten straight annual increases. For the live headcount and age mix, open <a href={path('/country/ecuador/population/')}>Ecuador's population page</a>.</p>
+  </div>
+</CountryHub>

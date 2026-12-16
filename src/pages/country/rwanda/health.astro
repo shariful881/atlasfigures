@@ -1,0 +1,101 @@
+---
+// Rwanda health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/rwanda.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+const lowest = (k: keyof typeof s, x: number) => Math.min(...s[k].map(([, y]) => y)) === x && s[k].filter(([, y]) => y === x).length === 1;
+
+const oop = st('oop'), u5 = st('u5'), mat = st('maternal'), mal = st('malaria'), dia = st('diabetes'), und = st('undernour');
+const tob = st('tobacco'), dpt = st('dpt'), ms = st('measles');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m90 = v('maternalMortality', 1990), t00 = v('tobaccoPct', 2000);
+const oopTop = s.outOfPocketPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const oop17 = s.outOfPocketPct.filter(([y]) => y >= 2017);
+const malTop = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const u96 = s.under5Mortality.filter(([y]) => y >= 1996);
+
+assertClaim(fromBottom(oop) === 7 && lowest('outOfPocketPct', Number(oop.value)) && oop17.every(([, x], i) => i === 0 || x < oop17[i - 1][1]) && oopTop[0] === 2002 && oop.year === 2023, 'out-of-pocket 7th lowest, lowest on record, down every year since 2017; peak 2002');
+assertClaim(lowest('under5Mortality', Number(u5.value)) && u96.every(([, x], i) => i === 0 || x < u96[i - 1][1]) && Number(u5.value) / u90 > 0.24 && Number(u5.value) / u90 < 0.26, 'under-five lowest, down every year since 1996, a quarter of 1990');
+assertClaim(lowest('maternalMortality', Number(mat.value)) && Number(mat.value) < m90 / 5, 'maternal lowest on record, under a fifth of 1990');
+assertClaim(malTop[0] === 2017 && mal.year === 2024 && Number(mal.value) > v('malariaIncidence', 2023) && Number(mal.value) / malTop[1] < 1 / 9 && Number(mal.value) / malTop[1] > 0.1, 'malaria peak 2017, up in 2024, just under a ninth of the peak');
+assertClaim(fromBottom(dia) === 2 && fromTop(und) === 19 && lowest('undernourishedPct', Number(und.value)) && Number(tob.value) < t00 / 4 && Number(dpt.value) >= 95 && Number(ms.value) >= 95 && dpt.year === ms.year, 'diabetes 2nd lowest; undernourishment 19th yet lowest on record; tobacco under a quarter of 2000; DPT and measles at least 95%');
+
+const title = `Rwanda Health Data ${U}: Tiny Patient Costs, Vaccines, Malaria | AtlasFigures`;
+const description = `Direct payments by Rwandan households made up only ${oop.text} of all health outlays in ${oop.year}; just six countries had a smaller share. ${dpt.text} of infants got three DPT doses.`;
+
+const faq = [
+  { q: 'Do few Rwandan adults have diabetes?', a: `Compared with almost everywhere, yes: IDF puts adult prevalence at ${dia.text} for ${dia.year}, the second lowest across ${dia.of} countries.` },
+  { q: 'Do many Rwandans still go hungry?', a: `${und.text} were undernourished in ${und.year}, according to FAO, ${ordinal(fromTop(und))} highest of ${und.of}, although that is the lowest proportion Rwanda has had since the series began.` },
+  { q: 'How far has tobacco use in Rwanda fallen?', a: `Sharply. ${tob.text} of Rwandans aged 15 or more used tobacco in ${tob.year}, under a quarter of WHO's 2000 estimate of ${pct(t00)}.` },
+  { q: 'Are Rwandan mothers safer than they were in 1990?', a: `Much safer on MMEIG estimates, which give ${mat.year} a maternal mortality ratio of ${mat.text}, less than one-fifth of the ${int(m90)} given for 1990.` },
+];
+const headline = `Rwanda health ${U}: almost no out-of-pocket costs, near-universal vaccination, malaria rebound`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Rwanda's health: care that patients barely pay for"
+  headline={headline}
+  tableTitle={`Rwanda health milestones, 1990–${U}`}
+  tableSubtitle="Twelve sample years here; the downloadable CSV has every Rwandan year."
+  faq={faq}
+  faqTitle="Rwandan health: what else to know"
+  related={[
+    { href: '/country/rwanda/', label: 'Rwanda in figures' },
+    { href: '/country/rwanda/population/', label: 'Rwanda population' },
+    { href: '/country/uganda/health/', label: 'Uganda health' },
+    { href: '/country/tanzania/health/', label: 'Tanzania health' },
+    { href: '/country/burundi/health/', label: 'Burundi health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Rwandan patients cover only <strong>{oop.text}</strong> of the nation's health bill directly ({oop.year}), one of the smallest such shares on earth, and almost all infants are vaccinated. Malaria, after a steep fall, edged up again in {mal.year}.</Fragment>
+  <div class="story-block prose">
+    <h2>How little do Rwandans pay directly for health care?</h2>
+    <p>Very little: households' direct share of current health expenditure fell in each year after 2017 and hit {oop.text} in {oop.year}, Rwanda's lowest and seventh lowest of {oop.of}. In {oopTop[0]} the share had been {pct(oopTop[1])}.</p>
+  </div>
+  <LineChart
+    title="What Rwandan households pay directly, as a share of health spending"
+    subtitle="WHO health-accounts data since 2000: the part Rwandan families settle themselves."
+    points={s.outOfPocketPct.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={oop.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Rwandan children surviving longer?</h2>
+    <p>Yes. At {u5.text} for {U}, UN IGME's under-five mortality figure for Rwanda is the lowest yet and about a quarter of the {dec(u90, 1)} of 1990; it has improved every year since 1996. Vaccination is close to universal, with {dpt.text} of Rwandan infants fully covered for DPT in {dpt.year} and {ms.text} given a first measles jab.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is malaria coming back in Rwanda?</h2>
+    <p>It ticked up in {mal.year}. Rwanda's malaria incidence, which WHO had at {dec(v('malariaIncidence', 2023), 1)} for 2023, climbed to {mal.text} per thousand exposed. That is still just under a ninth of the {dec(malTop[1], 1)} WHO estimated for {malTop[0]}. Population figures: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
+  </div>
+  <LineChart
+    title="Rwanda malaria cases per 1,000 at risk since 2000"
+    subtitle="WHO incidence estimates, Rwanda."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

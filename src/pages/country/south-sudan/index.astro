@@ -1,0 +1,79 @@
+---
+// South Sudan country hub (task 178). Every figure comes from the country profile (src/data/profiles/SSD.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the end of the GDP series
+// is read from the generated World Bank data (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/south-sudan.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { countryIndex, countryData, assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), life = st('population', 'lifeExp');
+const elec = st('internet', 'electricity'), net = st('internet', 'internet');
+const povNat = st('economy', 'povNat'), pov = st('economy', 'pov300');
+const gdpPc = st('economy', 'gdpPc'), infl = st('economy', 'inflation'), res = st('economy', 'reserves');
+const comp = st('education', 'priComp'), outSch = st('education', 'outSchool'), water = st('environment', 'waterBasic'), san = st('environment', 'sanBasic');
+const indJobs = st('jobs', 'empInd'), co2pc = st('environment', 'co2pc');
+const yr = (iso: string) => countryData(iso).years.find((x) => x.year === Y) as any;
+const shorter = countryIndex.countries.filter((c) => yr(c.iso3).lifeExpectancy < yr('SSD').lifeExpectancy).length;
+const gdpEnd = s.gdp.at(-1)![0];
+
+assertClaim(fromBottom(elec) === 1 && Number(elec.value) < 6 && fromBottom(net) === 1 && net.year === 2019, 'electricity lowest, under 6%; internet lowest (2019)');
+assertClaim(fromTop(povNat) === 1 && povNat.year === 2016 && fromTop(pov) === 3 && pov.year === 2016 && Number(pov.value) > 75, 'national poverty highest; $3 poverty 3rd, above three in four (2016)');
+assertClaim(gdpEnd === 2015 && gdpPc.year === 2015 && fromTop(infl) === 4 && infl.year === 2024 && fromBottom(res) === 1, 'GDP series ends 2015; inflation 4th (2024); reserves lowest');
+assertClaim(fromBottom(comp) === 1 && comp.year === 2011 && fromTop(outSch) === 10 && fromBottom(water) === 3 && fromBottom(san) === 4 && Number(water.value) < 40 && water.year === san.year, 'primary completion lowest (2011); out of school 10th; basic water 3rd lowest, under two in five; sanitation 4th lowest');
+assertClaim(shorter === 2 && fromBottom(indJobs) === 1 && fromBottom(co2pc) === 18, 'two places with lower life expectancy; industry jobs lowest; CO2 per head 18th lowest');
+
+const title = `South Sudan in Figures ${Y}: Power Access, Poverty, Data Gaps | AtlasFigures`;
+const description = `Electricity reached just ${elec.text} of South Sudanese in ${elec.year}, less than anywhere else the World Bank measures, and the ${povNat.year} survey counted ${povNat.text} as poor.`;
+
+const faq = [
+  { q: 'Is life expectancy in South Sudan among the world\'s shortest?', a: `Yes: ${life.text} years, going by the UN's ${Y} projection; only ${shorter} countries or areas have a lower figure.` },
+  { q: 'Is there much industrial employment in South Sudan?', a: `Very little: ${indJobs.text} of jobs in ${indJobs.year}, by ILO modelled estimates, the lowest industrial share of ${indJobs.of} countries.` },
+  { q: 'Is South Sudan\'s carbon footprint small?', a: `Yes. The Global Carbon Project puts fossil emissions at ${co2pc.text} t for each South Sudanese in ${co2pc.year}, ${ordinal(fromBottom(co2pc))} lowest of ${co2pc.of}.` },
+  { q: 'Do most South Sudanese have toilets and clean water?', a: `No. In ${water.year} ${water.text} used at least a basic water source and ${san.text} basic sanitation, WHO/UNICEF found: third and fourth lowest of ${water.of} and ${san.of} countries respectively.` },
+];
+const headline = `South Sudan in figures ${Y}: almost no electricity, deep poverty, large gaps in the data`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="South Sudan in figures: the least electrified country, with many gaps in the record"
+  headline={headline}
+  faq={faq}
+  faqTitle="South Sudan, further figures"
+  related={[
+    { href: '/country/south-sudan/population/', label: 'South Sudan population: live count' },
+    { href: '/country/south-sudan/health/', label: 'South Sudan health: newborns, TB, roads' },
+    { href: '/country/sudan/', label: 'Sudan in figures' },
+    { href: '/country/uganda/', label: 'Uganda at a glance' },
+    { href: '/country/kenya/', label: 'Kenya data hub' },
+    { href: '/rankings/internet-users-by-country/', label: 'Internet users by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">UN demographers expect South Sudan to number <strong>{people(Number(pop.value))}</strong> during {Y}, an annual gain of {grow.text}. On the indicators that exist, it ranks last for access to electricity, and several key World Bank series stop years ago.</Fragment>
+  <div class="story-block prose">
+    <h2>What share of South Sudan has electricity?</h2>
+    <p>{elec.text} of the population in {elec.year}, the smallest share of {elec.of} countries and territories. Internet use was last measured at {net.text} in {net.year}, also the lowest of {net.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many South Sudanese are counted as poor?</h2>
+    <p>The most recent household survey, from {povNat.year}, found {povNat.text} below the national poverty line, the highest rate of {povNat.of} countries, and {pov.text} below the $3-a-day international line, third highest of {pov.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is there a recent GDP figure for South Sudan?</h2>
+    <p>No. The last South Sudanese year in the World Bank's GDP data is {gdpEnd}, when output per person was {gdpPc.text}; nothing later is published. Other series carry on: South Sudanese prices jumped {infl.text} during {infl.year}, fourth fastest of {infl.of}, and reserves of {res.text} ({res.year}) were the smallest of {res.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do most South Sudanese children complete primary school?</h2>
+    <p>Far from it. The last measured completion rate, {comp.text} in {comp.year}, is the lowest of {comp.of}. In {outSch.year} UNESCO put {outSch.text} primary-age South Sudanese outside any school; only nine of {outSch.of} countries had more. Births, deaths and migration: <a href={path('/country/south-sudan/population/')}>South Sudan population page</a>.</p>
+  </div>
+</CountryHub>

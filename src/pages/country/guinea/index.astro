@@ -1,0 +1,77 @@
+---
+// Guinea country hub (task 178). Every figure comes from the country profile (src/data/profiles/GIN.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; earlier years of the
+// investment and protected-land series come from the generated World Bank data (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/guinea.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData, valueIn } from '../../../lib/econ';
+import { assertClaim, people, pct } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const prot = st('environment', 'protLand'), fdi = st('economy', 'fdiPct'), gdpG = st('economy', 'growth');
+const lit = st('education', 'literacy'), ptr = st('education', 'ptr');
+const hydro = st('energy', 'hydroShare'), elec = st('internet', 'electricity');
+const agri = st('economy', 'agriGdp'), tour = st('trade', 'tourismInc'), tariff = st('trade', 'tariff'), farmland = st('farming', 'agriLand');
+
+assertClaim(fromTop(prot) === 8 && prot.year === 2025 && v('protectedLandPct', 2015) < 31 && Number(prot.value) > 40, 'protected land 8th, above 40%, from under 31% in 2015');
+assertClaim(fromTop(fdi) === 6 && fdi.year === 2025 && v('fdiPctGdp', 2024) < 6 && fromTop(gdpG) === 17, 'FDI 6th, up from under 6% in 2024; growth 17th');
+assertClaim(fromBottom(lit) === 5 && Number(lit.value) < 40 && fromTop(ptr) === 10, 'literacy 5th lowest, under two in five; pupils per teacher 10th');
+assertClaim(fromTop(hydro) === 19 && Number(hydro.value) > 70 && fromBottom(elec) === 20 && Number(elec.value) > 50 && Number(elec.value) < 55, 'hydro 19th, above 70%; electricity 20th lowest, just over half');
+assertClaim(fromTop(agri) === 11 && fromBottom(tour) === 1 && fromTop(tariff) === 21 && fromTop(farmland) === 18, 'agriculture 11th; tourism receipts lowest; tariff 21st; farmland 18th');
+
+const title = `Guinea in Figures ${Y}: Nature Reserves, Investment Surge, Literacy | AtlasFigures`;
+const description = `Guinea shelters ${prot.text} of its land in protected areas, and foreign direct investment was worth ${fdi.text} of its GDP during ${fdi.year}. Just ${lit.text} of Guinean adults are literate.`;
+
+const faq = [
+  { q: 'Is Guinea still a farming economy?', a: `Largely. Guinea's farms, herds, forests and fisheries contributed a ${agri.text} slice of national GDP during ${agri.year} (${ordinal(fromTop(agri))} of ${agri.of}), and agricultural land stretches over ${farmland.text} of the territory, a share exceeded in only 17 of ${farmland.of} countries.` },
+  { q: 'Does tourism bring Guinea any income?', a: `Almost none on record. Receipts of ${tour.text}, logged for ${tour.year}, are Guinea's newest entry and the lowest anywhere among ${tour.of} countries reporting.` },
+  { q: 'Does Guinea tax imports heavily?', a: `Fairly. Guinea applied a trade-weighted mean tariff of ${tariff.text} in ${tariff.year}; 20 of ${tariff.of} countries charged more.` },
+  { q: 'How many Guinean pupils share one primary teacher?', a: `${ptr.text}, according to UNESCO's ${ptr.year} count, a load heavier than in all but nine of ${ptr.of} school systems.` },
+];
+const headline = `Guinea in figures ${Y}: one of the most protected landscapes, an investment surge, low literacy`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Guinea in figures: protected forests, hydropower and a literacy gap"
+  headline={headline}
+  faq={faq}
+  faqTitle="More on Guinea in four answers"
+  related={[
+    { href: '/country/guinea/population/', label: 'Guinea population: live count' },
+    { href: '/country/guinea/economy/', label: 'Guinea economy: GDP and investment' },
+    { href: '/country/guinea/health/', label: 'Guinea health: malaria, mothers, vaccines' },
+    { href: '/country/senegal/', label: 'Senegal in figures' },
+    { href: '/country/mali/', label: 'Mali at a glance' },
+    { href: '/country/cote-divoire/', label: 'Côte d\'Ivoire data hub' },
+    { href: '/rankings/literacy-rate-by-country/', label: 'Literacy rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Under UN projections Guinea reaches <strong>{people(Number(pop.value))}</strong> people in {Y}, increasing {grow.text} per year. It protects an exceptional share of its land, drew a wave of foreign investment in {fdi.year} and makes most of its electricity from water, yet fewer than two adults in five can read.</Fragment>
+  <div class="story-block prose">
+    <h2>How much of Guinea's territory is a protected area?</h2>
+    <p>{prot.text} in {prot.year}. On that measure, taken from the World Database on Protected Areas, only seven of {prot.of} countries or territories set aside more. A decade before, in 2015, the Guinean figure was {pct(v('protectedLandPct', 2015))}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Did foreign investment into Guinea jump in {fdi.year}?</h2>
+    <p>Sharply. Direct investment from abroad, net, was equivalent to {fdi.text} of Guinean output, against {pct(v('fdiPctGdp', 2024))} a year earlier, putting Guinea {ordinal(fromTop(fdi))} worldwide among {fdi.of}. The economy itself expanded {gdpG.text}, the {ordinal(fromTop(gdpG))} quickest pace of {gdpG.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How many Guinean adults can read and write?</h2>
+    <p>Fewer than two in five: UNESCO's {lit.year} estimate is {lit.text} for people 15 and over, a rate lower than in all but four of the {lit.of} countries it covers.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do dams supply most of Guinea's power?</h2>
+    <p>Mostly. Ember credits dams with {hydro.text} of the power Guinea generated in {hydro.year}, {ordinal(fromTop(hydro))} of {hydro.of} on reliance on hydro. Yet barely more than half of Guineans, {elec.text}, have electricity at all ({ordinal(fromBottom(elec))} from the bottom of {elec.of}). For births and ages see the <a href={path('/country/guinea/population/')}>Guinea population page</a>.</p>
+  </div>
+</CountryHub>

@@ -1,0 +1,81 @@
+---
+// Burundi country hub (task 178). Every figure comes from the country profile (src/data/profiles/BDI.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the inflation record
+// comes from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/burundi.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { highestSince } from '../../../lib/claims';
+import { countryIndex, countryData, assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), tfr = st('population', 'fertility'), age = st('population', 'medianAge');
+const gdpPc = st('economy', 'gdpPc'), ppp = st('economy', 'gdpPpp'), gniPc = st('economy', 'gniPc');
+const agriJobs = st('jobs', 'empAgri'), srvJobs = st('jobs', 'empSrv'), indJobs = st('jobs', 'empInd');
+const elec = st('internet', 'electricity'), net = st('internet', 'internet'), co2pc = st('environment', 'co2pc');
+const infl = st('economy', 'inflation'), pov = st('economy', 'pov300'), sav = st('economy', 'savings'), res = st('economy', 'reserves');
+const yr = (iso: string) => countryData(iso).years.find((x) => x.year === Y) as any;
+const all = countryIndex.countries;
+const moreTfr = all.filter((c) => yr(c.iso3).fertility > yr('BDI').fertility).length;
+const younger = all.filter((c) => yr(c.iso3).medianAge < yr('BDI').medianAge).length;
+
+assertClaim(fromBottom(gdpPc) === 1 && fromBottom(ppp) === 1 && fromBottom(gniPc) === 1, 'GDP per head, PPP and GNI per head all lowest');
+assertClaim(fromTop(agriJobs) === 1 && fromBottom(srvJobs) === 1 && fromBottom(indJobs) === 2 && Number(agriJobs.value) > 85, 'farm jobs highest above 85%; services lowest; industry second lowest');
+assertClaim(fromBottom(elec) === 5 && fromBottom(net) === 2 && fromBottom(co2pc) === 2 && Number(elec.value) > 20 && Number(elec.value) < 21, 'electricity 5th lowest, about a fifth; internet 2nd lowest; CO2 per head 2nd lowest');
+assertClaim(fromTop(infl) === 7 && infl.year === 2025 && highestSince(s.inflationPct, 2025) === 1979 && fromTop(pov) === 5 && Number(pov.value) > 74 && Number(pov.value) < 75, 'inflation 7th, highest since 1979; $3 poverty 5th, about three in four');
+assertClaim(moreTfr === 7 && younger === 7 && fromTop(sav) === 6 && fromBottom(res) === 3, 'seven places with higher fertility, seven younger; savings 6th; reserves 3rd lowest');
+
+const title = `Burundi in Figures ${Y}: Lowest Incomes, Farm Jobs, Dark Homes | AtlasFigures`;
+const description = `At ${gdpPc.text} a head (${gdpPc.year}), Burundi's GDP is the smallest per person in World Bank data. ${agriJobs.text} of workers farm and ${elec.text} of people have electricity.`;
+
+const faq = [
+  { q: 'Are Burundians among the youngest people anywhere?', a: `They are. The UN's ${Y} projection puts the median Burundian at ${age.text} years old, with only ${younger} countries or areas younger, and ${tfr.text} births per woman, a level just ${moreTfr} exceed.` },
+  { q: 'How much does Burundi save?', a: `Gross domestic savings were ${sav.text} of GDP in ${sav.year}, a ratio sixth highest of ${sav.of} economies.` },
+  { q: 'How large are Burundi\'s foreign-exchange reserves?', a: `The latest figure is ${res.text} for ${res.year}; just two of ${res.of} economies held less.` },
+  { q: 'Is extreme poverty the norm in Burundi?', a: `For around three in four, yes: ${pov.text} of Burundians fell under $3 a day when last surveyed (${pov.year}), a rate topped by only four of ${pov.of} countries.` },
+];
+const headline = `Burundi in figures ${Y}: the world's lowest income per person, a farming workforce, little power`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Burundi in figures: the lowest incomes measured, almost everyone on the land"
+  headline={headline}
+  faq={faq}
+  faqTitle="Burundi in four more numbers"
+  related={[
+    { href: '/country/burundi/population/', label: 'Burundi population: live count' },
+    { href: '/country/burundi/economy/', label: 'Burundi economy: GDP and prices' },
+    { href: '/country/burundi/health/', label: 'Burundi health: stunting, malaria, mothers' },
+    { href: '/country/rwanda/', label: 'Rwanda in figures' },
+    { href: '/country/tanzania/', label: 'Tanzania at a glance' },
+    { href: '/country/dr-congo/', label: 'DR Congo data hub' },
+    { href: '/rankings/gdp-per-capita-by-country/', label: 'GDP per capita by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer"><strong>{people(Number(pop.value))}</strong> people: that is Burundi's UN-projected population for {Y}, and it expands {grow.text} every year. No country in the World Bank's data produces less per inhabitant, and most Burundians still work the land.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Burundi the poorest country by income per person?</h2>
+    <p>On the World Bank's measures, yes. In {gdpPc.year} gross domestic product per Burundian reached just {gdpPc.text}, last of {gdpPc.of}; adjusted for prices it was {ppp.text}, again bottom of {ppp.of}, and gross national income per person, {gniPc.text}, also ranks last.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What do most Burundians do for a living?</h2>
+    <p>They farm. For {agriJobs.year} the ILO estimates that agriculture provides {agriJobs.text} of Burundian jobs, a higher share than anywhere else among {agriJobs.of}. Services employ {srvJobs.text}, the smallest share recorded, and industry {indJobs.text}, the second smallest.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are Burundian homes connected to power and the web?</h2>
+    <p>Few are. About one in five has power at home ({elec.text}, {elec.year}), {ordinal(fromBottom(elec))} lowest of {elec.of}; internet use is {net.text}, with only one country lower among {net.of}. Fossil CO₂ per Burundian is {co2pc.text} t ({co2pc.year}), second smallest of {co2pc.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Did prices in Burundi rise sharply in {infl.year}?</h2>
+    <p>Yes: consumer inflation reached {infl.text}, seventh highest of {infl.of} economies and Burundi's steepest since 1979. The <a href={path('/country/burundi/population/')}>Burundi population page</a> follows births, deaths and the age structure.</p>
+  </div>
+</CountryHub>

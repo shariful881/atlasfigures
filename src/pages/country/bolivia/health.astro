@@ -1,0 +1,104 @@
+---
+// Bolivia health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/bolivia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+const up = (a: [number, number][]) => a.every(([, x], i) => i === 0 || x > a[i - 1][1]);
+const down = (a: [number, number][]) => a.every(([, x], i) => i === 0 || x < a[i - 1][1]);
+const from = (k: keyof typeof s, y0: number) => s[k].filter(([y]) => y >= y0);
+
+const dpt = st('dpt'), ms = st('measles'), und = st('undernour'), tb = st('tb'), hPc = st('healthPc'), oop = st('oop');
+const u5 = st('u5'), tob = st('tobacco');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), t00 = v('tobaccoPct', 2000);
+const dptTop = s.dptVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const msTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const undLow = s.undernourishedPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const tbLow = s.tbIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+const hPcTop = s.healthSpendPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(dpt.year === 2024 && down(from('dptVaccPct', 2021)) && dptTop[0] === 2011 && s.dptVaccPct.filter(([, x]) => x === dptTop[1]).length === 1 && JSON.stringify(s.measlesVaccPct.filter(([, x]) => x === msTop[1]).map(([y]) => y)) === '[2003,2011]' && Number(ms.value) < msTop[1], 'DPT down every year since 2021, peak 2011 only; measles best in 2003 and 2011');
+assertClaim(fromTop(und) === 26 && undLow[0] === 2019 && up(from('undernourishedPct', 2019)) && und.year === 2024, 'undernourishment 26th, up every year since its 2019 low');
+assertClaim(tbLow[0] === 2020 && up(from('tbIncidence', 2020)) && tb.year === 2024, 'TB low 2020, up every year since');
+assertClaim(hPcTop[0] === 2021 && down(from('healthSpendPerCapita', 2021)) && up(from('outOfPocketPct', 2020)) && Math.min(...s.outOfPocketPct.map(([, x]) => x)) === v('outOfPocketPct', 2020), 'spending per head down every year since its 2021 peak; out-of-pocket up every year since its 2020 low');
+assertClaim(down(s.under5Mortality) && Number(u5.value) < u90 / 7 && Number(tob.value) / t00 > 0.4 && Number(tob.value) / t00 < 0.42, 'under-five down every year, under a seventh of 1990; tobacco about two-fifths of 2000');
+
+const title = `Bolivia Health Data ${U}: Vaccine Coverage Slump, Rising Hunger, TB | AtlasFigures`;
+const description = `Three-dose DPT coverage of Bolivian babies sank to ${dpt.text} in ${dpt.year}, lower in each year after 2021. Undernourishment has climbed annually since 2019 to ${und.text}.`;
+
+const faq = [
+  { q: 'Is TB increasing in Bolivia?', a: `Yes, each year since ${tbLow[0]}: WHO's Bolivian incidence estimate went up from ${int(tbLow[1])} to ${tb.text} per 100,000 people by ${tb.year}.` },
+  { q: 'Has health spending per Bolivian dropped?', a: `In dollars, yes. From ${dec(hPcTop[1], 0)} US dollars a head in ${hPcTop[0]}, the high point, it slid each year to ${hPc.text} by ${hPc.year}; the households' own share, ${oop.text}, has risen each year after 2020.` },
+  { q: 'Are Bolivian children surviving early childhood better?', a: `Steadily: UN IGME's under-five rate has not risen once in its Bolivian series back to 1960, and by ${U} it was down to ${u5.text} per 1,000 births, under a seventh of the ${dec(u90, 1)} of 1990.` },
+  { q: 'Is tobacco less popular in Bolivia than it was?', a: `Yes: ${tob.text} of those 15 and older in ${tob.year}, WHO estimates, roughly two-fifths of the ${pct(t00)} it gave for 2000.` },
+];
+const headline = `Bolivia health ${U}: childhood vaccination down to ${dpt.text}, hunger and TB on the rise`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Bolivia's health: vaccination and nutrition going backwards"
+  headline={headline}
+  tableTitle={`Bolivia, selected health indicators 1990–${U}`}
+  tableSubtitle="Benchmark years only; Bolivia's complete annual record is in the CSV."
+  faq={faq}
+  faqTitle="Bolivia: health FAQ"
+  related={[
+    { href: '/country/bolivia/', label: 'Bolivia in figures' },
+    { href: '/country/bolivia/population/', label: 'Bolivia population' },
+    { href: '/country/peru/health/', label: 'Peru health' },
+    { href: '/country/argentina/health/', label: 'Argentina health' },
+    { href: '/country/chile/health/', label: 'Chile health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Childhood immunisation in Bolivia has been sliding: <strong>{dpt.text}</strong> of Bolivian babies were fully protected with three DPT doses in {dpt.year}, against {pct(dptTop[1])} in {dptTop[0]}. Undernourishment and tuberculosis are both rising again, even as child deaths keep falling.</Fragment>
+  <div class="story-block prose">
+    <h2>How far has Bolivia's vaccination coverage dropped?</h2>
+    <p>A long way. On WHO–UNICEF figures, three-dose DPT coverage has shrunk year after year from 2021 and now sits {int(dptTop[1] - Number(dpt.value))} points under its {dptTop[0]} peak; first-dose measles coverage, {ms.text}, trails the {pct(msTop[1])} achieved in 2003 and again in 2011.</p>
+  </div>
+  <LineChart
+    title="Bolivian infants with three DPT doses since 1990"
+    subtitle="Coverage among children 12–23 months old, WHO–UNICEF estimates for Bolivia."
+    points={s.dptVaccPct.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={dpt.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is hunger in Bolivia getting worse?</h2>
+    <p>On FAO estimates, yes. From a low of {pct(undLow[1])} in {undLow[0]}, the undernourished share has risen without a pause to {und.text} in {und.year}, {ordinal(fromTop(und))} highest of {und.of}.</p>
+  </div>
+  <LineChart
+    title="Undernourished share of Bolivia's population, 2001 onward"
+    subtitle="FAO prevalence of undernourishment as published for Bolivia."
+    points={s.undernourishedPct.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={und.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are Bolivians paying more for their own care?</h2>
+    <p>A growing share of it. Bolivian households paid {oop.text} of current health spending directly in {oop.year}, up every year from the 2020 low, while total spending per person has fallen each year since {hPcTop[0]}. For headcounts, go to the <a href={path('/country/bolivia/population/')}>Bolivia population page</a>.</p>
+  </div>
+</HealthTopic>
