@@ -16,6 +16,7 @@ assert max(R, key=B) == 1962 and all(B(yr) > B(y) for yr in S(1950, y - 1))
 assert all(D(yr) > B(yr) for yr in S(2027, 2100)) and all(B(yr) >= D(yr) for yr in S(1950, y))
 assert all(NM(yr) < 0 for yr in S(2018, 2100)) and NM(2017) > 0 and min(R, key=NM) == 2022 and max(R, key=NM) == 2017
 lost = P(I, 1999) - P(I, y)
+assert [yr for yr in S(2000, 2018) if P(I, yr) > P(I, yr - 1)] == [2007, 2008, 2009, 2011, 2012, 2016, 2017, 2018]
 exp = exp_base(I, y, U) | {'population (millions)': th(P(I, y)), 'kf ratio': f"Men per 100 women {sr}", 'ans': f"some {th(lost)} under its 1999 high, and half of them are older than {f(I, y, 'MedianAgePop'):.1f}",
  'pk': f"{c(P(I, 1999))} in 1999 versus {c(P(I, y))} this year", 'p2100': f"decline on to {th(P(I, 2100))} by 2100", 'med': f"midpoint age of {f(I, y, 'MedianAgePop'):.1f}, against {f(I, 1950, 'MedianAgePop'):.1f} in 1950",
  'b': f"from {c(B(1962))} in 1962, the busiest year, to {c(B(y))} in 2026", 'sr': f"give {sr} as the count of males per 100 females", 'le': f"Life expectancy, {f(I, y, 'LEx'):.1f} years, ranks third in the Caribbean",

@@ -45,14 +45,14 @@
       "Population (405 thousand), rank, share, growth, density, land area",
       "Fertility 1.36, 36th-lowest of 237, under 2.1 every year since 2000 (4.52 in 1950); 91.1 males per 100 females",
       "Net gains every year from 1954 except 2020 (exactly zero); losses 1950–1952, zero 1953; largest gain 1968",
-      "Deaths above births in 2021 and every year from 2035; births peak 1992, 2026 lowest since 1959; peak 2050",
+      "Deaths above births in 2021 and every year from 2035; births peak 1992, 2026 lowest since 1959; peak 2050; 2050 projection about five times 1950 (5.08)",
       "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
     ],
     "against": [
       "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 81 of 81 checks match",
       "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
     ],
-    "result": "All figures match. Counts only; no causes given."
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught: Belize migration phases incomplete, Bahamas/Iceland multiples, growth-rank ties at one decimal, Guadeloupe 'shrinking since 1999', and 2024–2026 projection years called estimates; all fixed."
   },
   "changelog": [
     {

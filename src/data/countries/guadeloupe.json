@@ -45,7 +45,7 @@
     "what": [
       "UN entry 'Guadeloupe' (Caribbean) described neutrally as a separate entry / country or area; no status claims",
       "Population (372 thousand), rank, share, growth, density, land area",
-      "Peak 1999; smaller than the year before in every year 2019–2100; 82.4 males per 100 females, second-lowest of 237 after Hong Kong; median age 10th of 237, second in the Caribbean after Martinique",
+      "Peak 1999; smaller than the year before in every year 2019–2100; 82.4 males per 100 females, second-lowest of 237 after Hong Kong; median age 10th of 237, second in the Caribbean after Martinique; population rose in 2007–2009, 2011–2012 and 2016–2018, so 'falling' is stated only from 2019",
       "Births peak 1962, 2026 fewest since 1950; deaths above births every year from 2027; net losses every year 2018–2100, largest 2022; largest gain 2017",
       "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
     ],
@@ -53,7 +53,7 @@
       "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 83 of 83 checks match",
       "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
     ],
-    "result": "All figures match. Counts only; no causes given."
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught: Belize migration phases incomplete, Bahamas/Iceland multiples, growth-rank ties at one decimal, Guadeloupe 'shrinking since 1999', and 2024–2026 projection years called estimates; all fixed."
   },
   "changelog": [
     {

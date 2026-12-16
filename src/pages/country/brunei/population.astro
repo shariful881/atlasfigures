@@ -32,6 +32,7 @@ const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
 const sr = (d: any) => (at(d).male / at(d).female) * 100;
 const ratio = sr({ years: un.years });
 
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && !y[2023].projection && y[2024].projection, 'estimates end 2023; 2024 onward projection');
 const times = c.population / y[1950].population;
 assertClaim(times > 9.5 && times < 10, 'close to ten times 1950');
 const sea = wpp.filter((d: any) => d.subregion === un.subregion);
@@ -55,7 +56,7 @@ assertClaim(seaU.slice(0, 3).join() === 'SGP,MYS,BRN', 'third most urban in Sout
 assertClaim(c.urbanPct! > 74.5 && c.urbanPct! < 75.5, 'three-quarters urban');
 
 const title = `Brunei Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Nearly Tenfold Since 1950, More Men Than Women | AtlasFigures`;
-const description = `Brunei's ${CURRENT_YEAR} total is ${thou(c.population)} on UN estimates, almost ten times its 1950 figure, with men and boys ahead of women and girls ${dec(ratio, 1)} to 100, South-Eastern Asia's widest gap.`;
+const description = `Brunei's ${CURRENT_YEAR} total is ${thou(c.population)} in the UN projection, almost ten times its 1950 figure, with men and boys ahead of women and girls ${dec(ratio, 1)} to 100, South-Eastern Asia's widest gap.`;
 
 const factGroups = [
   { title: 'People', facts: [
@@ -89,7 +90,7 @@ const rows = displayRows(un.years, brn.tableYears);
 const faq = [
   { q: 'How many people did Brunei have in 1950?', a: `${int(y[1950].population)} at mid-year, the UN reconstructs; the ${CURRENT_YEAR} figure of ${int(c.population)} is close to ten times that.` },
   { q: 'Which Southeast Asian nation has the most males relative to females?', a: `Brunei, at ${dec(ratio, 1)} per 100. Among all 237 UN entries it sits 12th. The UN publishes the ratio without explaining it.` },
-  { q: 'Did migration into Brunei stop after 2020?', a: `Brunei's UN migration balance sits at precisely zero for 2021 through 2025; it turns slightly positive in ${CURRENT_YEAR} (${int(nm(CURRENT_YEAR))}) and stays above zero in the projection. The peak inflow, ${int(inTop.netMigrants)}, was in 2009.` },
+  { q: 'Did migration into Brunei stop after 2020?', a: `Brunei's UN migration balance sits at precisely zero for 2021 through 2025 (estimates to 2023, projections after); it turns slightly positive in ${CURRENT_YEAR} (${int(nm(CURRENT_YEAR))}) and stays above zero in the projection. The peak inflow, ${int(inTop.netMigrants)}, was in 2009.` },
   { q: 'Which year saw the largest number of births in Brunei?', a: `1991, with ${int(bTop.births)} births. For ${CURRENT_YEAR} the UN puts births at ${int(c.births)}, with ${dec(c.fertility, 2)} children per woman (1950: ${dec(y[1950].fertility, 2)}).` },
   { q: 'When is the Bruneian total expected to top out?', a: `In 2055, at ${int(peak.population)} on the UN projection; from 2053 every year brings more deaths than births.` },
 ];
@@ -129,7 +130,7 @@ const schema = countrySchema({
           note={`Built on the UN World Population Prospects 2024 mid-${CURRENT_YEAR} level, roughly ${int(c.change / 365)} more each day`}
         />
         <p class="answer">
-          The UN counts <strong>{thou(c.population)}</strong> Bruneians in {CURRENT_YEAR}, nearly ten times the 1950 level, while males lead females <strong>{dec(ratio, 1)}</strong> to 100, a wider margin than in any other South-Eastern Asian entry.
+          The UN projects <strong>{thou(c.population)}</strong> Bruneians for {CURRENT_YEAR}, nearly ten times the 1950 level, while males lead females <strong>{dec(ratio, 1)}</strong> to 100, a wider margin than in any other South-Eastern Asian entry.
         </p>
         <div class="dates"><span>Updated <time datetime={brn.updated}>{longDate(brn.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
         <KeyFacts variant="mobile" country="Brunei" code="bn" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
@@ -164,7 +165,7 @@ const schema = countrySchema({
 
         <div class="story-block prose">
           <h2>What happened to Brunei's net migration in the 2020s?</h2>
-          <p>It flattened to exactly zero. Net arrivals were positive in each year of the UN series except 1970 and 1971 up to 2020, topping out at {int(inTop.netMigrants)} in 2009; for 2021–2025 the UN records zero, and from {CURRENT_YEAR} small inflows resume.</p>
+          <p>It flattened to exactly zero. Net arrivals were positive in each year of the UN series except 1970 and 1971 up to 2020, topping out at {int(inTop.netMigrants)} in 2009; the UN shows zero for 2021–2023 (estimates) and keeps it there for 2024–2025 (projection), with small inflows projected from {CURRENT_YEAR}.</p>
         </div>
 
         <div class="story-block prose">

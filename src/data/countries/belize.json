@@ -46,7 +46,7 @@
     "what": [
       "Population (429 thousand), rank, share, growth, density, land area",
       "Least dense of 8 Central American countries; lowest urban share in Central America (41.4%), 54.9% in 1950, under half every year 1984–2050; third-fastest growth in Central America; most males per 100 females in Central America",
-      "Net losses every year 1950–1964 and 1969–1994, largest loss 1974, largest gain 2022",
+      "Net migration sign phases 1950–2100 exactly: losses 1950–1964, 1969–1994, 2019, 2021, 2038–2047, 2049–2100; gains 1965–1968, 1995–2018, 2020, 2022–2037, 2048; largest loss 1974, largest gain 2022; growth 1.33% third after Honduras and Guatemala, narrowly ahead of Nicaragua (both 1.3% rounded)",
       "Most births of any year 1950–2100 in 2018; fertility 6.69 in 1950, under 2.1 every year since 2020; peak 2063; deaths above births every year from 2064; about six times the 1950 total",
       "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
     ],
@@ -54,7 +54,7 @@
       "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 83 of 83 checks match",
       "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
     ],
-    "result": "All figures match. Counts only; no causes given."
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught: Belize migration phases incomplete, Bahamas/Iceland multiples, growth-rank ties at one decimal, Guadeloupe 'shrinking since 1999', and 2024–2026 projection years called estimates; all fixed."
   },
   "changelog": [
     {

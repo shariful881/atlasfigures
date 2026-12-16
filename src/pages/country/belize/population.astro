@@ -37,11 +37,15 @@ assertClaim(ca.length === 8, 'eight Central American entries');
 const by = (k: (d: any) => number) => [...ca].sort((a: any, b: any) => k(b) - k(a)).map((d: any) => d.iso3);
 assertClaim(by((d) => at(d).densityPerKm2).at(-1) === 'BLZ' && by((d) => at(d).densityPerKm2)[0] === 'SLV', 'least dense in Central America, El Salvador densest');
 assertClaim(by((d) => at(d).urbanPct).at(-1) === 'BLZ', 'least urban in Central America');
-assertClaim(by((d) => at(d).growthRatePct).slice(0, 3).join() === 'HND,GTM,BLZ', 'third-fastest growth');
+assertClaim(by((d) => at(d).growthRatePct).slice(0, 4).join() === 'HND,GTM,BLZ,NIC' && pct(c.growthRatePct) === pct(at(wpp.find((d: any) => d.iso3 === 'NIC')).growthRatePct), 'third-fastest growth, just ahead of Nicaragua, which rounds to the same');
 assertClaim(by(sr)[0] === 'BLZ', 'most males per female in Central America');
 assertClaim(y[1950].urbanPct! > 50 && span(1984, 2050).every((n) => y[n].urbanPct! < 50) && y[1983].urbanPct! >= 50, 'urban share under half from 1984');
 const nm = (n: number) => y[n].netMigrants;
-assertClaim(span(1950, 1964).every((n) => nm(n) < 0) && span(1965, 1968).every((n) => nm(n) > 0) && span(1969, 1994).every((n) => nm(n) < 0) && span(1995, 2018).every((n) => nm(n) > 0), 'migration phases to 2018');
+// Sign of net migration as runs: exactly the phases the story and FAQ list.
+const runs: string[] = [];
+for (const r of un.years) { const s = r.netMigrants > 0 ? '+' : r.netMigrants < 0 ? '-' : '0'; const last = runs.at(-1); if (last && last[0] === s) runs[runs.length - 1] = `${last.split(':')[0]}:${r.year}`; else runs.push(`${s}${r.year}:${r.year}`); }
+assertClaim(runs.join() === '-1950:1964,+1965:1968,-1969:1994,+1995:2018,-2019:2019,+2020:2020,-2021:2021,+2022:2037,-2038:2047,+2048:2048,-2049:2100', 'migration sign phases 1950–2100');
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection, '2026 is a projection year');
 const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
 const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
 assertClaim(outTop.year === 1974 && inTop.year === 2022, 'largest loss 1974, largest gain 2022');
@@ -55,7 +59,7 @@ const times = c.population / y[1950].population;
 assertClaim(times > 6 && times < 6.5, 'over six times 1950');
 
 const title = `Belize Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Sparsest in Central America, Mostly Rural | AtlasFigures`;
-const description = `Belize, ${CURRENT_YEAR}: a UN-estimated ${thou(c.population)}, about ${int(c.densityPerKm2)} per km². No Central American neighbour is as thinly settled, and only ${pct(c.urbanPct!)} are urban.`;
+const description = `Belize, ${CURRENT_YEAR}: a UN-projected ${thou(c.population)}, about ${int(c.densityPerKm2)} per km². No Central American neighbour is as thinly settled, and only ${pct(c.urbanPct!)} are urban.`;
 
 const factGroups = [
   { title: 'People', facts: [
@@ -88,7 +92,7 @@ const rows = displayRows(un.years, blz.tableYears);
 const faq = [
   { q: 'Is Belize the least crowded nation of Central America?', a: `Yes. About ${int(c.densityPerKm2)} residents share each km², fewer than in any of the other seven Central American countries the UN lists.` },
   { q: 'Is the Belizean population mainly rural?', a: `Largely, yes: just ${pct(c.urbanPct!)} qualify as urban under Belizean criteria, the smallest proportion in Central America. In 1950 the figure stood at ${pct(y[1950].urbanPct!)}.` },
-  { q: 'Did Belize lose people to emigration in the past?', a: `Yes, on balance in every year 1950–1964 and 1969–1994, the steepest in 1974 (${int(Math.abs(outTop.netMigrants))} net). The UN does not record motives.` },
+  { q: 'Did Belize lose people to emigration in the past?', a: `Yes, on balance in every year 1950–1964 and 1969–1994 and again in 2019 and 2021, the steepest in 1974 (${int(Math.abs(outTop.netMigrants))} net). The UN projection also has small net losses in every year 2038–2047 and from 2049 on. The UN does not record motives.` },
   { q: 'Which year brought Belize its biggest migration gain?', a: `2022, at ${int(inTop.netMigrants)} net arrivals; for ${CURRENT_YEAR} the UN shows ${int(nm(CURRENT_YEAR))}.` },
   { q: 'Will Belize ever start shrinking?', a: `The UN projection tops out in 2063 at ${int(peak.population)}, and from 2064 deaths exceed births each year; 2100 is put at ${int(y[2100].population)}.` },
 ];
@@ -162,13 +166,13 @@ const schema = countrySchema({
         </div>
 
         <div class="story-block prose">
-          <h2>When did Belize turn from net emigration to net immigration?</h2>
-          <p>Twice. Departures led in 1950–1964, arrivals briefly in 1965–1968, departures again across 1969–1994 (largest {int(Math.abs(outTop.netMigrants))} in 1974), then a positive balance throughout 1995–2018. The record net gain came in 2022: {int(inTop.netMigrants)}.</p>
+          <h2>How often has Belize's migration balance changed sign?</h2>
+          <p>Many times. Departures led in 1950–1964 and again across 1969–1994 (largest {int(Math.abs(outTop.netMigrants))} in 1974), with arrivals in 1965–1968 and 1995–2018. The turn of the 2020s flipped year by year: {int(nm(2019))} in 2019, +{int(nm(2020))} in 2020, {int(nm(2021))} in 2021, then the record gain of {int(inTop.netMigrants)} in 2022. The UN projection keeps net inflows to 2037, then small net outflows in 2038–2047 and in every year from 2049, 2048 being the lone positive year between.</p>
         </div>
 
         <div class="story-block prose">
           <h2>Is Belize still among the faster-growing places nearby?</h2>
-          <p>Third in Central America at {pct(c.growthRatePct)} a year, after Honduras and Guatemala, with a total that has multiplied more than sixfold from {int(y[1950].population)} in 1950. Belize also has the region's highest male-to-female ratio. The busiest maternity year was 2018, with {int(bTop.births)} births; fertility, {dec(y[1950].fertility, 2)} in 1950, has been under 2.1 since 2020; the {CURRENT_YEAR} value is {dec(c.fertility, 2)}. Projected numbers crest at {thou(peak.population)} in 2063.</p>
+          <p>Third in Central America at {pct(c.growthRatePct)} a year, after Honduras and Guatemala and just ahead of Nicaragua, which also rounds to {pct(c.growthRatePct)}, with a total that has multiplied more than sixfold from {int(y[1950].population)} in 1950. Belize also has the region's highest male-to-female ratio. The busiest maternity year was 2018, with {int(bTop.births)} births; fertility, {dec(y[1950].fertility, 2)} in 1950, has been under 2.1 since 2020; the {CURRENT_YEAR} value is {dec(c.fertility, 2)}. Projected numbers crest at {thou(peak.population)} in 2063.</p>
         </div>
         <RelatedPages iso3={blz.iso3} name={blz.name} />
       </section>
