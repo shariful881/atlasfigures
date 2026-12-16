@@ -1,0 +1,217 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import brn from '../../../data/countries/brunei.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: close to ten times the 1950 headcount;
+// 112.9 males per 100 females, the highest ratio in South-Eastern Asia (12th of 237); net migration positive
+// 1950–1969 and 1972–2020, negative 1970–1971, exactly zero 2021–2025, positive again from 2026; births peaked
+// in 1991; fertility under 2.1 since 2005; deaths above births from 2053; projected high in 2055.
+const PAGE = '/country/brunei/population/';
+const un = countryData(brn.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (brn.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const sr = (d: any) => (at(d).male / at(d).female) * 100;
+const ratio = sr({ years: un.years });
+
+const times = c.population / y[1950].population;
+assertClaim(times > 9.5 && times < 10, 'close to ten times 1950');
+const sea = wpp.filter((d: any) => d.subregion === un.subregion);
+assertClaim(sea.length === 11 && [...sea].sort((a: any, b: any) => sr(b) - sr(a))[0].iso3 === 'BRN', 'most males per female in South-Eastern Asia');
+assertClaim([...wpp].sort((a: any, b: any) => sr(b) - sr(a)).findIndex((d: any) => d.iso3 === 'BRN') === 11, 'sex ratio 12th of 237');
+const nm = (n: number) => y[n].netMigrants;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+assertClaim(span(1950, 1969).every((n) => nm(n) > 0) && span(1970, 1971).every((n) => nm(n) < 0) && span(1972, 2020).every((n) => nm(n) > 0), 'gains except 1970–1971 up to 2020');
+assertClaim(span(2021, 2025).every((n) => nm(n) === 0) && span(2026, 2100).every((n) => nm(n) > 0), 'zero 2021–2025, gains from 2026');
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(inTop.year === 2009, 'largest gain 2009');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1991, 'births peak 1991');
+assertClaim(span(2005, 2100).every((n) => y[n].fertility < 2.1) && y[2004].fertility >= 2.1, 'fertility under 2.1 since 2005');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2055, 'peak 2055');
+assertClaim(span(2053, 2100).every((n) => y[n].deaths > y[n].births) && span(1950, 2052).every((n) => y[n].births >= y[n].deaths), 'deaths above births from 2053 only');
+assertClaim(span(1964, 2050).every((n) => y[n].urbanPct! > 50) && y[1963].urbanPct! <= 50, 'urban majority since 1964');
+const seaU = [...sea].sort((a: any, b: any) => at(b).urbanPct - at(a).urbanPct).map((d: any) => d.iso3);
+assertClaim(seaU.slice(0, 3).join() === 'SGP,MYS,BRN', 'third most urban in South-Eastern Asia');
+assertClaim(c.urbanPct! > 74.5 && c.urbanPct! < 75.5, 'three-quarters urban');
+
+const title = `Brunei Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Nearly Tenfold Since 1950, More Men Than Women | AtlasFigures`;
+const description = `Brunei's ${CURRENT_YEAR} total is ${thou(c.population)} on UN estimates, almost ten times its 1950 figure, with men and boys ahead of women and girls ${dec(ratio, 1)} to 100, South-Eastern Asia's widest gap.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: brn.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Men per 100 women', value: dec(ratio, 1) },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Men per 100 women', value: dec(ratio, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+];
+
+const rows = displayRows(un.years, brn.tableYears);
+
+const faq = [
+  { q: 'How many people did Brunei have in 1950?', a: `${int(y[1950].population)} at mid-year, the UN reconstructs; the ${CURRENT_YEAR} figure of ${int(c.population)} is close to ten times that.` },
+  { q: 'Which Southeast Asian nation has the most males relative to females?', a: `Brunei, at ${dec(ratio, 1)} per 100. Among all 237 UN entries it sits 12th. The UN publishes the ratio without explaining it.` },
+  { q: 'Did migration into Brunei stop after 2020?', a: `Brunei's UN migration balance sits at precisely zero for 2021 through 2025; it turns slightly positive in ${CURRENT_YEAR} (${int(nm(CURRENT_YEAR))}) and stays above zero in the projection. The peak inflow, ${int(inTop.netMigrants)}, was in 2009.` },
+  { q: 'Which year saw the largest number of births in Brunei?', a: `1991, with ${int(bTop.births)} births. For ${CURRENT_YEAR} the UN puts births at ${int(c.births)}, with ${dec(c.fertility, 2)} children per woman (1950: ${dec(y[1950].fertility, 2)}).` },
+  { q: 'When is the Bruneian total expected to top out?', a: `In 2055, at ${int(peak.population)} on the UN projection; from 2053 every year brings more deaths than births.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: brn.slug, name: brn.name, wikipedia: brn.wikipedia,
+  headline: `Brunei's ${thou(c.population)}: almost ten times the 1950 total and ${dec(ratio, 1)} males per 100 females`,
+  description,
+  datasetName: 'Brunei population, sex balance and net migration, 1950–2100',
+  datasetDescription: `Mid-year population of Brunei Darussalam for selected years from 1950 to ${CURRENT_YEAR}, including 1964, 1970–1971, 1991, 2005, 2009 and 2021, with UN medium-variant projections to 2100 (2053 and 2055 included), alongside Bruneian density, fertility and median age, percent urban (national definition, through 2050), net migrants and rank among 237 entries.`,
+  temporalCoverage: '1950/2100',
+  published: brn.published, updated: brn.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Brunei"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Brunei", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Brunei: a near-tenfold rise and a male-heavy sex balance</h1>
+        <LiveCounter
+          label="Brunei: running UN-based total"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Built on the UN World Population Prospects 2024 mid-${CURRENT_YEAR} level, roughly ${int(c.change / 365)} more each day`}
+        />
+        <p class="answer">
+          The UN counts <strong>{thou(c.population)}</strong> Bruneians in {CURRENT_YEAR}, nearly ten times the 1950 level, while males lead females <strong>{dec(ratio, 1)}</strong> to 100, a wider margin than in any other South-Eastern Asian entry.
+        </p>
+        <div class="dates"><span>Updated <time datetime={brn.updated}>{longDate(brn.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Brunei" code="bn" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Has Brunei really multiplied almost tenfold?</h2>
+          <p>Yes. From {int(y[1950].population)} in 1950 the total reached {thou(c.population)} in {CURRENT_YEAR}, a factor just under ten. Annual births hit {int(bTop.births)} in 1991, never matched since, while fertility slid from {dec(y[1950].fertility, 2)} to {dec(c.fertility, 2)} — under the 2.1 mark from 2005 onward, projections included.</p>
+        </div>
+        <LineChart
+          title="Brunei, 1950–2100: steep climb, then a 2055 crest"
+          subtitle="Persons on 1 July of each year; UN projection shown dashed."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Why are there more males than females in Brunei's figures?</h2>
+          <p>The UN data show the imbalance but give no cause. With {dec(ratio, 1)} males to each 100 females, Brunei leads the eleven entries of South-Eastern Asia and ranks 12th out of 237 worldwide. Three-quarters of residents, {pct(c.urbanPct!)}, count as urban under Brunei's own definition, a majority since 1964 and third in the subregion behind Singapore and Malaysia.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>What happened to Brunei's net migration in the 2020s?</h2>
+          <p>It flattened to exactly zero. Net arrivals were positive in each year of the UN series except 1970 and 1971 up to 2020, topping out at {int(inTop.netMigrants)} in 2009; for 2021–2025 the UN records zero, and from {CURRENT_YEAR} small inflows resume.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Which year should Brunei's headcount crest?</h2>
+          <p>Until 2055 under the UN projection, when it reaches {thou(peak.population)}. From 2053 onward deaths exceed births every year, and the 2100 projection is {thou(y[2100].population)}.</p>
+        </div>
+        <RelatedPages iso3={brn.iso3} name={brn.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Brunei Darussalam by year, 1950 to 2100"
+          subtitle="Rows added for 1991, the births high point, and 2055, the projected crest."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${brn.slug}-population.csv`)}
+          csvName={`${brn.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Brunei in five UN-sourced answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{brn.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={brn.published}>{longDate(brn.published)}</time> · Updated <time datetime={brn.updated}>{longDate(brn.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Brunei population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Brunei" code="bn" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

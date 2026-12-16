@@ -1,0 +1,215 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import isl from '../../../data/countries/iceland.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: about 4 people per km², the lowest density in
+// Europe and 8th-lowest of 237; fastest growth and highest urban share in Northern Europe; net migration swung from
+// a record loss in 2009 to a record gain in 2017 and has been positive every year since 2013; births peaked in 2009;
+// fertility under 2.1 since 2011; life expectancy 25th of 237; projected high in 2049, deaths above births from 2045.
+const PAGE = '/country/iceland/population/';
+const un = countryData(isl.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (isl.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+const eu = wpp.filter((d: any) => d.region === 'Europe');
+assertClaim([...eu].sort((a: any, b: any) => at(a).densityPerKm2 - at(b).densityPerKm2)[0].iso3 === 'ISL', 'least dense in Europe');
+assertClaim(wpp.length === 237 && [...wpp].sort((a: any, b: any) => at(a).densityPerKm2 - at(b).densityPerKm2).findIndex((d: any) => d.iso3 === 'ISL') === 7, 'density 8th-lowest of 237');
+const ne = wpp.filter((d: any) => d.subregion === un.subregion);
+assertClaim(ne.length === 14 && [...ne].sort((a: any, b: any) => at(b).growthRatePct - at(a).growthRatePct)[0].iso3 === 'ISL', 'fastest growth in Northern Europe');
+assertClaim([...ne].sort((a: any, b: any) => at(b).urbanPct - at(a).urbanPct)[0].iso3 === 'ISL', 'most urban in Northern Europe');
+assertClaim([...wpp].sort((a: any, b: any) => at(b).lifeExpectancy - at(a).lifeExpectancy).findIndex((d: any) => d.iso3 === 'ISL') === 24, 'life expectancy 25th');
+const nm = (n: number) => y[n].netMigrants;
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(outTop.year === 2009 && inTop.year === 2017, 'record loss 2009, record gain 2017');
+assertClaim(span(2013, 2100).every((n) => nm(n) > 0) && nm(2012) < 0 && span(2009, 2012).every((n) => nm(n) < 0), 'losses 2009–2012, gains from 2013');
+assertClaim(span(1950, 2012).some((n) => nm(n) > 0) && span(1950, 2012).some((n) => nm(n) < 0), 'mixed before 2013');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 2009, 'births peak 2009');
+assertClaim(span(2011, 2100).every((n) => y[n].fertility < 2.1) && y[2010].fertility >= 2.1, 'fertility under 2.1 from 2011');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2049 && span(2050, 2100).every((n) => y[n].population < y[n - 1].population), 'peak 2049, lower every later year');
+assertClaim(span(2045, 2100).every((n) => y[n].deaths > y[n].births) && span(1950, 2044).every((n) => y[n].births >= y[n].deaths), 'deaths above births from 2045 only');
+const times = c.population / y[1950].population;
+assertClaim(times > 2.75 && times < 2.85, 'about 2.8 times 1950');
+
+const title = `Iceland Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Europe's Emptiest Land, Rising Fast | AtlasFigures`;
+const description = `Iceland's ${CURRENT_YEAR} UN estimate, ${thou(c.population)}, means about ${int(c.densityPerKm2)} per km², the sparsest in Europe, yet growing faster than any other Northern European entry.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: isl.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Growth per year', value: pct(c.growthRatePct) },
+  { label: 'Life expectancy', value: dec(c.lifeExpectancy, 1) },
+];
+
+const rows = displayRows(un.years, isl.tableYears);
+
+const faq = [
+  { q: 'Does any European country have fewer people per km² than Iceland?', a: `No. With roughly ${int(c.densityPerKm2)} per km² it is Europe's least dense entry and 8th-lowest of all 237 in the UN list.` },
+  { q: 'Were there net departures from Iceland after 2008?', a: `On balance, yes, in 2009–2012 per the UN, and ${int(Math.abs(outTop.netMigrants))} more leaving than arriving in 2009 alone. The figures carry no explanation.` },
+  { q: 'What was the record migration gain for Iceland?', a: `${int(inTop.netMigrants)} net, in 2017. Every year from 2013 shows a gain, including ${int(nm(CURRENT_YEAR))} for ${CURRENT_YEAR}.` },
+  { q: 'How urban is Icelandic society?', a: `Very: ${pct(c.urbanPct!)} urban (WUP 2025, Iceland's own definition), ahead of every other Northern European country or area.` },
+  { q: 'Will the number of Icelanders keep increasing?', a: `Only into the late 2040s: projected numbers rise to ${int(peak.population)} in 2049. From 2045 the UN has deaths ahead of births; its 2100 value is ${int(y[2100].population)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: isl.slug, name: isl.name, wikipedia: isl.wikipedia,
+  headline: `Iceland's ${thou(c.population)}: Europe's lowest density and Northern Europe's fastest growth`,
+  description,
+  datasetName: 'Iceland population and migration swings, 1950–2100',
+  datasetDescription: `Icelandic population at mid-year for selected years 1950–${CURRENT_YEAR} (with 2009, 2012–2013 and 2017 shown), followed by the UN medium-variant path to 2100 (2045 and 2049 among the rows); further columns: people per km², TFR, median age, WUP urban % (to 2050), migrants net and rank.`,
+  temporalCoverage: '1950/2100',
+  published: isl.published, updated: isl.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Iceland"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Iceland", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Iceland: vast land, few people, rapid gains</h1>
+        <LiveCounter
+          label="Iceland: modelled count from UN data"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Carried forward from the mid-${CURRENT_YEAR} UN World Population Prospects 2024 total, about ${int(c.change / 365)} more per day`}
+        />
+        <p class="answer">
+          Iceland's population, <strong>{thou(c.population)}</strong> for {CURRENT_YEAR} in UN data, averages only about <strong>{int(c.densityPerKm2)}</strong> per km², fewer than in any other European country or area, while its {pct(c.growthRatePct)} yearly growth leads Northern Europe.
+        </p>
+        <div class="dates"><span>Updated <time datetime={isl.updated}>{longDate(isl.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Iceland" code="is" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Is Iceland Europe's most thinly populated country?</h2>
+          <p>Yes: roughly {int(c.densityPerKm2)} inhabitants per km² across {int(un.landAreaKm2)} km², lowest in Europe and 8th-lowest of the UN's 237 countries and areas. Settlement is concentrated, though: {pct(c.urbanPct!)} count as urban, the top share among Northern European entries.</p>
+        </div>
+        <LineChart
+          title="Iceland, 1950–2100: almost tripled, levelling in the 2040s"
+          subtitle="People on 1 July; dashed segment = UN projection."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>How sharply did Icelandic migration swing after 2008?</h2>
+          <p>From one extreme to the other. The UN records the biggest net outflow of the series in 2009, {int(Math.abs(outTop.netMigrants))}, and further losses up to 2012. Since 2013 every year has shown a net gain, peaking at {int(inTop.netMigrants)} in 2017. Before 2013, gains and losses alternated irregularly. Motives lie outside the UN tables.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is Iceland outgrowing the rest of Northern Europe?</h2>
+          <p>Currently yes: {pct(c.growthRatePct)} a year is the highest rate among the subregion's 14 entries. Since 1950, when {int(y[1950].population)} lived here, numbers have grown roughly 2.8-fold. Births reached their maximum in 2009 at {int(bTop.births)}, and fertility, {dec(c.fertility, 2)} now, last touched 2.1 in 2010. At birth, Icelanders can expect {dec(c.lifeExpectancy, 1)} years, 25th-longest of 237.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>When could Iceland's headcount level off?</h2>
+          <p>Around 2049: that year Iceland's projected total hits {thou(peak.population)}, followed by a slow, uninterrupted slide. A natural decrease (deaths above births) is projected from 2045 on; for 2100 the projection drops to {thou(y[2100].population)}.</p>
+        </div>
+        <RelatedPages iso3={isl.iso3} name={isl.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Iceland: headcount in chosen years, 1950–2100"
+          subtitle="2009 and 2017 sit in the list; so do 2045 and 2049 from the projection."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${isl.slug}-population.csv`)}
+          csvName={`${isl.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Iceland, answered with UN numbers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{isl.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={isl.published}>{longDate(isl.published)}</time> · Updated <time datetime={isl.updated}>{longDate(isl.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Iceland population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Iceland" code="is" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

@@ -1,0 +1,64 @@
+{
+  "slug": "bahamas",
+  "name": "Bahamas",
+  "demonym": "Bahamian",
+  "capital": "Nassau",
+  "iso3": "BHS",
+  "code": "bs",
+  "continent": "Americas",
+  "wikipedia": "https://en.wikipedia.org/wiki/The_Bahamas",
+  "unName": "Bahamas",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1953,
+    1954,
+    1960,
+    1968,
+    1970,
+    1980,
+    1990,
+    1992,
+    2000,
+    2010,
+    2020,
+    2021,
+    2025,
+    2026,
+    2030,
+    2034,
+    2035,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/bahamas.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (405 thousand), rank, share, growth, density, land area",
+      "Fertility 1.36, 36th-lowest of 237, under 2.1 every year since 2000 (4.52 in 1950); 91.1 males per 100 females",
+      "Net gains every year from 1954 except 2020 (exactly zero); losses 1950–1952, zero 1953; largest gain 1968",
+      "Deaths above births in 2021 and every year from 2035; births peak 1992, 2026 lowest since 1959; peak 2050",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 81 of 81 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}
