@@ -24,7 +24,7 @@ const road0 = s.roadDeathsPer100k[0], tb0 = s.tbIncidence[0];
 
 assertClaim(fromTop(neo) === 1 && fromTop(inf) === 1 && fromTop(u5) === 5 && neo.year === 2024 && inf.year === 2024 && inf.of === neo.of, 'newborn and infant mortality highest; under-five 5th');
 assertClaim(lowest('maternalMortality', Number(mat.value)) && fromBottom(doc) === 2 && doc.year === 2022 && s.doctorsPer1000[0][0] === 2018, 'maternal lowest in series; doctors 2nd lowest, series from 2018');
-assertClaim(fromTop(hGdp) === 12 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && s.healthSpendPerCapita[0][0] === 2017, 'health spending share 12th; per head a record since 2017');
+assertClaim(fromTop(hGdp) === 12 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && s.healthSpendPerCapita[0][0] === 2017 && hPc.year === 2023, 'health spending share 12th; per head a record since 2017');
 assertClaim(fromTop(road) === 7 && road0[0] === 2000 && s.roadDeathsPer100k.every(([, x], i, a) => i === 0 || x > a[i - 1][1]) && Number(road.value) / road0[1] > 1.9 && Number(road.value) / road0[1] < 2, 'road deaths 7th, up every year since 2000, almost double');
 assertClaim(fromTop(tb) === 19 && tb0[0] === 2011 && s.tbIncidence.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && fromTop(mal) === 18 && lowest('malariaIncidence', Number(mal.value)) && (s.tobaccoPct ?? []).length === 0 && (s.hospitalBedsPer1000 ?? []).length === 0, 'TB 19th, down every year since 2011; malaria 18th, lowest on record; no tobacco or bed data');
 
@@ -65,7 +65,7 @@ const headline = `South Sudan health ${U}: highest newborn and infant mortality,
   </div>
   <div class="story-block prose">
     <h2>How thinly are South Sudan's doctors spread?</h2>
-    <p>Very thinly: {doc.text} for each 1,000 South Sudanese in {doc.year}, more than only one other country among {doc.of}. Health spending equals {hGdp.text} of GDP ({hGdp.year}), {ordinal(fromTop(hGdp))} highest of {hGdp.of}, and reached a record {hPc.text} per person.</p>
+    <p>Very thinly: {doc.text} for each 1,000 South Sudanese in {doc.year}, more than only one other country among {doc.of}. Health spending equals {hGdp.text} of GDP ({hGdp.year}), {ordinal(fromTop(hGdp))} highest of {hGdp.of}, and came to {hPc.text} per person in {hPc.year}, the most in any year since South Sudanese spending data begin (2017).</p>
   </div>
   <div class="story-block prose">
     <h2>Are road deaths in South Sudan rising?</h2>

@@ -35,7 +35,7 @@ assertClaim(highest('healthSpendPctGdp', Number(hGdp.value)) && up(from('healthS
 assertClaim(lowest('under5Mortality', Number(u5.value)) && down(from('under5Mortality', 2014)) && Number(u5.value) / u90 > 0.21 && Number(u5.value) / u90 < 0.23 && lowest('maternalMortality', Number(mat.value)) && Number(mat.value) / m90 > 0.41 && Number(mat.value) / m90 < 0.44, 'under-five lowest, down every year since 2014, just over a fifth of 1990; maternal lowest, a little over two-fifths');
 assertClaim(lowest('roadDeathsPer100k', Number(road.value)) && down(from('roadDeathsPer100k', 2016)) && roadTop[0] === 2005 && road.year === 2019 && (s.malariaIncidence ?? []).length === 0 && tbLow[0] === 2009 && Number(dpt.value) >= 95 && Number(ms.value) >= 95, 'road deaths lowest, down every year since 2016, peak 2005; no malaria series; TB low 2009; DPT and measles 95%+');
 
-const title = `Tunisia Health Data ${U}: Diabetes Surge, Tobacco, Record Budgets | AtlasFigures`;
+const title = `Tunisia Health Data ${U}: Diabetes Estimates, Tobacco, Record Budgets | AtlasFigures`;
 const description = `IDF puts Tunisian diabetes prevalence at ${dia.text} for ${dia.year}, up from ${pct(d11)} in 2011. Health took a record ${hGdp.text} slice of output while ${tob.text} still use tobacco.`;
 
 const faq = [
@@ -77,7 +77,7 @@ const headline = `Tunisia health ${U}: one adult in six with diabetes, record he
   <LineChart
     title="Share of Tunisian GDP spent on health, 2000 onward"
     subtitle="WHO health-accounts figures for Tunisia, percent of GDP."
-    points={s.healthSpendPctGdp.map(([x, y]) => ({ x, y: Math.round(y * 100) / 100 }))}
+    points={s.healthSpendPctGdp.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
     format="plain"
     highlight={hGdp.year!}
     estimateLabel="World Bank data"

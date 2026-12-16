@@ -30,7 +30,7 @@ const u96 = s.under5Mortality.filter(([y]) => y >= 1996);
 assertClaim(fromBottom(oop) === 7 && lowest('outOfPocketPct', Number(oop.value)) && oop17.every(([, x], i) => i === 0 || x < oop17[i - 1][1]) && oopTop[0] === 2002 && oop.year === 2023, 'out-of-pocket 7th lowest, lowest on record, down every year since 2017; peak 2002');
 assertClaim(lowest('under5Mortality', Number(u5.value)) && u96.every(([, x], i) => i === 0 || x < u96[i - 1][1]) && Number(u5.value) / u90 > 0.24 && Number(u5.value) / u90 < 0.26, 'under-five lowest, down every year since 1996, a quarter of 1990');
 assertClaim(lowest('maternalMortality', Number(mat.value)) && Number(mat.value) < m90 / 5, 'maternal lowest on record, under a fifth of 1990');
-assertClaim(malTop[0] === 2017 && mal.year === 2024 && Number(mal.value) > v('malariaIncidence', 2023) && Number(mal.value) / malTop[1] < 1 / 9 && Number(mal.value) / malTop[1] > 0.1, 'malaria peak 2017, up in 2024, just under a ninth of the peak');
+assertClaim(malTop[0] === 2017 && mal.year === 2024 && Number(mal.value) / v('malariaIncidence', 2023) > 1.4 && Number(mal.value) / v('malariaIncidence', 2023) < 1.5 && Number(mal.value) / malTop[1] < 1 / 9 && Number(mal.value) / malTop[1] > 0.1, 'malaria peak 2017, up 40-50% in 2024, just under a ninth of the peak');
 assertClaim(fromBottom(dia) === 2 && fromTop(und) === 19 && lowest('undernourishedPct', Number(und.value)) && Number(tob.value) < t00 / 4 && Number(dpt.value) >= 95 && Number(ms.value) >= 95 && dpt.year === ms.year, 'diabetes 2nd lowest; undernourishment 19th yet lowest on record; tobacco under a quarter of 2000; DPT and measles at least 95%');
 
 const title = `Rwanda Health Data ${U}: Tiny Patient Costs, Vaccines, Malaria | AtlasFigures`;
@@ -63,7 +63,7 @@ const headline = `Rwanda health ${U}: almost no out-of-pocket costs, near-univer
     { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
   ]}
 >
-  <Fragment slot="answer">Rwandan patients cover only <strong>{oop.text}</strong> of the nation's health bill directly ({oop.year}), one of the smallest such shares on earth, and almost all infants are vaccinated. Malaria, after a steep fall, edged up again in {mal.year}.</Fragment>
+  <Fragment slot="answer">Rwandan patients cover only <strong>{oop.text}</strong> of the nation's health bill directly ({oop.year}), one of the smallest such shares on earth, and almost all infants are vaccinated. Malaria, after a steep fall, jumped by more than two-fifths in {mal.year}.</Fragment>
   <div class="story-block prose">
     <h2>How little do Rwandans pay directly for health care?</h2>
     <p>Very little: households' direct share of current health expenditure fell in each year after 2017 and hit {oop.text} in {oop.year}, Rwanda's lowest and seventh lowest of {oop.of}. In {oopTop[0]} the share had been {pct(oopTop[1])}.</p>
@@ -85,7 +85,7 @@ const headline = `Rwanda health ${U}: almost no out-of-pocket costs, near-univer
   </div>
   <div class="story-block prose">
     <h2>Is malaria coming back in Rwanda?</h2>
-    <p>It ticked up in {mal.year}. Rwanda's malaria incidence, which WHO had at {dec(v('malariaIncidence', 2023), 1)} for 2023, climbed to {mal.text} per thousand exposed. That is still just under a ninth of the {dec(malTop[1], 1)} WHO estimated for {malTop[0]}. Population figures: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
+    <p>Sharply, in {mal.year}. Rwanda's malaria incidence, which WHO had at {dec(v('malariaIncidence', 2023), 1)} for 2023, climbed over 40% to {mal.text} per thousand exposed. That is still just under a ninth of the {dec(malTop[1], 1)} WHO estimated for {malTop[0]}. Population figures: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
   </div>
   <LineChart
     title="Rwanda malaria cases per 1,000 at risk since 2000"

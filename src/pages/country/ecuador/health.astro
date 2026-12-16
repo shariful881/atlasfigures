@@ -40,7 +40,7 @@ const description = `Ecuador's under-five mortality fell without interruption fr
 
 const faq = [
   { q: 'How well supplied with physicians is Ecuador?', a: `The World Bank's newest Ecuadorian figure, for ${doc.year}, is ${doc.text} doctors for each 1,000 inhabitants.` },
-  { q: 'Has Ecuador nearly eliminated malaria?', a: `Close to it. WHO's ${mal.year} estimate is ${mal.text} cases for each 1,000 Ecuadorians exposed to the disease, versus ${dec(malTop[1], 1)} at the ${malTop[0]} peak.` },
+  { q: 'Has Ecuador nearly eliminated malaria?', a: `Close to it. WHO's ${mal.year} estimate is ${dec(Number(mal.value), 2)} cases for each 1,000 Ecuadorians exposed to the disease, versus ${dec(malTop[1], 1)} at the ${malTop[0]} peak.` },
   { q: 'Are Ecuador\'s roads getting deadlier?', a: `Not lately. WHO puts traffic fatalities at ${road.text} per 100,000 Ecuadorians in ${road.year}, under the ${dec(roadTop[1], 1)} of ${roadTop[0]}, which remains the worst year in WHO's series.` },
   { q: 'Do fewer Ecuadorians use tobacco than in 2000?', a: `Yes: ${tob.text} of Ecuadorians 15 or older used it in ${tob.year}, WHO estimates, against a 2000 estimate of ${pct(v('tobaccoPct', 2000))}.` },
 ];

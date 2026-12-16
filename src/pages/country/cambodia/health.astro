@@ -38,7 +38,7 @@ const title = `Cambodia Health Data ${U}: TB Decline, Patient Bills, Malaria | A
 const description = `Cambodian tuberculosis has receded every single year this century, down to ${tb.text} per 100,000 Cambodians in ${tb.year}. Households covered ${oop.text} of all health spending.`;
 
 const faq = [
-  { q: 'Is malaria close to gone in Cambodia?', a: `Nearly. WHO's ${mal.year} estimate, ${mal.text} for every 1,000 Cambodians exposed, is the smallest on its books and a tiny fraction of the ${dec(v('malariaIncidence', 2000), 1)} logged for 2000.` },
+  { q: 'Is malaria close to gone in Cambodia?', a: `Nearly. WHO's ${mal.year} estimate, ${dec(Number(mal.value), 2)} for every 1,000 Cambodians exposed, is the smallest on its books and a tiny fraction of the ${dec(v('malariaIncidence', 2000), 1)} logged for 2000.` },
   { q: 'Is tobacco use in Cambodia falling?', a: `${tob.text} as of ${tob.year}, by WHO's reckoning, which is under half the ${pct(t00)} it reckoned for 2000.` },
   { q: 'Have Cambodia\'s roads become more dangerous?', a: `Gradually, yes. WHO's traffic-death rate for Cambodia crept up each year from ${dec(roadLow[1], 1)} for every 100,000 residents in ${roadLow[0]} to ${road.text} by ${road.year}.` },
   { q: 'How common is hunger and stunting in Cambodia?', a: `Less common than ever measured. FAO's undernourishment figure, ${und.text} for ${und.year}, is the lowest of its Cambodian series; ${stunt.text} of small children were stunted in ${stunt.year}, set against ${pct(firstStunt[1])} in the ${firstStunt[0]} survey.` },

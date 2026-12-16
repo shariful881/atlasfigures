@@ -30,7 +30,7 @@ assertClaim(fromTop(women) === 4 && Number(women.value) > 50 && fromTop(lfpF) ==
 assertClaim(fromTop(edu) === 12 && fromTop(arPc) === 16 && fromTop(gini) === 21 && fromBottom(ws) === 18, 'education spending 12th; arable land per person 16th; Gini 21st; wind and solar 18th lowest');
 
 const title = `Bolivia in Figures ${Y}: Vanishing Reserves, Recession, Forests | AtlasFigures`;
-const description = `Bolivia's central bank held ${res.text} in reserves in ${res.year} against ${dec(resTop[1] / 1e9, 1)} billion dollars in 2014. GDP shrank ${gdpG.text.replace('-', '')} and inflation hit ${infl.text}.`;
+const description = `Bolivia's central bank held ${res.text} in reserves in ${res.year}, down from a 2014 peak of $${dec(resTop[1] / 1e9, 1)} billion. GDP shrank ${gdpG.text.replace('-', '')} and inflation hit ${infl.text}.`;
 
 const faq = [
   { q: 'Is Bolivia a big spender on schools?', a: `By share of GDP, yes: public education spending was ${edu.text} in ${edu.year}, twelfth highest among ${edu.of} countries.` },
@@ -62,7 +62,7 @@ const headline = `Bolivia in figures ${Y}: reserves drained, the economy contrac
   <Fragment slot="answer">Bolivians number roughly <strong>{people(Number(pop.value))}</strong> according to UN modelling of {Y}, gaining {grow.text} yearly, spread thinly across a large, half-forested territory. Its foreign-currency reserves have all but run out, the economy contracted in 2024 and {gdpG.year}, and prices are rising fast.</Fragment>
   <div class="story-block prose">
     <h2>How low have Bolivia's foreign reserves fallen?</h2>
-    <p>To {res.text} at the end of {res.year}, the smallest Bolivian stock since 1993 and twentieth lowest of {res.of}. In {resTop[0]} reserves had topped {dec(resTop[1] / 1e9, 1)} billion dollars.</p>
+    <p>To {res.text} at the end of {res.year}, the smallest Bolivian stock since 1993 and twentieth lowest of {res.of}. In {resTop[0]} reserves had topped ${dec(resTop[1] / 1e9, 1)} billion.</p>
   </div>
   <div class="story-block prose">
     <h2>Has Bolivia's economy started shrinking?</h2>

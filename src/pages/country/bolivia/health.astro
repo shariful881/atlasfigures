@@ -41,7 +41,7 @@ const description = `Three-dose DPT coverage of Bolivian babies sank to ${dpt.te
 
 const faq = [
   { q: 'Is TB increasing in Bolivia?', a: `Yes, each year since ${tbLow[0]}: WHO's Bolivian incidence estimate went up from ${int(tbLow[1])} to ${tb.text} per 100,000 people by ${tb.year}.` },
-  { q: 'Has health spending per Bolivian dropped?', a: `In dollars, yes. From ${dec(hPcTop[1], 0)} US dollars a head in ${hPcTop[0]}, the high point, it slid each year to ${hPc.text} by ${hPc.year}; the households' own share, ${oop.text}, has risen each year after 2020.` },
+  { q: 'Has health spending per Bolivian dropped?', a: `In dollars, yes. From $${int(hPcTop[1])} a head in ${hPcTop[0]}, the high point, it slid each year to ${hPc.text} by ${hPc.year}; the households' own share, ${oop.text}, has risen each year after 2020.` },
   { q: 'Are Bolivian children surviving early childhood better?', a: `Steadily: UN IGME's under-five rate has not risen once in its Bolivian series back to 1960, and by ${U} it was down to ${u5.text} per 1,000 births, under a seventh of the ${dec(u90, 1)} of 1990.` },
   { q: 'Is tobacco less popular in Bolivia than it was?', a: `Yes: ${tob.text} of those 15 and older in ${tob.year}, WHO estimates, roughly two-fifths of the ${pct(t00)} it gave for 2000.` },
 ];

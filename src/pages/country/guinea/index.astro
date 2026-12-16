@@ -27,7 +27,7 @@ assertClaim(fromBottom(lit) === 5 && Number(lit.value) < 40 && fromTop(ptr) === 
 assertClaim(fromTop(hydro) === 19 && Number(hydro.value) > 70 && fromBottom(elec) === 20 && Number(elec.value) > 50 && Number(elec.value) < 55, 'hydro 19th, above 70%; electricity 20th lowest, just over half');
 assertClaim(fromTop(agri) === 11 && fromBottom(tour) === 1 && fromTop(tariff) === 21 && fromTop(farmland) === 18, 'agriculture 11th; tourism receipts lowest; tariff 21st; farmland 18th');
 
-const title = `Guinea in Figures ${Y}: Nature Reserves, Investment Surge, Literacy | AtlasFigures`;
+const title = `Guinea in Figures ${Y}: Land Under Protection, Investment Surge, Literacy | AtlasFigures`;
 const description = `Guinea shelters ${prot.text} of its land in protected areas, and foreign direct investment was worth ${fdi.text} of its GDP during ${fdi.year}. Just ${lit.text} of Guinean adults are literate.`;
 
 const faq = [
@@ -36,13 +36,13 @@ const faq = [
   { q: 'Does Guinea tax imports heavily?', a: `Fairly. Guinea applied a trade-weighted mean tariff of ${tariff.text} in ${tariff.year}; 20 of ${tariff.of} countries charged more.` },
   { q: 'How many Guinean pupils share one primary teacher?', a: `${ptr.text}, according to UNESCO's ${ptr.year} count, a load heavier than in all but nine of ${ptr.of} school systems.` },
 ];
-const headline = `Guinea in figures ${Y}: one of the most protected landscapes, an investment surge, low literacy`;
+const headline = `Guinea in figures ${Y}: an eighth-ranked share of protected land, an investment surge, low literacy`;
 ---
 <CountryHub
   pg={pg}
   title={title}
   description={description}
-  h1="Guinea in figures: protected forests, hydropower and a literacy gap"
+  h1="Guinea in figures: protected land, hydropower and a literacy gap"
   headline={headline}
   faq={faq}
   faqTitle="More on Guinea in four answers"
