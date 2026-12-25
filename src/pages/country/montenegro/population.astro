@@ -13,7 +13,7 @@ import { countrySchema } from '../../../lib/countrySchema';
 import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
 
 // Every figure comes from the original UN files (src/data/wpp/). Story: net emigration in every year from 1953 to
-// 2026 except 2011, 2022 and 2023; the 2022–2023 inflows lifted the count to its all-time high in 2024, and it has
+// 2026 except 2011, 2022 and 2023; the 2022–2023 inflows lifted the count toward its projected all-time high in 2024, and it has
 // fallen since; deaths above births in every year from 2020 to 2100; the 2100 projection is about half of today;
 // births from a 1954 high to the fewest of the series in 2026; urban share from 14% (1950) to a majority in 1993.
 const PAGE = '/country/montenegro/population/';
@@ -46,12 +46,12 @@ assertClaim(urbanHalf === 1993 && y[1950].urbanPct! < 14 && un.years.filter((r) 
 assertClaim(y[2024].netMigrants < 0 && un.years.filter((r) => r.year >= 1986).every((r) => r.fertility < 2.1) && y[1985].fertility >= 2.1, 'departures 2024, fertility under 2.1 from 1986');
 assertClaim(y[2021].lifeExpectancy < y[2019].lifeExpectancy - 2 && y[2023].lifeExpectancy > y[2019].lifeExpectancy - 0.5, '2021 lifespan dip');
 
-const title = `Montenegro Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Highest UN Figure in 2024, Easing Since | AtlasFigures`;
-const description = `UN data: Montenegro, ${thou(c.population)} strong in ${CURRENT_YEAR}, has slipped since its 2024 high. Emigrants have outnumbered immigrants in nearly every year since 1953, and deaths have exceeded births annually from 2020.`;
+const title = `Montenegro Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Peaks in 2024 by UN Projection | AtlasFigures`;
+const description = `UN data: Montenegro, ${thou(c.population)} strong in ${CURRENT_YEAR}, sits below its 2024 high (a UN projection). Emigrants have outnumbered immigrants in nearly every year since 1953, and deaths have exceeded births annually from 2020.`;
 
 const factGroups = [
   { title: 'People', facts: [
-    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
     { label: 'World rank', value: ord(c.worldRank!) },
     { label: 'Share of world', value: pct(c.worldSharePct) },
     { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
@@ -78,7 +78,7 @@ const highlights = [
 const rows = displayRows(un.years, mne.tableYears);
 
 const faq = [
-  { q: 'Is the population of Montenegro falling?', a: `Yes. The UN figure for 2024, ${int(peak.population)}, tops every other year 1950–2100; 2025 and ${CURRENT_YEAR} come in lower, and so does every projected year.` },
+  { q: 'Is the population of Montenegro falling?', a: `In UN projections, yes. The projected figure for 2024, ${int(peak.population)}, tops every other year 1950–2100; 2025 and ${CURRENT_YEAR} come in lower, and so does every later year.` },
   { q: 'Has emigration shrunk Montenegro?', a: `It has outweighed immigration in nearly every year since 1953. In UN data only 2022 and 2023 show more arrivals than departures (2011 nets to zero), with 2022 the biggest gain (${int(inTop.netMigrants)}). The tables carry no explanation.` },
   { q: 'Do deaths outnumber births in Montenegro?', a: `Every year from 2020, and UN projections show no reversal before 2100.` },
   { q: "Montenegro's births: how low have they fallen?", a: `Roughly ${int(c.births)} for ${CURRENT_YEAR}, a low unmatched since 1950 and below half of 1954's ${int(bTop.births)}.` },
@@ -87,7 +87,7 @@ const faq = [
 
 const schema = countrySchema({
   page: PAGE, slug: mne.slug, name: mne.name, wikipedia: mne.wikipedia,
-  headline: `Montenegro at ${thou(c.population)}: a 2024 record, net emigration in most years since 1953, deaths above births from 2020`,
+  headline: `Montenegro at ${thou(c.population)}: a projected 2024 record, net emigration in most years since 1953, deaths above births from 2020`,
   description,
   datasetName: 'Montenegro population, net migration and births, 1950–2100',
   datasetDescription: `Mid-year population of Montenegro for selected years from 1950 to ${CURRENT_YEAR}, including 1953–1954, 2011 and 2019–2025, with UN medium-variant projections to 2100, plus density, total fertility rate, median age, urban share (national definition, to 2050), net migration and world rank.`,
@@ -111,7 +111,7 @@ const schema = countrySchema({
   <div class="country">
     <article class="country-main">
       <header class="country-head">
-        <h1>Montenegro: a record in 2024, then the slide begins</h1>
+        <h1>Montenegro: a projected record in 2024, then the slide begins</h1>
         <LiveCounter
           label="Montenegro: estimated people today"
           anchorValue={c.population}
@@ -120,7 +120,7 @@ const schema = countrySchema({
           note={`Continues the UN World Population Prospects 2024 figure for mid-${CURRENT_YEAR}, about ${int(-c.change / 365)} fewer each day`}
         />
         <p class="answer">
-          The UN's {CURRENT_YEAR} estimate leaves Montenegro with <strong>{thou(c.population)}</strong> people, a little short of its 2024 high point of <strong>{int(peak.population)}</strong>.
+          The UN projection for {CURRENT_YEAR} leaves Montenegro with <strong>{thou(c.population)}</strong> people, a little short of the same projection's 2024 high point of <strong>{int(peak.population)}</strong>.
         </p>
         <div class="dates"><span>Updated <time datetime={mne.updated}>{longDate(mne.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
         <KeyFacts variant="mobile" country="Montenegro" code="me" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
@@ -134,11 +134,11 @@ const schema = countrySchema({
 
       <section class="panel" data-panel="story" aria-label="The story">
         <div class="story-block prose">
-          <h2>Why did Montenegro's population peak in 2024?</h2>
-          <p>The UN series shows the timing, not the motives. Net migration, negative almost every year since 1953, turned positive in 2022 ({int(inTop.netMigrants)}) and 2023, lifting the total to {int(peak.population)} in 2024. With departures back in 2024 and deaths above births since 2020, each later year is lower.</p>
+          <h2>Why is 2024 Montenegro's projected population peak?</h2>
+          <p>The UN series shows the timing, not the motives. Net migration, negative almost every year since 1953, turned positive in 2022 ({int(inTop.netMigrants)}) and 2023, and the UN projection carries the total to {int(peak.population)} in 2024. That projection has departures back in 2024, and with deaths above births since 2020, each later year is lower.</p>
         </div>
         <LineChart
-          title="Montenegro, 1950–2100: up to a 2024 crest"
+          title="Montenegro, 1950–2100: up to a projected 2024 crest"
           subtitle="July headcount; dashes trace projected years."
           points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
           format="millions"
@@ -163,7 +163,7 @@ const schema = countrySchema({
       <section class="panel" data-panel="data" aria-label="Data">
         <DataTable
           id="data-h"
-          title="Montenegro across the decades and through the 2024 high"
+          title="Montenegro across the decades and through the projected 2024 high"
           subtitle="Includes 2022 and 2023, the two recent years of net arrivals."
           rows={rows as any}
           current={CURRENT_YEAR}

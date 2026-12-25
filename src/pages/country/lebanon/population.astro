@@ -50,7 +50,7 @@ const description = `UN estimates for ${CURRENT_YEAR} put Lebanon's head count a
 
 const factGroups = [
   { title: 'People', facts: [
-    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
     { label: 'World rank', value: ord(c.worldRank!) },
     { label: 'Share of world', value: pct(c.worldSharePct) },
     { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },

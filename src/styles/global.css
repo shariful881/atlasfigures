@@ -190,6 +190,7 @@ table.data th, table.data td { padding: 10px 14px; border-bottom: 1px solid var(
 table.data th:first-child, table.data td:first-child { text-align: left; position: sticky; left: 0; background: inherit; }
 table.data thead { background: var(--water-2); }
 table.data th { font-size: .82rem; color: var(--text-2); font-weight: 600; }
+table.data thead th { font-variant-numeric: normal; } /* header words like "GDP, US$ billion": tabular figures made the comma look spaced */
 table.data tbody tr { background: var(--surface); }
 table.data tr:last-child td { border-bottom: 0; }
 table.data tr.proj td { color: var(--text-2); background: var(--water-2); }

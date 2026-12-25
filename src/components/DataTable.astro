@@ -47,7 +47,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             <td>{fmt(r.density)}</td>
             <td>{r.fertility}</td>
             <td>{r.medianAge}</td>
-            <td>{r.urbanPct == null ? '–' : `${r.urbanPct}%`}</td>
+            <td>{r.urbanPct == null ? '–' : `${r.urbanPct.toFixed(1)}%`}</td>
             {!noRank && <td>{r.rank}</td>}
           </tr>
         ))}
@@ -62,7 +62,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
               <td>{fmt(r.density)}</td>
               <td>{r.fertility}</td>
               <td>{r.medianAge}</td>
-              <td>{r.urbanPct == null ? '–' : `${r.urbanPct}%`}</td>
+              <td>{r.urbanPct == null ? '–' : `${r.urbanPct.toFixed(1)}%`}</td>
               {!noRank && <td>{r.rank}</td>}
             </tr>
           ))}

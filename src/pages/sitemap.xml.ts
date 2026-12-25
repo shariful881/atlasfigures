@@ -195,7 +195,7 @@ const pages: { path: string; lastmod: string }[] = [
   { path: '/country/macao/population/', lastmod: '2026-12-11' },
   { path: '/country/luxembourg/population/', lastmod: '2026-12-11' },
   { path: '/country/suriname/population/', lastmod: '2026-12-11' },
-  { path: '/country/montenegro/population/', lastmod: '2026-12-16' },
+  { path: '/country/montenegro/population/', lastmod: '2026-12-26' },
   { path: '/country/western-sahara/population/', lastmod: '2026-12-16' },
   { path: '/country/malta/population/', lastmod: '2026-12-16' },
   { path: '/country/maldives/population/', lastmod: '2026-12-16' },
