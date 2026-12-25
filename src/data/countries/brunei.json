@@ -1,0 +1,65 @@
+{
+  "slug": "brunei",
+  "name": "Brunei",
+  "demonym": "Bruneian",
+  "capital": "Bandar Seri Begawan",
+  "iso3": "BRN",
+  "code": "bn",
+  "continent": "Asia",
+  "wikipedia": "https://en.wikipedia.org/wiki/Brunei",
+  "unName": "Brunei Darussalam",
+  "published": "2026-12-16",
+  "updated": "2026-12-16",
+  "tableYears": [
+    1950,
+    1960,
+    1964,
+    1970,
+    1971,
+    1980,
+    1990,
+    1991,
+    2000,
+    2005,
+    2009,
+    2010,
+    2020,
+    2021,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2053,
+    2055,
+    2060,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-16",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/brunei.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population (470 thousand), rank, share, growth, density, land area",
+      "Close to ten times the 1950 total; 112.9 males per 100 females, highest in South-Eastern Asia and 12th of 237",
+      "Net migration: gains every year 1950–1969 and 1972–2020, losses 1970–1971, exactly zero 2021–2025, gains every year 2026–2100, largest 2009",
+      "Births peak 1991; fertility 6.98 in 1950 and under 2.1 every year since 2005; peak 2055; deaths above births every year from 2053; urban majority since 1964, third in South-Eastern Asia",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 83 of 83 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given. Independent QA pass (separate agent) caught: Belize migration phases incomplete, Bahamas/Iceland multiples, growth-rank ties at one decimal, Guadeloupe 'shrinking since 1999', and 2024–2026 projection years called estimates; all fixed."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

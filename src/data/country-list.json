@@ -242,9 +242,11 @@
    "unSubregion": "Caribbean",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Nassau",
+   "demonym": "Bahamian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "BHR",
@@ -338,9 +340,11 @@
    "unSubregion": "Central America",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Belmopan",
+   "demonym": "Belizean",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "BEN",
@@ -499,9 +503,11 @@
    "unSubregion": "South-Eastern Asia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Bandar Seri Begawan",
+   "demonym": "Bruneian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "BGR",
@@ -1361,9 +1367,11 @@
    "unSubregion": "Caribbean",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Basse-Terre",
+   "demonym": "Guadeloupean",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "GUM",
@@ -1539,9 +1547,11 @@
    "unSubregion": "Northern Europe",
    "wbRegion": "Europe & Central Asia",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Reykjavík",
+   "demonym": "Icelandic",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "IND",
