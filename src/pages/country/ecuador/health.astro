@@ -1,0 +1,107 @@
+---
+// Ecuador health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/ecuador.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), ms = st('measles'), dpt = st('dpt'), tb = st('tb'), hPc = st('healthPc'), oop = st('oop');
+const stunt = st('stunting'), mal = st('malaria'), doc = st('doctors'), road = st('road'), tob = st('tobacco');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990);
+const msTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+const tbLow = s.tbIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+const tbAfter = s.tbIncidence.filter(([y]) => y >= tbLow[0]);
+const firstStunt = s.stuntingPct[0];
+const malTop = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const roadTop = s.roadDeathsPer100k.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(s.under5Mortality.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && s.under5Mortality[0][0] === 1960 && Number(u5.value) / u90 > 0.23 && Number(u5.value) / u90 < 0.25, 'under-five rate lower every year since 1960; about a quarter of 1990');
+assertClaim(JSON.stringify(s.measlesVaccPct.filter(([, x]) => x === msTop[1]).map(([y]) => y)) === '[1999,2000,2001,2002,2003,2004]' && msTop[1] - Number(ms.value) === 25 && Number(dpt.value) < Number(ms.value), 'measles at its peak in 1999–2004 only, 25 points lower now; DPT below measles');
+assertClaim(tbLow[0] === 2020 && tbAfter.every(([, x], i) => i === 0 || x > tbAfter[i - 1][1]) && tb.year === 2024, 'TB low 2020, up every year since');
+assertClaim(Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && Number(hPc.value) / v('healthSpendPerCapita', 2000) > 10 && Number(oop.value) / v('outOfPocketPct', 2000) < 0.5 && Number(oop.value) / v('outOfPocketPct', 2000) > 0.49, 'spending per head record, over ten times 2000; out-of-pocket just under half of 2000');
+assertClaim(Math.min(...s.stuntingPct.map(([, x]) => x)) === Number(stunt.value) && stunt.year === 2024 && firstStunt[0] === 1986, 'stunting lowest of the surveys since 1986');
+assertClaim(malTop[0] === 2001 && Number(mal.value) < 0.1 && mal.year === 2024 && roadTop[0] === 2011 && road.year === 2019 && Number(road.value) < roadTop[1] && Number(tob.value) < v('tobaccoPct', 2000), 'malaria peak 2001, below 0.1 now; road deaths peak 2011; tobacco below 2000');
+
+const title = `Ecuador Health Data ${U}: Vaccine Slide, TB Return, Child Survival | AtlasFigures`;
+const description = `Ecuador's under-five mortality fell without interruption from 1960 to ${U}, reaching ${u5.text} per 1,000 births. Measles vaccination slipped to ${ms.text} and TB has risen since 2020.`;
+
+const faq = [
+  { q: 'How well supplied with physicians is Ecuador?', a: `The World Bank's newest Ecuadorian figure, for ${doc.year}, is ${doc.text} doctors for each 1,000 inhabitants.` },
+  { q: 'Has Ecuador nearly eliminated malaria?', a: `Close to it. WHO's ${mal.year} estimate is ${dec(Number(mal.value), 2)} cases for each 1,000 Ecuadorians exposed to the disease, versus ${dec(malTop[1], 1)} at the ${malTop[0]} peak.` },
+  { q: 'Are Ecuador\'s roads getting deadlier?', a: `Not lately. WHO puts traffic fatalities at ${road.text} per 100,000 Ecuadorians in ${road.year}, under the ${dec(roadTop[1], 1)} of ${roadTop[0]}, which remains the worst year in WHO's series.` },
+  { q: 'Do fewer Ecuadorians use tobacco than in 2000?', a: `Yes: ${tob.text} of Ecuadorians 15 or older used it in ${tob.year}, WHO estimates, against a 2000 estimate of ${pct(v('tobaccoPct', 2000))}.` },
+];
+const headline = `Ecuador health ${U}: child deaths at a record low, vaccination down, TB rising again`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Ecuador's health: fewer child deaths, thinner vaccine cover"
+  headline={headline}
+  tableTitle={`How Ecuador's health measures moved, 1990–${U}`}
+  tableSubtitle="Benchmark years shown here; the CSV carries each Ecuadorian year on file."
+  faq={faq}
+  faqTitle="More on health in Ecuador"
+  related={[
+    { href: '/country/ecuador/', label: 'Ecuador in figures' },
+    { href: '/country/ecuador/population/', label: 'Ecuador population' },
+    { href: '/country/peru/health/', label: 'Peru health' },
+    { href: '/country/colombia/health/', label: 'Colombia health' },
+    { href: '/country/bolivia/health/', label: 'Bolivia health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Child survival in Ecuador keeps improving: UN IGME's {U} figure of <strong>{u5.text}</strong> (young Ecuadorians who do not live to turn five, per thousand newborns) is the lowest so far. Childhood vaccination, though, sits well below its late-1990s level, and tuberculosis cases have climbed since 2020.</Fragment>
+  <div class="story-block prose">
+    <h2>Has Ecuador's child mortality kept falling?</h2>
+    <p>Without a single break: every Ecuadorian estimate from 1960 onward undercuts its predecessor, and {U}'s {u5.text} is close to one-quarter of where Ecuador stood in 1990 ({dec(u90, 1)}).</p>
+  </div>
+  <LineChart
+    title="Ecuador's under-five death rate, 1990 onward"
+    subtitle="Rate for each 1,000 live births, from the UN IGME series that the World Bank carries."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Why is Ecuador's vaccination coverage a concern?</h2>
+    <p>It has slipped a long way. By WHO–UNICEF reckoning, {ms.text} of Ecuadorian infants got a first measles dose during {ms.year}, a full 25 points short of the {pct(msTop[1])} that held throughout 1999–2004. Coverage with three DPT doses was weaker again: {dpt.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is TB making a comeback in Ecuador?</h2>
+    <p>It is. WHO's incidence estimate touched bottom in {tbLow[0]}, at {int(tbLow[1])} for every 100,000 people, then climbed year after year to {tb.text} by {tb.year}.</p>
+  </div>
+  <LineChart
+    title="New TB cases per 100,000 Ecuadorians"
+    subtitle="WHO tuberculosis incidence estimates, Ecuador, from 2000."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is health care costing Ecuadorian families less?</h2>
+    <p>Proportionally, yes. Total health outlays per Ecuadorian, {hPc.text} in {hPc.year}, are the highest yet and over ten times the 2000 amount, while the part settled straight from household budgets, {oop.text}, has shrunk to just under half its 2000 share ({pct(v('outOfPocketPct', 2000))}). Stunted growth among young children, {stunt.text} in {stunt.year}, is the lowest any survey since {firstStunt[0]} has found. Yearly births and deaths are tracked on the <a href={path('/country/ecuador/population/')}>Ecuador population page</a>.</p>
+  </div>
+</HealthTopic>

@@ -1,0 +1,78 @@
+---
+// Benin country hub (task 178). Every figure comes from the country profile (src/data/profiles/BEN.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the growth record and
+// the earlier high-tech share come from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/benin.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData, valueIn } from '../../../lib/econ';
+import { highestSince } from '../../../lib/claims';
+import { assertClaim, people, pct } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const gdpG = st('economy', 'growth'), hitech = st('trade', 'hitech');
+const lfpF = st('jobs', 'lfpF'), unemp = st('jobs', 'unemp');
+const water = st('environment', 'waterSafe'), san = st('environment', 'sanBasic'), pm = st('environment', 'pm25');
+const lit = st('education', 'literacy'), debt = st('economy', 'extDebtPct'), arable = st('farming', 'arable'), sec = st('education', 'enrSec');
+const ht23 = valueIn(s.hiTechExportsPct, 2023)!;
+
+assertClaim(fromTop(gdpG) === 11 && gdpG.year === 2025 && highestSince(s.gdpGrowthPct, 2025) === 1990, 'growth 11th, fastest since 1990');
+assertClaim(fromTop(hitech) === 14 && hitech.year === 2024 && ht23 < 5 && Number(hitech.value) > 30, 'high-tech share 14th, above 30% in 2024 from under 5% in 2023');
+assertClaim(fromTop(lfpF) === 10 && fromBottom(unemp) === 13, 'women in labour force 10th; unemployment 13th lowest');
+assertClaim(fromBottom(water) === 9 && fromBottom(san) === 9 && Number(water.value) < 20 && fromTop(pm) === 24, 'safely managed water 9th lowest, under a fifth; basic sanitation 9th lowest; PM2.5 24th');
+assertClaim(fromBottom(lit) === 11 && Number(lit.value) > 50 && Number(lit.value) < 52 && fromTop(debt) === 25 && fromTop(arable) === 24 && fromBottom(sec) === 16, 'literacy 11th lowest, just over half; external debt 25th; arable 24th; secondary enrolment 16th lowest');
+
+const title = `Benin in Figures ${Y}: Fastest Growth Since 1990, Clean Water | AtlasFigures`;
+const description = `Beninese output grew ${gdpG.text} during ${gdpG.year}, a pace unmatched there since 1990. Only ${water.text} of Beninese drink from a safely managed water source.`;
+
+const faq = [
+  { q: 'Can most adults in Benin read?', a: `Barely half can. UNESCO's figure for ${lit.year} is ${lit.text}, and only ten of ${lit.of} countries with an estimate do worse. Gross secondary enrolment stood at ${sec.text} (${sec.year}).` },
+  { q: 'Is Benin heavily indebted abroad?', a: `Measured against gross national income, Benin's external debt came to ${debt.text} in ${debt.year}; 24 of ${debt.of} borrowing countries carried a heavier load by that yardstick.` },
+  { q: 'How dirty is the air Beninese people breathe?', a: `Average exposure to fine particulates (PM2.5) was ${pm.text} µg/m³ in ${pm.year}, Benin ranking ${ordinal(fromTop(pm))} worst among ${pm.of} countries.` },
+  { q: 'Is much of Benin under the plough?', a: `Quite a lot. Arable fields take up ${arable.text} of Beninese territory as of ${arable.year}, a larger share than in all but 23 of ${arable.of} countries.` },
+];
+const headline = `Benin in figures ${Y}: a growth spurt, working women, scarce safe water`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Benin in figures: a fast-growing economy where safe water is rare"
+  headline={headline}
+  faq={faq}
+  faqTitle="Benin: more of the numbers"
+  related={[
+    { href: '/country/benin/population/', label: 'Benin population: live count' },
+    { href: '/country/benin/economy/', label: 'Benin economy: GDP, debt, trade' },
+    { href: '/country/benin/health/', label: 'Benin health: malaria, mothers, vaccines' },
+    { href: '/country/nigeria/', label: 'Nigeria in figures' },
+    { href: '/country/burkina-faso/', label: 'Burkina Faso at a glance' },
+    { href: '/country/niger/', label: 'Niger data hub' },
+    { href: '/rankings/gdp-by-country/', label: 'GDP by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">The UN's {Y} projection gives Benin <strong>{people(Number(pop.value))}</strong> inhabitants, a total climbing {grow.text} annually. Output is surging, most Beninese women are in work, but clean water and toilets remain out of reach for most households.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Benin's economy in a growth spurt?</h2>
+    <p>It is: no year since 1990 has matched it. Real GDP rose {gdpG.text} during {gdpG.year}, an outcome bettered by only ten of {gdpG.of} economies that year.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>What happened to Benin's high-tech export share?</h2>
+    <p>It leapt, though the World Bank file gives no reason: high-technology goods accounted for {hitech.text} of Beninese manufactured exports in {hitech.year}, against {pct(ht23)} in 2023, lifting Benin to {ordinal(fromTop(hitech))} of {hitech.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do most women in Benin work?</h2>
+    <p>Three in four do or are looking: the ILO's modelled participation rate for Beninese women was {lfpF.text} in {lfpF.year}, tenth highest out of {lfpF.of}. Recorded unemployment is low, {unemp.text}, with only twelve economies lower.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is safe drinking water rare in Benin?</h2>
+    <p>Yes: under one person in five has it. WHO and UNICEF's joint monitoring found {water.text} using safely managed drinking water in {water.year} and {san.text} with even basic sanitation; on both measures Benin sits ninth from the bottom ({water.of} and {san.of} countries). Beninese births and age groups get their own treatment on the <a href={path('/country/benin/population/')}>Benin population page</a>.</p>
+  </div>
+</CountryHub>

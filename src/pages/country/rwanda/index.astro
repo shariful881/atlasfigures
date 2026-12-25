@@ -1,0 +1,77 @@
+---
+// Rwanda country hub (task 178). Every figure comes from the country profile (src/data/profiles/RWA.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the parliament series
+// comes from the generated World Bank data (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/rwanda.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { aboveSince } from '../../../lib/claims';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), dens = st('population', 'density');
+const women = st('governance', 'womenParl'), arable = st('farming', 'arable'), farm = st('farming', 'agriLand');
+const gdpG = st('economy', 'growth'), gdpPc = st('economy', 'gdpPc');
+const ptr = st('education', 'ptr'), enr = st('education', 'enrPri');
+const co2pc = st('environment', 'co2pc'), debt = st('economy', 'extDebtPct'), net = st('internet', 'internet'), pov = st('economy', 'pov830');
+
+assertClaim(fromTop(women) === 1 && women.year === 2025 && aboveSince(s.womenParliamentPct, 60) === 2013 && aboveSince(s.womenParliamentPct, 50) === 2008, 'women MPs highest; above 60% since 2013, above half since 2008');
+assertClaim(fromTop(dens) === 20 && fromTop(arable) === 7 && fromTop(farm) === 13 && Number(arable.value) > 48 && Number(arable.value) < 50, 'density 20th; arable 7th, just under half; farmland 13th');
+assertClaim(fromTop(gdpG) === 7 && fromBottom(gdpPc) === 17, 'growth 7th; GDP per head 17th lowest');
+assertClaim(fromTop(ptr) === 2 && fromTop(enr) === 2 && Number(enr.value) > 140, 'pupils per teacher 2nd; gross enrolment 2nd, above 140%');
+assertClaim(fromBottom(co2pc) === 12 && fromTop(debt) === 13 && fromBottom(net) === 23 && fromTop(pov) === 17 && Number(pov.value) > 85, 'CO2 per head 12th lowest; debt 13th; internet 23rd lowest; $8.30 poverty 17th, above 85%');
+
+const title = `Rwanda in Figures ${Y}: Women Lawmakers, Crowded Farmland, Growth | AtlasFigures`;
+const description = `Women hold ${women.text} of seats in Rwanda's lower house (${women.year}), more than in any other parliament. Nearly half the land is arable and GDP grew ${gdpG.text}.`;
+
+const faq = [
+  { q: 'How much carbon does each Rwandan emit?', a: `${co2pc.text} t of fossil CO₂ in ${co2pc.year}, Global Carbon Project data show; eleven of ${co2pc.of} places emit less per resident.` },
+  { q: 'Does Rwanda owe a lot abroad?', a: `Its external debt was worth ${debt.text} of national income in ${debt.year}, thirteenth highest among ${debt.of} countries reporting to the World Bank.` },
+  { q: 'Are Rwandans online?', a: `About a third: ITU counted ${net.text} of the population using the internet in ${net.year}, leaving Rwanda ${ordinal(fromBottom(net))} from the foot of ${net.of}.` },
+  { q: 'By the $8.30-a-day yardstick, how poor is Rwanda?', a: `${pov.text} in the ${pov.year} survey, ${ordinal(fromTop(pov))} of ${pov.of} on that upper-middle-income poverty measure.` },
+];
+const headline = `Rwanda in figures ${Y}: a women-majority parliament, crowded farmland, rapid growth`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Rwanda in figures: women in parliament, packed farmland and fast growth"
+  headline={headline}
+  faq={faq}
+  faqTitle="Rwanda: what else the numbers say"
+  related={[
+    { href: '/country/rwanda/population/', label: 'Rwanda population: live count' },
+    { href: '/country/rwanda/economy/', label: 'Rwanda economy: GDP and growth' },
+    { href: '/country/rwanda/health/', label: 'Rwanda health: costs, children, malaria' },
+    { href: '/country/uganda/', label: 'Uganda in figures' },
+    { href: '/country/tanzania/', label: 'Tanzania at a glance' },
+    { href: '/country/burundi/', label: 'Burundi data hub' },
+    { href: '/rankings/population-density-by-country/', label: 'Population density by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">UN projections put Rwanda's {Y} population near <strong>{people(Number(pop.value))}</strong>, a figure growing {grow.text} each year on a small, crowded territory. No parliament has a larger share of women, three-quarters of the land is farmland, and the economy is among the fastest-growing anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>Does Rwanda have the most women in parliament?</h2>
+    <p>Yes. In {women.year} women occupied {women.text} of the seats in Rwanda's lower chamber, top of {women.of} countries in the Inter-Parliamentary Union data. Women have filled a majority of seats every year since 2008, and over 60% since 2013.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How intensively is Rwanda's land farmed?</h2>
+    <p>Very. With {dens.text} people per km², Rwanda is the {ordinal(fromTop(dens))} most densely settled of {dens.of} countries and areas, and {arable.text} of its land is arable ({arable.year}), a share only six countries exceed. All farmland, pasture included, covers {farm.text}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Rwanda's GDP grow faster than most?</h2>
+    <p>Much faster: real GDP went up {gdpG.text} in {gdpG.year}, seventh fastest of {gdpG.of}. Incomes remain low, though, with GDP per person of {gdpPc.text} ranking {ordinal(fromBottom(gdpPc))} from the bottom of {gdpPc.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are Rwanda's primary classrooms overcrowded?</h2>
+    <p>Almost nowhere are classes bigger. Rwanda's {ptr.year} ratio of {ptr.text} children for every primary teacher is beaten by just one of {ptr.of} school systems. Gross enrolment of {enr.text} ({enr.year}), likewise second highest, passes 100% because over-age and repeating pupils count too. Births and age groups: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
+  </div>
+</CountryHub>

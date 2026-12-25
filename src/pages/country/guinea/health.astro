@@ -1,0 +1,98 @@
+---
+// Guinea health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/guinea.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), mat = st('maternal'), mal = st('malaria'), ms = st('measles'), beds = st('beds');
+const oop = st('oop'), hPc = st('healthPc'), doc = st('doctors');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m90 = v('maternalMortality', 1990);
+const malTop = s.malariaIncidence.reduce((a, b) => (b[1] > a[1] ? b : a));
+const msTop = s.measlesVaccPct.reduce((a, b) => (b[1] > a[1] ? b : a));
+
+assertClaim(fromTop(u5) === 6 && s.under5Mortality.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && Number(u5.value) / u90 > 0.38 && Number(u5.value) / u90 < 0.41, 'under-five 6th, lower every year on record, about two-fifths of 1990');
+assertClaim(fromTop(mat) === 10 && Math.min(...s.maternalMortality.map(([, x]) => x)) === Number(mat.value) && Number(mat.value) / m90 > 0.41 && Number(mat.value) / m90 < 0.44, 'maternal 10th, lowest on record, a little over two-fifths of 1990');
+assertClaim(fromTop(mal) === 11 && malTop[0] === 2012 && mal.year === 2024 && Number(mal.value) < malTop[1], 'malaria 11th, peak 2012');
+assertClaim(fromBottom(ms) === 14 && msTop[0] === 2011 && s.measlesVaccPct.filter(([, x]) => x === msTop[1]).length === 1 && Number(ms.value) < msTop[1], 'measles 14th lowest, below its 2011 peak');
+assertClaim(fromBottom(beds) === 5 && beds.year === 2011 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && Number(oop.value) > 50 && (s.tobaccoPct ?? []).length === 0, 'beds 5th lowest (2011); spending per head record; out-of-pocket above half; no tobacco series');
+
+const title = `Guinea Health Data ${U}: Childhood Deaths, Mothers, Malaria, Beds | AtlasFigures`;
+const description = `Guinea loses ${u5.text} children per 1,000 before their fifth birthday (${U}) and ${mat.text} mothers per 100,000 births. Malaria strikes ${mal.text} per 1,000 exposed yearly.`;
+
+const faq = [
+  { q: 'Are hospital beds scarce in Guinea?', a: `Extremely. Guinea last reported ${beds.text} beds for every 1,000 residents, in ${beds.year}, leaving only four of ${beds.of} countries worse provided. Physicians numbered ${doc.text} per thousand Guineans in ${doc.year}.` },
+  { q: 'Who pays for most medical care in Guinea?', a: `Households, for over half of it: money handed over directly by households covered ${oop.text} of Guinea's current health spending in ${oop.year}, a year in which total outlays per person, ${hPc.text}, were the highest yet.` },
+  { q: 'What share of Guinean babies get a measles shot?', a: `${ms.text} in ${ms.year}, WHO–UNICEF estimate, with just 13 of ${ms.of} countries lower. The peak so far, ${pct(msTop[1])}, came in ${msTop[0]}.` },
+  { q: 'Is there tobacco data for Guinea?', a: 'No. The WHO tobacco-use series carried by the World Bank skips Guinea, which is why this page has no smoking figure.' },
+];
+const headline = `Guinea health ${U}: high child and maternal mortality, heavy malaria, very few beds`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Guinea's health: survival improving from a very high base"
+  headline={headline}
+  tableTitle={`Guinea, twelve snapshots of health from 1990 to ${U}`}
+  tableSubtitle="Each Guinean year the World Bank holds is in the CSV file."
+  faq={faq}
+  faqTitle="Guinean health: further questions"
+  related={[
+    { href: '/country/guinea/', label: 'Guinea in figures' },
+    { href: '/country/guinea/population/', label: 'Guinea population' },
+    { href: '/country/senegal/health/', label: 'Senegal health' },
+    { href: '/country/mali/health/', label: 'Mali health' },
+    { href: '/country/cote-divoire/health/', label: 'Côte d\'Ivoire health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Child deaths in Guinea have fallen in every year on record, yet UN IGME's {U} estimate, <strong>{u5.text}</strong> per 1,000 children born alive dying before five, leaves Guinea {ordinal(fromTop(u5))} worst of {u5.of}. Malaria remains widespread and hospital capacity thin.</Fragment>
+  <div class="story-block prose">
+    <h2>Is Guinea's child death rate still falling?</h2>
+    <p>Yes, steadily. It now stands at {u5.text} for each thousand live births, roughly two-fifths of Guinea's 1990 estimate of {dec(u90, 1)}; UN IGME has never shown a Guinean year that failed to improve on the last.</p>
+  </div>
+  <LineChart
+    title="Guinea under-five mortality from 1990, per 1,000 births"
+    subtitle="Guinean child-survival estimates by UN IGME, year by year."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>How risky is childbirth for Guinean women?</h2>
+    <p>Still very risky. MMEIG's {mat.year} estimate has {mat.text} Guinean women dying from pregnancy or childbirth causes against each 100,000 Guinean live births, so the country comes {ordinal(fromTop(mat))} among {mat.of}, even though it is Guinea's best result so far and a little over two-fifths of the {int(m90)} estimated for 1990.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How widespread is malaria in Guinea?</h2>
+    <p>Very. WHO reckoned {mal.text} infections in {mal.year} for every thousand Guineans exposed, the {ordinal(fromTop(mal))} heaviest burden among {mal.of}; incidence had peaked in {malTop[0]}, at {dec(malTop[1], 1)}. How many Guineans are born each year is shown on the <a href={path('/country/guinea/population/')}>Guinea population page</a>.</p>
+  </div>
+  <LineChart
+    title="Guinea's yearly malaria incidence since 2000"
+    subtitle="WHO estimates, Guinea, per thousand people living with malaria risk."
+    points={s.malariaIncidence.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={mal.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

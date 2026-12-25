@@ -1,0 +1,102 @@
+---
+// Cambodia health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/cambodia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const u5 = st('u5'), tb = st('tb'), oop = st('oop'), mal = st('malaria'), tob = st('tobacco'), und = st('undernour');
+const stunt = st('stunting'), road = st('road'), hPc = st('healthPc');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), tb00 = v('tbIncidence', 2000), t00 = v('tobaccoPct', 2000);
+const u5From96 = s.under5Mortality.filter(([y]) => y >= 1996);
+const oopLow = s.outOfPocketPct.reduce((a, b) => (b[1] < a[1] ? b : a));
+const roadLow = s.roadDeathsPer100k.reduce((a, b) => (b[1] < a[1] ? b : a));
+const roadAfter = s.roadDeathsPer100k.filter(([y]) => y >= roadLow[0]);
+const firstStunt = s.stuntingPct[0];
+
+assertClaim(Number(u5.value) < u90 / 6 && u5From96.every(([, x], i) => i === 0 || x < u5From96[i - 1][1]) && v('under5Mortality', 1996) > v('under5Mortality', 1995), 'under-five below a sixth of 1990, down every year since 1996');
+assertClaim(s.tbIncidence[0][0] === 2000 && s.tbIncidence.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && Number(tb.value) / tb00 > 0.31 && Number(tb.value) / tb00 < 1 / 3 && tb.year === 2024, 'TB down every year since 2000, just under a third');
+assertClaim(fromTop(oop) === 17 && oopLow[0] === 2021, 'out-of-pocket 17th; low in 2021');
+assertClaim(Math.min(...s.malariaIncidence.map(([, x]) => x)) === Number(mal.value) && s.malariaIncidence.filter(([, x]) => x === Number(mal.value)).length === 1 && mal.year === 2024 && v('malariaIncidence', 2000) > 75, 'malaria lowest on record, from over 75 in 2000');
+assertClaim(Number(tob.value) < t00 / 2 && Math.min(...s.undernourishedPct.map(([, x]) => x)) === Number(und.value) && s.undernourishedPct.filter(([, x]) => x === Number(und.value)).length === 1 && und.year === 2024, 'tobacco under half of 2000; undernourishment lowest on record');
+assertClaim(roadLow[0] === 2012 && roadAfter.every(([, x], i) => i === 0 || x > roadAfter[i - 1][1]) && road.year === 2019 && firstStunt[0] === 1996 && Math.min(...s.stuntingPct.map(([, x]) => x)) === Number(stunt.value), 'road deaths up every year from 2012 to 2019; stunting lowest since 1996 survey');
+
+const title = `Cambodia Health Data ${U}: TB Decline, Patient Bills, Malaria | AtlasFigures`;
+const description = `Cambodian tuberculosis has receded every single year this century, down to ${tb.text} per 100,000 Cambodians in ${tb.year}. Households covered ${oop.text} of all health spending.`;
+
+const faq = [
+  { q: 'Is malaria close to gone in Cambodia?', a: `Nearly. WHO's ${mal.year} estimate, ${dec(Number(mal.value), 2)} for every 1,000 Cambodians exposed, is the smallest on its books and a tiny fraction of the ${dec(v('malariaIncidence', 2000), 1)} logged for 2000.` },
+  { q: 'Is tobacco use in Cambodia falling?', a: `${tob.text} as of ${tob.year}, by WHO's reckoning, which is under half the ${pct(t00)} it reckoned for 2000.` },
+  { q: 'Have Cambodia\'s roads become more dangerous?', a: `Gradually, yes. WHO's traffic-death rate for Cambodia crept up each year from ${dec(roadLow[1], 1)} for every 100,000 residents in ${roadLow[0]} to ${road.text} by ${road.year}.` },
+  { q: 'How common is hunger and stunting in Cambodia?', a: `Less common than ever measured. FAO's undernourishment figure, ${und.text} for ${und.year}, is the lowest of its Cambodian series; ${stunt.text} of small children were stunted in ${stunt.year}, set against ${pct(firstStunt[1])} in the ${firstStunt[0]} survey.` },
+];
+const headline = `Cambodia health ${U}: tuberculosis down every year since 2000, high out-of-pocket costs`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Cambodia's health: steady gains against TB, patients still paying"
+  headline={headline}
+  tableTitle={`Cambodia's key health numbers, 1990–${U}`}
+  tableSubtitle="Twelve reference years; every Cambodian year on file is in the CSV."
+  faq={faq}
+  faqTitle="Cambodian health FAQ"
+  related={[
+    { href: '/country/cambodia/', label: 'Cambodia in figures' },
+    { href: '/country/cambodia/population/', label: 'Cambodia population' },
+    { href: '/country/thailand/health/', label: 'Thailand health' },
+    { href: '/country/vietnam/health/', label: 'Vietnam health' },
+    { href: '/country/myanmar/health/', label: 'Myanmar health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">Cambodia has brought the toll among its youngest children down to <strong>{u5.text}</strong> per thousand births (the {U} under-five estimate of UN IGME), under one-sixth of the 1990 rate, and its tuberculosis burden has eased every year this century. Patients, however, still cover most of the country's health bill.</Fragment>
+  <div class="story-block prose">
+    <h2>How much has child mortality in Cambodia dropped?</h2>
+    <p>By over five-sixths compared with 1990, when the figure was {dec(u90, 1)}. Since 1996 not one year has failed to bring it lower, and the {U} reading is {u5.text}.</p>
+  </div>
+  <LineChart
+    title="Under-five mortality across Cambodia since 1990"
+    subtitle="Rate per 1,000 live births as modelled by UN IGME."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Is Cambodia winning against tuberculosis?</h2>
+    <p>Slowly but without setbacks. WHO's annual count of new and relapsed patients per 100,000 Cambodians shrank in every year after 2000, from {int(tb00)} then to {tb.text} in {tb.year}, slightly less than one-third of the 2000 level.</p>
+  </div>
+  <LineChart
+    title="Cambodian TB incidence per 100,000, 2000 onward"
+    subtitle="WHO's estimated tuberculosis incidence for Cambodia, year by year."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Who carries Cambodia's health bill?</h2>
+    <p>The larger part. Cambodian households settled {oop.text} of current health expenditure themselves in {oop.year}, a burden heavier than in all but 16 of {oop.of} countries, after a dip to {pct(oopLow[1])} in {oopLow[0]}. Spending from every source came to {hPc.text} a head. Population totals: <a href={path('/country/cambodia/population/')}>Cambodia population page</a>.</p>
+  </div>
+</HealthTopic>

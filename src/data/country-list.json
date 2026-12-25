@@ -360,6 +360,8 @@
    "demonym": "Beninese",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -407,6 +409,8 @@
    "demonym": "Bolivian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -554,6 +558,8 @@
    "demonym": "Burundian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -587,6 +593,8 @@
    "demonym": "Cambodian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -974,6 +982,8 @@
    "demonym": "Ecuadorian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -1424,6 +1434,8 @@
    "demonym": "Guinean",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -2878,6 +2890,8 @@
    "demonym": "Rwandan",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3254,6 +3268,8 @@
    "capital": "Juba",
    "demonym": "South Sudanese",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3560,6 +3576,8 @@
    "demonym": "Tunisian",
    "pages": [
     "economy",
+    "health",
+    "hub",
     "population"
    ]
   },
@@ -3914,6 +3932,8 @@
    "capital": "Harare",
    "demonym": "Zimbabwean",
    "pages": [
+    "health",
+    "hub",
     "population"
    ]
   }

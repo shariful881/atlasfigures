@@ -1,0 +1,78 @@
+---
+// Tunisia country hub (task 178). Every figure comes from the country profile (src/data/profiles/TUN.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the unemployment history
+// comes from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/tunisia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { aboveSince } from '../../../lib/claims';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const unemp = st('jobs', 'unemp'), youth = st('jobs', 'youthUnemp'), lfpF = st('jobs', 'lfpF'), indJobs = st('jobs', 'empInd');
+const accF = st('internet', 'accountF'), accM = st('internet', 'accountM');
+const fossil = st('energy', 'fossilShare'), ren = st('energy', 'renShare'), ws = st('energy', 'wsShare');
+const edu = st('education', 'eduSpend'), water = st('environment', 'water');
+const debt = st('economy', 'extDebtPct'), sav = st('economy', 'savings'), forest = st('environment', 'forestPct');
+
+assertClaim(fromTop(unemp) === 16 && fromTop(youth) === 9 && aboveSince(s.unemploymentPct, 14) === 2011 && Number(youth.value) > 38, 'unemployment 16th, above 14% since 2011; youth 9th, above 38%');
+assertClaim(fromBottom(lfpF) === 19 && Number(lfpF.value) > 25 && Number(lfpF.value) < 27 && Number(accM.value) > 49 && Number(accF.value) < 27 && accF.year === accM.year, 'women in labour force 19th lowest, about a quarter; accounts: women under 27%, men above 49%');
+assertClaim(fromTop(fossil) === 6 && fromBottom(ren) === 7 && fossil.year === 2025 && Number(ws.value) / Number(ren.value) > 0.98, 'fossil 6th; renewables 7th lowest; nearly all renewables are wind and solar');
+assertClaim(fromTop(edu) === 16 && fromTop(water) === 19 && Number(water.value) > 90, 'education spending 16th; freshwater withdrawals 19th, above 90%');
+assertClaim(fromTop(debt) === 21 && fromBottom(sav) === 11 && fromTop(indJobs) === 8 && Number(forest.value) < 5, 'external debt 21st; savings 11th lowest; industry jobs 8th; forest under 5%');
+
+const title = `Tunisia in Figures ${Y}: Jobless Youth, Fossil Grid, Water Stress | AtlasFigures`;
+const description = `Tunisian unemployment, ${unemp.text} in ${unemp.year}, has stayed over 14% each year from 2011 on. Fossil-fuelled plants make ${fossil.text} of the country's power.`;
+
+const faq = [
+  { q: 'How much external debt does Tunisia carry?', a: `Tunisia's foreign obligations matched ${debt.text} of its national income in ${debt.year}, 21st heaviest of ${debt.of} indebted countries in World Bank data.` },
+  { q: 'Do Tunisians save much?', a: `Very little at the national level: gross domestic savings amounted to a mere ${sav.text} of Tunisian GDP (${sav.year}), eleventh lowest of ${sav.of}.` },
+  { q: 'How common are factory and building jobs in Tunisia?', a: `Industry employs ${indJobs.text} of Tunisian workers (${indJobs.year}, ILO model); only seven of ${indJobs.of} countries have a bigger industrial workforce share.` },
+  { q: 'Is Tunisia a forested country?', a: `No: woodland makes up only ${forest.text} of Tunisian territory as of ${forest.year}.` },
+];
+const headline = `Tunisia in figures ${Y}: stubborn unemployment, fossil-fuelled power, scarce water`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Tunisia in figures: jobs scarce for the young, power from fossil fuels"
+  headline={headline}
+  faq={faq}
+  faqTitle="Tunisia: four more figures"
+  related={[
+    { href: '/country/tunisia/population/', label: 'Tunisia population: live count' },
+    { href: '/country/tunisia/economy/', label: 'Tunisia economy: GDP and jobs' },
+    { href: '/country/tunisia/health/', label: 'Tunisia health: diabetes, spending, children' },
+    { href: '/country/algeria/', label: 'Algeria in figures' },
+    { href: '/country/egypt/', label: 'Egypt at a glance' },
+    { href: '/country/morocco/', label: 'Morocco data hub' },
+    { href: '/rankings/unemployment-rate-by-country/', label: 'Unemployment rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">For {Y} the UN projects a Tunisian population of <strong>{people(Number(pop.value))}</strong>, edging up {grow.text} a year. Joblessness has stayed high for more than a decade, especially among the young, almost all electricity is generated from fossil fuels, and water withdrawals nearly match the renewable supply.</Fragment>
+  <div class="story-block prose">
+    <h2>Has unemployment in Tunisia stayed high for years?</h2>
+    <p>Yes. No year since 2011 has seen Tunisia's ILO-modelled rate dip to 14% or lower; the {unemp.year} reading, {unemp.text}, ranks sixteenth of {unemp.of}. Young Tunisians fare worse still, with {youth.text} of active 15–24s jobless, ninth highest.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do many Tunisian women have jobs?</h2>
+    <p>Only about a quarter: {lfpF.text} of Tunisian women belonged to the labour force during {lfpF.year}, nineteenth lowest of {lfpF.of}. Banking shows a similar gap, with accounts held by {accF.text} of women and {accM.text} of men ({accF.year}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is Tunisia's electricity almost entirely fossil?</h2>
+    <p>Yes. Ember attributes {fossil.text} of Tunisian generation in {fossil.year} to fossil fuels, sixth highest of {fossil.of}; renewables supplied {ren.text}, nearly all of it wind and solar ({ws.text}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How stretched are Tunisia's water resources?</h2>
+    <p>Very: Tunisians drew {water.text} of the country's internal renewable freshwater in {water.year}, a ratio exceeded in only 18 of {water.of} countries. On schooling Tunisia spends generously, {edu.text} of GDP ({edu.year}), {ordinal(fromTop(edu))} of {edu.of}. For the age profile, see the <a href={path('/country/tunisia/population/')}>Tunisia population page</a>.</p>
+  </div>
+</CountryHub>

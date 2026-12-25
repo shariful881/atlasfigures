@@ -1,0 +1,81 @@
+---
+// Cambodia country hub (task 178). Every figure comes from the country profile (src/data/profiles/KHM.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the factory-share trend
+// comes from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/cambodia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData } from '../../../lib/econ';
+import { assertClaim, people } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const manuf = st('economy', 'manufGdp'), ind = st('economy', 'indGdp');
+const lfpF = st('jobs', 'lfpF'), lfpM = st('jobs', 'lfpM'), unemp = st('jobs', 'unemp');
+const sav = st('economy', 'savings'), fdi = st('economy', 'fdiPct');
+const prot = st('environment', 'protLand'), forest = st('environment', 'forestPct');
+const rev = st('economy', 'revenue'), edu = st('education', 'eduSpend'), acct = st('internet', 'account');
+const ren = st('energy', 'renShare'), hydro = st('energy', 'hydroShare'), fossil = st('energy', 'fossilShare');
+
+const manufTop = Math.max(...s.manufPctGdp.map(([, x]) => x));
+const firstManuf = s.manufPctGdp[0][0];
+
+assertClaim(fromTop(manuf) === 5 && manufTop === Number(manuf.value) && fromTop(ind) === 11 && Number(manuf.value) > 28 && Number(manuf.value) < 30, 'manufacturing 5th, record share, close to three-tenths; industry 11th');
+assertClaim(fromTop(lfpF) === 7 && fromTop(lfpM) === 6 && fromBottom(unemp) === 2, 'women 7th, men 6th; unemployment second lowest');
+assertClaim(fromTop(sav) === 10 && fromTop(fdi) === 21, 'savings 10th; FDI share 21st');
+assertClaim(fromTop(prot) === 16 && Number(forest.value) > Number(prot.value) - 3 && Number(forest.value) < Number(prot.value), 'protected land 16th; forest slightly below protected share');
+assertClaim(fromBottom(rev) === 18 && fromBottom(edu) === 19 && fromBottom(acct) === 20 && Number(fossil.value) > 50 && Number(hydro.value) > 25 && ren.year === fossil.year, 'revenue 18th lowest; education spending 19th lowest; accounts 20th lowest; fossil above half, hydro above a quarter');
+
+const title = `Cambodia in Figures ${Y}: Factory Output, Working Women, Savings | AtlasFigures`;
+const description = `Manufacturing produced ${manuf.text} of Cambodia's GDP in ${manuf.year}; only four economies relied on it more. ${lfpF.text} of women work or seek work and unemployment is ${unemp.text}.`;
+
+const faq = [
+  { q: 'How much income does Cambodia\'s government take in?', a: `Total public revenue, grants excluded, was ${rev.text} of GDP in ${rev.year}, the ${ordinal(fromBottom(rev))} lowest of ${rev.of} governments with a figure.` },
+  { q: 'Does Cambodia spend much on schools?', a: `Not by world standards. Public outlays on education were worth ${edu.text} of Cambodian GDP in ${edu.year}; just ${fromBottom(edu) - 1} of ${edu.of} countries put in a thinner slice.` },
+  { q: 'Are most Cambodians banked?', a: `No. Global Findex found ${acct.text} with some kind of account in ${acct.year}, so only ${fromBottom(acct) - 1} of ${acct.of} surveyed economies were less banked.` },
+  { q: 'Is Cambodia\'s power supply mainly fossil or renewable?', a: `Mainly fossil: ${fossil.text} of generation in ${fossil.year} came from fossil fuels, Ember reports. Renewables made up ${ren.text}, hydro dams alone ${hydro.text}.` },
+];
+const headline = `Cambodia in figures ${Y}: a manufacturing economy where nearly everyone works and saves`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Cambodia in figures: factories, a busy workforce and high savings"
+  headline={headline}
+  faq={faq}
+  faqTitle="Cambodia: a few more numbers"
+  related={[
+    { href: '/country/cambodia/population/', label: 'Cambodia population: live count' },
+    { href: '/country/cambodia/economy/', label: 'Cambodia economy: GDP and trade' },
+    { href: '/country/cambodia/health/', label: 'Cambodia health: TB, children, costs' },
+    { href: '/country/thailand/', label: 'Thailand in figures' },
+    { href: '/country/vietnam/', label: 'Vietnam at a glance' },
+    { href: '/country/myanmar/', label: 'Myanmar data hub' },
+    { href: '/rankings/female-labor-force-participation-by-country/', label: 'Women in the labour force by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Cambodians should total <strong>{people(Number(pop.value))}</strong> over {Y}, UN projections suggest, a number expanding {grow.text} annually. Factories now generate close to three-tenths of national output, Cambodian women are about as likely to hold or seek a job as anywhere on earth, and the country squirrels away a remarkable portion of what it earns.</Fragment>
+  <div class="story-block prose">
+    <h2>What part of Cambodia's output comes from factories?</h2>
+    <p>A larger part than ever. Manufacturing accounted for {manuf.text} of Cambodian GDP in {manuf.year}, topping every earlier Cambodian reading back to {firstManuf}, when World Bank records start; only four of {manuf.of} economies are more factory-dependent. Add construction, mining and utilities and the industrial total climbs to {ind.text} ({ordinal(fromTop(ind))} of {ind.of}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do most Cambodian women have paid work?</h2>
+    <p>Overwhelmingly. The ILO's model counts {lfpF.text} of Cambodian women (15 or older) as working or job-hunting in {lfpF.year}, {ordinal(fromTop(lfpF))} on a list of {lfpF.of}; Cambodian men, at {lfpM.text}, come {ordinal(fromTop(lfpM))}. Joblessness registers a mere {unemp.text}, which only one economy undercuts.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Cambodia save and invest a lot?</h2>
+    <p>It does. Cambodians kept back {sav.text} of GDP as gross domestic savings during {sav.year}, placing tenth among {sav.of} economies, and foreign companies invested a net sum worth another {fdi.text} of output ({ordinal(fromTop(fdi))} of {fdi.of}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How much of Cambodia's land is protected?</h2>
+    <p>Protected areas cover {prot.text} of its land ({prot.year}), the {ordinal(fromTop(prot))} largest share among {prot.of} countries and territories, while forest covers slightly less, {forest.text} in {forest.year}. Births, age and migration: <a href={path('/country/cambodia/population/')}>Cambodia population page</a>.</p>
+  </div>
+</CountryHub>

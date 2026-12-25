@@ -1,0 +1,103 @@
+---
+// Tunisia health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original zips
+// by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/tunisia.json';
+import { econData, econMeta, valueIn } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop } from '../../../lib/profile';
+import { assertClaim, pct, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+const lowest = (k: keyof typeof s, x: number) => Math.min(...s[k].map(([, y]) => y)) === x && s[k].filter(([, y]) => y === x).length === 1;
+const highest = (k: keyof typeof s, x: number) => Math.max(...s[k].map(([, y]) => y)) === x && s[k].filter(([, y]) => y === x).length === 1;
+const from = (k: keyof typeof s, y0: number) => s[k].filter(([y]) => y >= y0);
+const up = (a: [number, number][]) => a.every(([, x], i) => i === 0 || x > a[i - 1][1]);
+const down = (a: [number, number][]) => a.every(([, x], i) => i === 0 || x < a[i - 1][1]);
+
+const dia = st('diabetes'), tob = st('tobacco'), hGdp = st('healthGdp'), hPc = st('healthPc'), u5 = st('u5'), mat = st('maternal');
+const road = st('road'), oop = st('oop'), dpt = st('dpt'), ms = st('measles'), tb = st('tb');
+const U = u5.year!;
+const u90 = v('under5Mortality', 1990), m90 = v('maternalMortality', 1990), t00 = v('tobaccoPct', 2000), d11 = v('diabetesPct', 2011);
+const roadTop = s.roadDeathsPer100k.reduce((a, b) => (b[1] > a[1] ? b : a));
+const tbLow = s.tbIncidence.reduce((a, b) => (b[1] < a[1] ? b : a));
+
+assertClaim(fromTop(dia) === 32 && dia.year === 2024 && Number(dia.value) > 15 && d11 < 10 && s.diabetesPct.length === 2, 'diabetes 32nd, above 15% from under 10% in 2011 (two estimates)');
+assertClaim(fromTop(tob) === 52 && Number(tob.value) / t00 > 0.73 && Number(tob.value) / t00 < 0.76, 'tobacco 52nd, about three-quarters of 2000');
+assertClaim(highest('healthSpendPctGdp', Number(hGdp.value)) && up(from('healthSpendPctGdp', 2018)) && highest('healthSpendPerCapita', Number(hPc.value)) && hGdp.year === 2023, 'health share of GDP a record, up every year since 2018; per head a record');
+assertClaim(lowest('under5Mortality', Number(u5.value)) && down(from('under5Mortality', 2014)) && Number(u5.value) / u90 > 0.21 && Number(u5.value) / u90 < 0.23 && lowest('maternalMortality', Number(mat.value)) && Number(mat.value) / m90 > 0.41 && Number(mat.value) / m90 < 0.44, 'under-five lowest, down every year since 2014, just over a fifth of 1990; maternal lowest, a little over two-fifths');
+assertClaim(lowest('roadDeathsPer100k', Number(road.value)) && down(from('roadDeathsPer100k', 2016)) && roadTop[0] === 2005 && road.year === 2019 && (s.malariaIncidence ?? []).length === 0 && tbLow[0] === 2009 && Number(dpt.value) >= 95 && Number(ms.value) >= 95, 'road deaths lowest, down every year since 2016, peak 2005; no malaria series; TB low 2009; DPT and measles 95%+');
+
+const title = `Tunisia Health Data ${U}: Diabetes Estimates, Tobacco, Record Budgets | AtlasFigures`;
+const description = `IDF puts Tunisian diabetes prevalence at ${dia.text} for ${dia.year}, up from ${pct(d11)} in 2011. Health took a record ${hGdp.text} slice of output while ${tob.text} still use tobacco.`;
+
+const faq = [
+  { q: 'Are Tunisia\'s roads getting safer?', a: `Yes. WHO's road death rate eased every year from 2016 to ${road.year}, ending at ${road.text} per 100,000 Tunisians; its worst reading came in ${roadTop[0]}, at ${dec(roadTop[1], 1)}.` },
+  { q: 'Are Tunisian children well vaccinated?', a: `Very: ${dpt.text} received three DPT doses and ${ms.text} a first measles dose in ${dpt.year}, WHO–UNICEF estimate.` },
+  { q: 'Does malaria appear in Tunisian health data?', a: 'No. The World Bank files hold no malaria incidence estimate for Tunisia, so this page has none.' },
+  { q: 'Where does Tunisian TB stand now?', a: `Slightly above its low point: WHO estimated ${tb.text} new cases per 100,000 Tunisians in ${tb.year}, compared with ${int(tbLow[1])} in ${tbLow[0]}, when the series bottomed out.` },
+];
+const headline = `Tunisia health ${U}: one adult in six with diabetes, record health spending, safer childhood`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Tunisia's health: record spending, but diabetes and tobacco weigh heavily"
+  headline={headline}
+  tableTitle={`Tunisian health indicators across benchmark years, 1990–${U}`}
+  tableSubtitle="The CSV holds every year of Tunisian data in the World Bank files."
+  faq={faq}
+  faqTitle="Tunisia health: common questions"
+  related={[
+    { href: '/country/tunisia/', label: 'Tunisia in figures' },
+    { href: '/country/tunisia/population/', label: 'Tunisia population' },
+    { href: '/country/algeria/health/', label: 'Algeria health' },
+    { href: '/country/egypt/health/', label: 'Egypt health' },
+    { href: '/country/morocco/health/', label: 'Morocco health' },
+    { href: '/rankings/maternal-mortality-by-country/', label: 'Maternal mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">About one Tunisian in six aged 20 to 79 lives with diabetes, <strong>{dia.text}</strong> in {dia.year} by IDF's reckoning, compared with {pct(d11)} in 2011. Health care has never claimed a larger slice of the economy, and child and maternal deaths are at record lows.</Fragment>
+  <div class="story-block prose">
+    <h2>Is diabetes becoming more common in Tunisia?</h2>
+    <p>Yes, on the two IDF estimates available: from {pct(d11)} of adults in 2011 to {dia.text} in {dia.year}, a prevalence that places Tunisia {ordinal(fromTop(dia))} among {dia.of}. Tobacco remains widespread, used by {tob.text} of Tunisians aged 15 and up in {tob.year}, roughly three-quarters of WHO's 2000 estimate ({pct(t00)}).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has Tunisia raised its health budget?</h2>
+    <p>Each year from 2018 onward, yes. By {hGdp.year} health care took {hGdp.text} of everything Tunisia produced, more than ever before, and {hPc.text} per inhabitant, likewise a record; households met {oop.text} of the total out of pocket.</p>
+  </div>
+  <LineChart
+    title="Share of Tunisian GDP spent on health, 2000 onward"
+    subtitle="WHO health-accounts figures for Tunisia, percent of GDP."
+    points={s.healthSpendPctGdp.map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }))}
+    format="plain"
+    highlight={hGdp.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <div class="story-block prose">
+    <h2>Are fewer Tunisian children and mothers dying?</h2>
+    <p>Yes. With a fall in each year since 2014, UN IGME's {U} under-five figure for Tunisia, {u5.text}, is the lowest yet, a shade above one-fifth of 1990's {dec(u90, 1)}. MMEIG's maternal ratio, {mat.text} for {mat.year}, is a record low as well. Population figures: <a href={path('/country/tunisia/population/')}>Tunisia population page</a>.</p>
+  </div>
+  <LineChart
+    title="Tunisian under-five mortality from 1990"
+    subtitle="UN IGME rate per thousand live-born Tunisians."
+    points={s.under5Mortality.filter(([y]) => y >= 1990).map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={U}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

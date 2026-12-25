@@ -1,0 +1,76 @@
+---
+// Zimbabwe country hub (task 178). Every figure comes from the country profile (src/data/profiles/ZWE.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the price and growth
+// history comes from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/zimbabwe.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData, valueIn } from '../../../lib/econ';
+import { assertClaim, people, pct } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+const v = (k: keyof typeof s, y: number) => valueIn(s[k], y)!;
+
+const pop = st('population', 'population'), grow = st('population', 'growth');
+const infl = st('economy', 'inflation'), gdpG = st('economy', 'growth'), pov = st('economy', 'pov300');
+const edu = st('education', 'eduSpend'), ter = st('education', 'enrTer');
+const water = st('environment', 'waterBasic'), san = st('environment', 'sanBasic'), rev = st('economy', 'revenue');
+const hydro = st('energy', 'hydroShare'), gen = st('energy', 'gen');
+
+assertClaim(fromTop(infl) === 3 && infl.year === 2022 && Number(infl.value) > 100 && v('inflationPct', 2020) > 500 && v('inflationPct', 2019) > 250 && v('inflationPct', 2017) < 1 && s.inflationPct.at(-1)![0] === 2022, 'inflation 3rd, above 100% in 2022 (last year); over 500% in 2020, over 250% in 2019, under 1% in 2017');
+assertClaim(fromTop(gdpG) === 10 && v('gdpGrowthPct', 2019) < 0 && v('gdpGrowthPct', 2020) < 0 && s.gdpGrowthPct.filter(([y]) => y >= 2021).every(([, x]) => x > 0), 'growth 10th; contraction in 2019 and 2020 only, growth every year since');
+assertClaim(fromTop(pov) === 12 && Number(pov.value) > 48 && Number(pov.value) < 50, 'poverty 12th, just under half');
+assertClaim(fromBottom(edu) === 3 && fromBottom(ter) === 12, 'education spending 3rd lowest; tertiary 12th lowest');
+assertClaim(fromBottom(water) === 19 && fromBottom(san) === 20 && fromBottom(rev) === 4 && Number(hydro.value) > 50, 'basic water 19th lowest; sanitation 20th lowest; revenue 4th lowest; hydro above half');
+
+const title = `Zimbabwe in Figures ${Y}: Runaway Prices, Rebound, School Budgets | AtlasFigures`;
+const description = `The cost of living in Zimbabwe soared ${infl.text} during ${infl.year} on top of ${pct(v('inflationPct', 2020))} in 2020. Output grew ${gdpG.text} in ${gdpG.year} while ${pov.text} subsisted below $3 daily.`;
+
+const faq = [
+  { q: 'Do most Zimbabweans have safe water at home?', a: `Two in three do, roughly: ${water.text} could rely on at least a basic drinking-water source in ${water.year}, WHO and UNICEF found, which leaves Zimbabwe ${ordinal(fromBottom(water))} from last of ${water.of}. Basic toilets reached only ${san.text} (${ordinal(fromBottom(san))} from last of ${san.of}).` },
+  { q: 'How much revenue does the Zimbabwean state raise?', a: `Little. The newest World Bank reading, for ${rev.year}, puts public revenue excluding grants at ${rev.text} of GDP; just three of ${rev.of} governments raised less.` },
+  { q: 'Is Zimbabwe\'s electricity mostly hydro?', a: `A little over half of it. Ember attributes ${hydro.text} of Zimbabwe's ${gen.text} TWh in ${hydro.year} to hydroelectric stations.` },
+  { q: 'How many young Zimbabweans reach university or college?', a: `Relatively few: the gross tertiary enrolment ratio was ${ter.text} in ${ter.year}, with only ${fromBottom(ter) - 1} of ${ter.of} countries lower.` },
+];
+const headline = `Zimbabwe in figures ${Y}: triple-digit inflation, fast growth, little spent on schools`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Zimbabwe in figures: prices out of control, an economy growing again"
+  headline={headline}
+  faq={faq}
+  faqTitle="Zimbabwe: four further answers"
+  related={[
+    { href: '/country/zimbabwe/population/', label: 'Zimbabwe population: live count' },
+    { href: '/country/zimbabwe/health/', label: 'Zimbabwe health: newborns, roads, diabetes' },
+    { href: '/country/zambia/', label: 'Zambia in figures' },
+    { href: '/country/mozambique/', label: 'Mozambique at a glance' },
+    { href: '/country/south-africa/', label: 'South Africa data hub' },
+    { href: '/rankings/inflation-rate-by-country/', label: 'Inflation rate by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Zimbabwe's population should reach <strong>{people(Number(pop.value))}</strong> in {Y}, a UN projection, growing {grow.text} a year. Its recent history is one of extreme inflation followed by a quick economic recovery, while public spending on education has fallen to a sliver of GDP.</Fragment>
+  <div class="story-block prose">
+    <h2>How high has inflation been in Zimbabwe?</h2>
+    <p>Extreme. The last year the World Bank has Zimbabwean consumer prices for is {infl.year}, when they jumped {infl.text}, outpaced by only two of {infl.of} economies. Before that came {pct(v('inflationPct', 2019))} in 2019 and {pct(v('inflationPct', 2020))} in 2020, whereas 2017 had seen just {pct(v('inflationPct', 2017))}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has Zimbabwe's economy bounced back?</h2>
+    <p>Yes. Two years of contraction, 2019 and 2020, gave way to uninterrupted expansion; the {gdpG.year} gain of {gdpG.text} put Zimbabwe {ordinal(fromTop(gdpG))} among {gdpG.of} economies.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does almost half of Zimbabwe live in extreme poverty?</h2>
+    <p>Nearly so. A household survey in {pov.year} found {pov.text} of Zimbabweans subsisting below the $3 international line, {ordinal(fromTop(pov))} worst of the {pov.of} countries surveyed recently.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Does Zimbabwe put much public money into its classrooms?</h2>
+    <p>Hardly any, relative to the economy. State education outlays amounted to {edu.text} of output in {edu.year}; on that yardstick only two of {edu.of} countries invested less. The <a href={path('/country/zimbabwe/population/')}>Zimbabwe population page</a>, with its live counter, covers births and migration.</p>
+  </div>
+</CountryHub>

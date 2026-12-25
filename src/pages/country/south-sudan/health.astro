@@ -1,0 +1,96 @@
+---
+// South Sudan health (task 178). Figures from the World Bank WDI files (src/data/wdi/, checked against the original
+// zips by check-wdi) and the country profile; none typed by hand.
+import HealthTopic from '../../../components/HealthTopic.astro';
+import LineChart from '../../../components/LineChart.astro';
+import pg from '../../../data/country-pages/south-sudan.json';
+import { econData, econMeta } from '../../../lib/econ';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { assertClaim, dec, int } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const WDI = 'World Bank, World Development Indicators';
+const WDI_URL = econMeta.sourceUrl;
+const checkedOn = (pg.pages.health as any).verification?.checkedOn;
+const p = profile(pg.iso3);
+const st = (id: string) => stat(p, 'health', id);
+const s = econData(pg.iso3).series;
+const lowest = (k: keyof typeof s, x: number) => Math.min(...s[k].map(([, y]) => y)) === x && s[k].filter(([, y]) => y === x).length === 1;
+
+const neo = st('neonatal'), inf = st('infant'), u5 = st('u5'), mat = st('maternal'), doc = st('doctors');
+const hGdp = st('healthGdp'), hPc = st('healthPc'), road = st('road'), tb = st('tb'), mal = st('malaria');
+const U = neo.year!;
+const road0 = s.roadDeathsPer100k[0], tb0 = s.tbIncidence[0];
+
+assertClaim(fromTop(neo) === 1 && fromTop(inf) === 1 && fromTop(u5) === 5 && neo.year === 2024 && inf.year === 2024 && inf.of === neo.of, 'newborn and infant mortality highest; under-five 5th');
+assertClaim(lowest('maternalMortality', Number(mat.value)) && fromBottom(doc) === 2 && doc.year === 2022 && s.doctorsPer1000[0][0] === 2018, 'maternal lowest in series; doctors 2nd lowest, series from 2018');
+assertClaim(fromTop(hGdp) === 12 && Math.max(...s.healthSpendPerCapita.map(([, x]) => x)) === Number(hPc.value) && s.healthSpendPerCapita[0][0] === 2017 && hPc.year === 2023, 'health spending share 12th; per head a record since 2017');
+assertClaim(fromTop(road) === 7 && road0[0] === 2000 && s.roadDeathsPer100k.every(([, x], i, a) => i === 0 || x > a[i - 1][1]) && Number(road.value) / road0[1] > 1.9 && Number(road.value) / road0[1] < 2, 'road deaths 7th, up every year since 2000, almost double');
+assertClaim(fromTop(tb) === 19 && tb0[0] === 2011 && s.tbIncidence.every(([, x], i, a) => i === 0 || x < a[i - 1][1]) && fromTop(mal) === 18 && lowest('malariaIncidence', Number(mal.value)) && (s.tobaccoPct ?? []).length === 0 && (s.hospitalBedsPer1000 ?? []).length === 0, 'TB 19th, down every year since 2011; malaria 18th, lowest on record; no tobacco or bed data');
+
+const title = `South Sudan Health Data ${U}: Newborn Survival, Roads, TB, Doctors | AtlasFigures`;
+const description = `UN IGME estimates South Sudan's newborn and infant death rates as the highest of ${neo.of} countries in ${U}. There are ${doc.text} physicians to each 1,000 South Sudanese.`;
+
+const faq = [
+  { q: 'Has tuberculosis in South Sudan fallen every year?', a: `Yes. WHO's estimate has fallen in every year since its series starts in ${tb0[0]}, from ${int(tb0[1])} to ${tb.text} new cases per 100,000 by ${tb.year}, ${ordinal(fromTop(tb))} highest of ${tb.of}.` },
+  { q: 'Is malaria easing in South Sudan?', a: `Slowly. WHO put it at ${mal.text} cases per 1,000 at risk for ${mal.year}: the lowest South Sudanese figure in the series, yet ${ordinal(fromTop(mal))} highest of ${mal.of}.` },
+  { q: 'Has maternal mortality in South Sudan improved?', a: `Somewhat. The ${mat.year} MMEIG ratio for South Sudan, ${mat.text}, is the lowest in its series, though still among the highest anywhere.` },
+  { q: 'What health data are missing for South Sudan?', a: 'Tobacco use and hospital beds: the World Bank holds no South Sudanese value for either, and physician counts exist only for 2018–2022.' },
+];
+const headline = `South Sudan health ${U}: highest newborn and infant mortality, rising road deaths, falling TB`;
+---
+<HealthTopic
+  pg={pg}
+  title={title}
+  description={description}
+  h1="South Sudan's health: the world's highest newborn mortality"
+  headline={headline}
+  tableTitle={`South Sudan's health record at a glance, 1990–${U}`}
+  tableSubtitle="Reference years only. For all available years, download the South Sudan CSV."
+  faq={faq}
+  faqTitle="South Sudan: health data, continued"
+  related={[
+    { href: '/country/south-sudan/', label: 'South Sudan in figures' },
+    { href: '/country/south-sudan/population/', label: 'South Sudan population' },
+    { href: '/country/sudan/health/', label: 'Sudan health' },
+    { href: '/country/uganda/health/', label: 'Uganda health' },
+    { href: '/country/kenya/health/', label: 'Kenya health' },
+    { href: '/rankings/child-mortality-by-country/', label: 'Child mortality by country' },
+  ]}
+>
+  <Fragment slot="answer">South Sudan has the highest estimated newborn mortality of {neo.of} countries: <strong>{neo.text}</strong> babies per 1,000 born alive die within four weeks ({U}, UN IGME), and the highest infant mortality as well. Doctors are scarcer than almost anywhere.</Fragment>
+  <div class="story-block prose">
+    <h2>Is infant mortality higher in South Sudan than anywhere else?</h2>
+    <p>On UN IGME's {U} estimates, yes. They give {inf.text} infant deaths and {neo.text} newborn deaths per 1,000 live births, both the highest of {inf.of} countries, while deaths before age five, {u5.text} per 1,000, come {ordinal(fromTop(u5))}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>How thinly are South Sudan's doctors spread?</h2>
+    <p>Very thinly: {doc.text} for each 1,000 South Sudanese in {doc.year}, more than only one other country among {doc.of}. Health spending equals {hGdp.text} of GDP ({hGdp.year}), {ordinal(fromTop(hGdp))} highest of {hGdp.of}, and came to {hPc.text} per person in {hPc.year}, the most in any year since South Sudanese spending data begin (2017).</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Are road deaths in South Sudan rising?</h2>
+    <p>WHO's estimate went up every year from 2000 to {road.year}, almost doubling from {dec(road0[1], 1)} to {road.text} deaths per 100,000 people, {ordinal(fromTop(road))} highest of {road.of}. Totals and projections for South Sudan's people appear on the <a href={path('/country/south-sudan/population/')}>South Sudan population page</a>.</p>
+  </div>
+  <LineChart
+    title="Deaths on South Sudan's roads, per 100,000, 2000–2019"
+    subtitle="WHO road-traffic mortality estimates as the World Bank publishes them."
+    points={s.roadDeathsPer100k.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={road.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+  <LineChart
+    title="Tuberculosis incidence in South Sudan since 2011"
+    subtitle="New and relapse cases per 100,000 people, WHO estimates."
+    points={s.tbIncidence.map(([x, y]) => ({ x, y }))}
+    format="plain"
+    highlight={tb.year!}
+    estimateLabel="World Bank data"
+    source={WDI}
+    sourceUrl={WDI_URL}
+    checkedOn={checkedOn}
+  />
+</HealthTopic>

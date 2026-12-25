@@ -1,0 +1,79 @@
+---
+// Bolivia country hub (task 178). Every figure comes from the country profile (src/data/profiles/BOL.json), built
+// from the generated UN, World Bank and Ember data and checked against it by check-profiles; the reserves, growth
+// and price history comes from the generated World Bank series (src/data/wdi/).
+import CountryHub from '../../../components/CountryHub.astro';
+import pg from '../../../data/country-pages/bolivia.json';
+import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
+import { econData, valueIn } from '../../../lib/econ';
+import { highestSince, lowestSince } from '../../../lib/claims';
+import { assertClaim, people, pct, dec } from '../../../lib/figures';
+import { path } from '../../../site';
+
+const p = profile(pg.iso3);
+const Y = p.year;
+const st = (sec: string, id: string) => stat(p, sec, id);
+const s = econData(pg.iso3).series;
+
+const pop = st('population', 'population'), grow = st('population', 'growth'), dens = st('population', 'density');
+const res = st('economy', 'reserves'), gdpG = st('economy', 'growth'), infl = st('economy', 'inflation');
+const forestA = st('environment', 'forestArea'), forest = st('environment', 'forestPct');
+const women = st('governance', 'womenParl'), lfpF = st('jobs', 'lfpF');
+const edu = st('education', 'eduSpend'), arPc = st('farming', 'arablePc'), gini = st('economy', 'gini'), ws = st('energy', 'wsShare');
+const resTop = s.reserves.reduce((a, b) => (b[1] > a[1] ? b : a));
+const g24 = valueIn(s.gdpGrowthPct, 2024)!;
+
+assertClaim(fromBottom(res) === 20 && res.year === 2025 && resTop[0] === 2014 && lowestSince(s.reserves, 2025) === 1993 && resTop[1] > 15e9, 'reserves 20th lowest, lowest since 1993; peak above $15 billion in 2014');
+assertClaim(fromBottom(gdpG) === 9 && gdpG.year === 2025 && g24 < 0 && valueIn(s.gdpGrowthPct, 2023)! > 0 && fromTop(infl) === 12 && highestSince(s.inflationPct, 2025) === 1991, 'growth 9th lowest, second year of contraction after growth in 2023; inflation 12th, highest since 1991');
+assertClaim(fromTop(forestA) === 14 && Number(forest.value) > 50 && Number(forest.value) < 51 && fromBottom(dens) === 20, 'forest area 14th, just over half the land; density 20th lowest');
+assertClaim(fromTop(women) === 4 && Number(women.value) > 50 && fromTop(lfpF) === 11, 'women MPs 4th, a majority; women in work 11th');
+assertClaim(fromTop(edu) === 12 && fromTop(arPc) === 16 && fromTop(gini) === 21 && fromBottom(ws) === 18, 'education spending 12th; arable land per person 16th; Gini 21st; wind and solar 18th lowest');
+
+const title = `Bolivia in Figures ${Y}: Vanishing Reserves, Recession, Forests | AtlasFigures`;
+const description = `Bolivia's central bank held ${res.text} in reserves in ${res.year}, down from a 2014 peak of $${dec(resTop[1] / 1e9, 1)} billion. GDP shrank ${gdpG.text.replace('-', '')} and inflation hit ${infl.text}.`;
+
+const faq = [
+  { q: 'Is Bolivia a big spender on schools?', a: `By share of GDP, yes: public education spending was ${edu.text} in ${edu.year}, twelfth highest among ${edu.of} countries.` },
+  { q: 'How much cropland is there per Bolivian?', a: `Each Bolivian has roughly ${arPc.text} ha of arable land to draw on (${arPc.year}), ${ordinal(fromTop(arPc))} most generous of ${arPc.of}.` },
+  { q: 'How unequal is Bolivia?', a: `Bolivia scores ${gini.text} on the Gini scale (${gini.year}); twenty of ${gini.of} surveyed countries show wider income gaps.` },
+  { q: 'Do wind and solar matter in Bolivia\'s electricity?', a: `Not much yet: ${ws.text} of generation in ${ws.year}, Ember reports, which leaves Bolivia ${ordinal(fromBottom(ws))} from the bottom of ${ws.of}.` },
+];
+const headline = `Bolivia in figures ${Y}: reserves drained, the economy contracting, vast forests`;
+---
+<CountryHub
+  pg={pg}
+  title={title}
+  description={description}
+  h1="Bolivia in figures: dwindling dollars, a shrinking economy, half the land forested"
+  headline={headline}
+  faq={faq}
+  faqTitle="Bolivia beyond the headlines"
+  related={[
+    { href: '/country/bolivia/population/', label: 'Bolivia population: live count' },
+    { href: '/country/bolivia/economy/', label: 'Bolivia economy: GDP and prices' },
+    { href: '/country/bolivia/health/', label: 'Bolivia health: vaccines, hunger, TB' },
+    { href: '/country/peru/', label: 'Peru in figures' },
+    { href: '/country/argentina/', label: 'Argentina at a glance' },
+    { href: '/country/chile/', label: 'Chile data hub' },
+    { href: '/rankings/forest-area-by-country/', label: 'Forest area by country' },
+    { href: '/country/', label: 'All countries and areas' },
+  ]}
+>
+  <Fragment slot="answer">Bolivians number roughly <strong>{people(Number(pop.value))}</strong> according to UN modelling of {Y}, gaining {grow.text} yearly, spread thinly across a large, half-forested territory. Its foreign-currency reserves have all but run out, the economy contracted in 2024 and {gdpG.year}, and prices are rising fast.</Fragment>
+  <div class="story-block prose">
+    <h2>How low have Bolivia's foreign reserves fallen?</h2>
+    <p>To {res.text} at the end of {res.year}, the smallest Bolivian stock since 1993 and twentieth lowest of {res.of}. In {resTop[0]} reserves had topped ${dec(resTop[1] / 1e9, 1)} billion.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Has Bolivia's economy started shrinking?</h2>
+    <p>Yes, two years running. Bolivian output contracted by {gdpG.text.replace('-', '')} during {gdpG.year}, following a {pct(-g24)} slide in 2024; only eight of {gdpG.of} economies fared worse that year. Consumer prices rose {infl.text}, the fastest Bolivian inflation since 1991 and twelfth highest of {infl.of}.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Is half of Bolivia forest?</h2>
+    <p>Just over half: trees cover {forest.text} of Bolivian land ({forest.year}), an area of {forestA.text} km² by {forestA.year} and the {ordinal(fromTop(forestA))} largest forest estate of {forestA.of}. Home to {dens.text} people for every km², Bolivia is more sparsely settled than all but nineteen of {dens.of} places.</p>
+  </div>
+  <div class="story-block prose">
+    <h2>Do women hold half of Bolivia's parliamentary seats?</h2>
+    <p>Slightly more: {women.text} in {women.year}, fourth highest among {women.of} parliaments. Outside politics, {lfpF.text} of Bolivian women work or look for work ({lfpF.year}), {ordinal(fromTop(lfpF))} of {lfpF.of}. Live count and age breakdown: see Bolivia's <a href={path('/country/bolivia/population/')}>population page</a>.</p>
+  </div>
+</CountryHub>
