@@ -1,0 +1,212 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import bhs from '../../../data/countries/bahamas.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: fertility 1.36, 36th-lowest of 237 and under
+// 2.1 every year since 2000 (4.52 in 1950); a positive migration balance every year from 1954 except 2020 (exactly
+// zero); deaths above births in 2021 and every year from 2035; births peaked in 1992 and 2026 has the fewest since
+// 1959; 91.1 males per 100 females; projected high in 2050.
+const PAGE = '/country/bahamas/population/';
+const un = countryData(bhs.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (bhs.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const ratio = (c.male / c.female) * 100;
+
+assertClaim(wpp.length === 237 && [...wpp].sort((a: any, b: any) => at(a).fertility - at(b).fertility).findIndex((d: any) => d.iso3 === 'BHS') === 35, 'fertility 36th-lowest of 237');
+assertClaim(span(2000, 2100).every((n) => y[n].fertility < 2.1) && y[1999].fertility >= 2.1, 'fertility under 2.1 from 2000');
+const nm = (n: number) => y[n].netMigrants;
+assertClaim(span(1950, 1952).every((n) => nm(n) < 0) && nm(1953) === 0 && nm(2020) === 0 && span(1954, 2100).filter((n) => n !== 2020).every((n) => nm(n) > 0), 'positive balance from 1954 except 2020');
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(inTop.year === 1968, 'largest gain 1968');
+const nd = un.years.filter((r) => r.deaths > r.births).map((r) => r.year);
+assertClaim(nd[0] === 2021 && nd.join() === [2021, ...span(2035, 2100)].join(), 'deaths above births 2021 and from 2035');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1992, 'births peak 1992');
+assertClaim(span(1960, CURRENT_YEAR - 1).every((n) => y[n].births > c.births) && y[1959].births <= c.births, 'fewest births since 1959');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2050 && span(CURRENT_YEAR + 1, 2050).every((n) => y[n].population > y[n - 1].population) && c.change > 0 && nm(CURRENT_YEAR) > 0, 'rising every year to 2050 peak');
+const times = y[2050].population / y[1950].population;
+assertClaim(times > 5 && times < 5.15, '2050 projection about five times 1950');
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection, '2026 is a projection year');
+
+const title = `Bahamas Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Low Fertility, Net Arrivals Since 1954 | AtlasFigures`;
+const description = `For ${CURRENT_YEAR} the UN tallies ${thou(c.population)} Bahamians; fertility is ${dec(c.fertility, 2)} (36th-lowest of 237), and arrivals beat departures nearly every year since 1954.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `mid-${CURRENT_YEAR} estimate` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: bhs.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Men per 100 women', value: dec(ratio, 1) },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Living in urban areas', value: pct(c.urbanPct!) },
+];
+
+const rows = displayRows(un.years, bhs.tableYears);
+
+const faq = [
+  { q: 'Is Bahamian fertility below replacement level?', a: `Well below: ${dec(c.fertility, 2)} in ${CURRENT_YEAR} on the UN's measure, short of 2.1 throughout 2000–2100; only 35 of 237 entries are lower. The 1950 value was ${dec(y[1950].fertility, 2)}.` },
+  { q: 'Has the Bahamas had more immigrants than emigrants?', a: `Since 1954, yes, every year bar 2020, when the UN balance is exactly zero. Peak surplus: ${int(inTop.netMigrants)}, in 1968; ${CURRENT_YEAR}: ${int(nm(CURRENT_YEAR))}.` },
+  { q: 'Why does 2021 stand out in Bahamian vital statistics?', a: `It is the one estimated year when deaths (${int(y[2021].deaths)}) outran births (${int(y[2021].births)}). The UN projection has that happening annually from 2035.` },
+  { q: 'Is the Bahamian sex ratio tilted toward women?', a: `Yes: mid-${CURRENT_YEAR} UN figures give ${dec(ratio, 1)} males per hundred females. No explanation accompanies the numbers.` },
+  { q: 'How big might the Bahamas get by mid-century?', a: `To ${int(peak.population)} in 2050, the projected maximum, before a slide to ${int(y[2100].population)} in 2100.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: bhs.slug, name: bhs.name, wikipedia: bhs.wikipedia,
+  headline: `The Bahamas at ${thou(c.population)}: fertility of ${dec(c.fertility, 2)} and net arrivals in almost every year since 1954`,
+  description,
+  datasetName: 'The Bahamas: headcount, fertility and net migration series, 1950–2100',
+  datasetDescription: `UN mid-year headcounts for the Bahamas in chosen years from 1950 to ${CURRENT_YEAR}, notably 1953–1954, 1968, 1992 and 2021, plus the UN medium variant through 2100 with 2034–2035 and 2050; the table adds density, TFR, median age, WUP urban share (national definition, to 2050), net migration and global rank.`,
+  temporalCoverage: '1950/2100',
+  published: bhs.published, updated: bhs.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Bahamas"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Bahamas", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>The Bahamas: few births, steady arrivals</h1>
+        <LiveCounter
+          label="Bahamas: rolling UN-based estimate"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Advanced from the UN World Population Prospects 2024 figure for mid-${CURRENT_YEAR}, approximately ${int(c.change / 365)} people added daily`}
+        />
+        <p class="answer">
+          Bahamians number <strong>{thou(c.population)}</strong> in the UN's {CURRENT_YEAR} projection. Women average <strong>{dec(c.fertility, 2)}</strong> children, lower than in 201 other UN entries, yet the total still edges up, helped by a migration surplus.
+        </p>
+        <div class="dates"><span>Updated <time datetime={bhs.updated}>{longDate(bhs.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Bahamas" code="bs" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Where does the Bahamas rank for births per woman?</h2>
+          <p>At {dec(c.fertility, 2)} births per woman it is 36th-lowest among 237 UN entries, and from 2000 onward the rate stays below 2.1 (it was {dec(y[1950].fertility, 2)} in 1950). Annual births crested in 1992 ({int(bTop.births)}); the {CURRENT_YEAR} total, {int(c.births)}, is the smallest since 1959.</p>
+        </div>
+        <LineChart
+          title="The Bahamas, 1950–2100: a long rise flattening by mid-century"
+          subtitle="Headcount every 1 July — dashed where the UN projects."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>Does more migration flow into the Bahamas than out?</h2>
+          <p>It has since 1954 in every UN year but one: 2020, recorded as exactly zero. The early 1950s show net outflows (1950–1952) and a zero for 1953. The largest surplus, {int(inTop.netMigrants)}, dates from 1968, and for {CURRENT_YEAR} it is {int(nm(CURRENT_YEAR))}. Reasons are outside the data.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Did deaths ever exceed births in the Bahamas?</h2>
+          <p>Once so far, in 2021, with {int(y[2021].deaths)} deaths to {int(y[2021].births)} births. This year births lead again, {int(c.births)} against {int(c.deaths)} deaths, but the UN projects a deficit in every year from 2035.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Where does the Bahamian total go after 2026?</h2>
+          <p>Up slowly to {thou(peak.population)} in 2050, about five times the {int(y[1950].population)} of 1950, then down to {thou(y[2100].population)} by 2100 on the UN projection. Women outnumber men ({dec(ratio, 1)} males per 100 females), and the national definition classes {pct(c.urbanPct!)} as urban.</p>
+        </div>
+        <RelatedPages iso3={bhs.iso3} name={bhs.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Bahamas headcount table, 1950 to 2100"
+          subtitle="2021 is listed: the single estimated year when Bahamian deaths topped births."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${bhs.slug}-population.csv`)}
+          csvName={`${bhs.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">The Bahamas: what the UN figures say</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{bhs.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={bhs.published}>{longDate(bhs.published)}</time> · Updated <time datetime={bhs.updated}>{longDate(bhs.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Bahamas population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Bahamas" code="bs" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>
