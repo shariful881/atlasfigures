@@ -1,0 +1,217 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import mtq from '../../../data/countries/martinique.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN lists Martinique as its own entry in the
+// Caribbean; this page describes the entry's figures only. Story: median age the highest in Latin America and the
+// Caribbean; 82.8 males per 100 females, third-lowest of 237 after Hong Kong and Guadeloupe; peak 1999, lower every year
+// since except 2007; deaths above births in 2020–2022 and every year from 2024; net arrivals only in 1983–1998;
+// projected to drop below the 1950 level in 2074; life expectancy second in the region.
+const PAGE = '/country/martinique/population/';
+const un = countryData(mtq.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (mtq.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const sr = (d: any) => (at(d).male / at(d).female) * 100;
+const ratio = sr({ years: un.years });
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237, '237 UN countries and areas');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 1999, 'highest headcount 1999');
+const rises = span(2000, 2100).filter((n) => y[n].population > y[n - 1].population);
+assertClaim(rises.join() === '2007', 'smaller than the year before in every year from 2000 except 2007');
+assertClaim(order(reg, (d) => at(d).medianAge)[0] === 'MTQ', 'oldest median in Latin America and the Caribbean');
+assertClaim([...wpp].sort((a: any, b: any) => sr(a) - sr(b)).slice(0, 3).map((d: any) => d.iso3).join() === 'HKG,GLP,MTQ', 'sex ratio third-lowest after Hong Kong and Guadeloupe');
+const nat = (n: number) => y[n].births - y[n].deaths;
+assertClaim(span(2020, 2022).every((n) => nat(n) < 0) && nat(2023) >= 0 && span(2024, 2100).every((n) => nat(n) < 0) && span(1950, 2019).every((n) => nat(n) >= 0), 'deaths above births 2020–2022 and from 2024');
+assertClaim(span(1983, 1998).every((n) => nm(n) > 0) && span(1955, 1982).every((n) => nm(n) < 0) && span(1999, 2100).every((n) => nm(n) < 0), 'net arrivals only 1983–1998');
+const below = span(2027, 2100).find((n) => y[n].population < y[1950].population)!;
+assertClaim(below === 2074 && span(1951, 2073).every((n) => y[n].population >= y[1950].population), 'below the 1950 level from 2074');
+assertClaim(order(reg, (d) => at(d).lifeExpectancy).slice(0, 2).join() === 'BLM,MTQ', 'life expectancy second in region after Saint Barthélemy');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1962 && span(1950, CURRENT_YEAR - 1).every((n) => y[n].births > c.births), 'births peak 1962; 2026 fewest since 1950');
+const lost = peak.population - c.population;
+
+const title = `Martinique Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Region's Highest Median Age | AtlasFigures`;
+const description = `Martinique is down to ${thou(c.population)} people (UN, ${CURRENT_YEAR}), ${thou(lost)} short of 1999, and with a ${dec(c.medianAge, 1)}-year median it heads the Latin American and Caribbean age list.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: mtq.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Men per 100 women', value: dec(ratio, 1) },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Life expectancy', value: dec(c.lifeExpectancy, 1) },
+  { label: 'Men per 100 women', value: dec(ratio, 1) },
+];
+
+const rows = displayRows(un.years, mtq.tableYears);
+
+const faq = [
+  { q: "What was Martinique's peak year?", a: `1999, with ${int(peak.population)} on the UN's books. After that, only 2007 interrupts a yearly decline.` },
+  { q: 'Is Martinique older than other Caribbean islands?', a: `The median is ${dec(c.medianAge, 1)}, unmatched by the other 49 Latin American and Caribbean entries; in 1950 it was ${dec(y[1950].medianAge, 1)}.` },
+  { q: 'Is Martinique recording more funerals than births?', a: `Yes in 2020, 2021 and 2022, and in each projected year from 2024 onward (${CURRENT_YEAR}: ${int(c.deaths)} deaths against ${int(c.births)} births).` },
+  { q: "When might Martinique sink below 1950's count?", a: `In the medium variant, ${below}: that year it drops under the ${int(y[1950].population)} of 1950; by 2100 it is about ${thou(y[2100].population)}.` },
+  { q: 'How many men are there per 100 women in Martinique?', a: `${dec(ratio, 1)}. Only Hong Kong and Guadeloupe are lower among 237 entries; the data give no reason.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: mtq.slug, name: mtq.name, wikipedia: mtq.wikipedia,
+  headline: `Martinique at ${thou(c.population)}: the region's oldest median age and a 1999 peak`,
+  description,
+  datasetName: 'Martinique population, age and migration, 1950–2100',
+  datasetDescription: `Population of the UN entry Martinique on 1 July in selected years 1950–${CURRENT_YEAR}, including 1955, 1962, 1983, 1998–2000 and 2006–2007, plus UN medium-variant projections to 2100 with 2074; the CSV holds density, fertility, median age, urban share (WUP, up to 2050), net migration and rank too.`,
+  temporalCoverage: '1950/2100',
+  published: mtq.published, updated: mtq.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Martinique"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Martinique", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Martinique: the region's greyest population, shrinking since 1999</h1>
+        <LiveCounter
+          label="Martinique: modelled headcount now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Moves on from the UN World Population Prospects 2024 mid-${CURRENT_YEAR} figure, shedding about ${int(Math.abs(c.change) / 365)} residents daily`}
+        />
+        <p class="answer">
+          Close to <strong>{thou(c.population)}</strong> people live in Martinique by the UN's {CURRENT_YEAR} projection, {thou(lost)} below its 1999 high, while its median of <strong>{dec(c.medianAge, 1)}</strong> years leads its region.
+        </p>
+        <div class="dates"><span>Updated <time datetime={mtq.updated}>{longDate(mtq.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Martinique" code="mq" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Which place in the region has the oldest people?</h2>
+          <p>Its median tops all 50 Latin American and Caribbean entries: the median Martinican is {dec(c.medianAge, 1)}, up from {dec(y[1950].medianAge, 1)} in 1950. Lifespans average {dec(c.lifeExpectancy, 1)} years, second regionally to Saint Barthélemy, while births have fallen from a {bTop.year} high of {int(bTop.births)} to {int(c.births)}, a total no year since 1950 has gone below.</p>
+        </div>
+        <LineChart
+          title="Martinique, 1950–2100: up to 1999, then a long descent"
+          subtitle="Mid-year totals; dashes indicate UN projection years."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>What is driving Martinique's decline?</h2>
+          <p>Two things the UN counts point the same way, though the files give no motives. Deaths outnumbered births in 2020, 2021 and 2022 and do so in every projected year from 2024, and net migration has been negative every year since 1999. The only stretch of net arrivals in the series runs from 1983 to 1998.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Will Martinique drop below its 1950 size?</h2>
+          <p>The medium variant has it happen in {below}: the total sinks under the {int(y[1950].population)} recorded for 1950 and reaches about {thou(y[2100].population)} by 2100. Apart from a small rise in 2007, each year after the 1999 peak of {int(peak.population)} comes in under its predecessor.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do women clearly outnumber men on Martinique?</h2>
+          <p>By a wide margin. The UN's {CURRENT_YEAR} figures give {dec(ratio, 1)} as the number of males per hundred females, lowest but two among 237 countries and areas, after Hong Kong and Guadeloupe. The data do not explain the gap.</p>
+        </div>
+        <RelatedPages iso3={mtq.iso3} name={mtq.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Martinique at a glance across 150 years"
+          subtitle="1983–1998 bracket the only net-inflow years; 2074 is where the projection goes under the 1950 mark."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${mtq.slug}-population.csv`)}
+          csvName={`${mtq.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Martinique: what the UN numbers show</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{mtq.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={mtq.published}>{longDate(mtq.published)}</time> · Updated <time datetime={mtq.updated}>{longDate(mtq.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Martinique population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Martinique" code="mq" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

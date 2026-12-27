@@ -1,0 +1,67 @@
+{
+  "slug": "martinique",
+  "name": "Martinique",
+  "demonym": "Martinican",
+  "capital": "Fort-de-France",
+  "iso3": "MTQ",
+  "code": "mq",
+  "continent": "Americas",
+  "wikipedia": "https://en.wikipedia.org/wiki/Martinique",
+  "unName": "Martinique",
+  "published": "2026-12-27",
+  "updated": "2026-12-27",
+  "tableYears": [
+    1950,
+    1955,
+    1960,
+    1962,
+    1970,
+    1980,
+    1983,
+    1990,
+    1998,
+    1999,
+    2000,
+    2006,
+    2007,
+    2010,
+    2020,
+    2023,
+    2024,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2074,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-27",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/martinique.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "UN entry 'Martinique' (Caribbean) described neutrally as a separate entry; no status claims",
+      "Population, rank, share, growth, density, land area; peak 1999; lower every year from 2000 except 2007; below the 1950 level from 2074 (projection)",
+      "Median age highest in Latin America and the Caribbean; life expectancy second after Saint Barthélemy; 82.8 males per 100 females, third-lowest of 237 after Hong Kong and Guadeloupe",
+      "Deaths above births 2020–2022 and every year from 2024; births peak 1962, 2026 fewest since 1950; net arrivals only 1983–1998",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 83 of 83 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given; no status claims. Independent QA pass (separate agent) caught: Mayotte's 6% years read as the UN growth rate, a tied growth rank, '1,376 thousand' style, table rows named but not shown, a sentence without its subject; Vanuatu answer/question mismatch, misplaced 2010 clause, zero-migration year count; French Guiana answer to a 'why' heading; New Caledonia 'briefly' answer; all fixed and re-checked."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

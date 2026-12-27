@@ -1,0 +1,65 @@
+{
+  "slug": "new-caledonia",
+  "name": "New Caledonia",
+  "demonym": "New Caledonian",
+  "capital": "Nouméa",
+  "iso3": "NCL",
+  "code": "nc",
+  "continent": "Oceania",
+  "wikipedia": "https://en.wikipedia.org/wiki/New_Caledonia",
+  "unName": "New Caledonia",
+  "published": "2026-12-27",
+  "updated": "2026-12-27",
+  "tableYears": [
+    1950,
+    1956,
+    1960,
+    1970,
+    1975,
+    1980,
+    1990,
+    2000,
+    2010,
+    2015,
+    2017,
+    2018,
+    2021,
+    2022,
+    2023,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2067,
+    2070,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-27",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/new-caledonia.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "UN entry 'New Caledonia' (Melanesia) described neutrally as a separate entry; no status claims",
+      "Population, rank, share, growth, density, land area; only dip 2018 before a projected 2067 peak; lower every year after 2067",
+      "Of five Melanesian entries: oldest median, longest life expectancy, largest urban share, lowest fertility (below 2.1 since 2015), fewest men per 100 women",
+      "Net departures 2015–2021 (largest 2018), net arrivals from 2022; deaths above births every year from 2060; births highest in 2000",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 78 of 78 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given; no status claims. Independent QA pass (separate agent) caught: Mayotte's 6% years read as the UN growth rate, a tied growth rank, '1,376 thousand' style, table rows named but not shown, a sentence without its subject; Vanuatu answer/question mismatch, misplaced 2010 clause, zero-migration year count; French Guiana answer to a 'why' heading; New Caledonia 'briefly' answer; all fixed and re-checked."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

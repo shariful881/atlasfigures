@@ -1,0 +1,213 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import guf from '../../../data/countries/french-guiana.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN lists French Guiana as its own entry in South
+// America; this page describes the entry's figures only. Story: highest fertility of the 50 UN entries in Latin
+// America and the Caribbean; fastest growth and youngest median in South America; about 14 times its 1950 headcount;
+// second-sparsest in the region after the Falkland Islands (Malvinas); larger every year 1950–2100; net arrivals every
+// year 1953–2008, net departures 2015–2029 in UN figures, arrivals again from 2030.
+const PAGE = '/country/french-guiana/population/';
+const un = countryData(guf.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (guf.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const sr = (d: any) => (at(d).male / at(d).female) * 100;
+const ratio = sr({ years: un.years });
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237, '237 UN countries and areas');
+assertClaim(order(reg, (d) => at(d).fertility)[0] === 'GUF', 'highest fertility in Latin America and the Caribbean');
+assertClaim(order(sub, (d) => at(d).growthRatePct)[0] === 'GUF' && order(sub, (d) => -at(d).medianAge)[0] === 'GUF', 'fastest growth and youngest median in South America');
+const times = c.population / y[1950].population;
+assertClaim(times > 13.5 && times < 14, 'about 14 times 1950 (13.6)');
+assertClaim(order(reg, (d) => -at(d).densityPerKm2).slice(0, 2).join() === 'FLK,GUF', 'second-sparsest in region after the Falklands');
+assertClaim(span(1951, 2100).every((n) => y[n].population > y[n - 1].population), 'larger every year 1950–2100');
+assertClaim(span(1953, 2008).every((n) => nm(n) > 0) && nm(2009) < 0 && span(2015, 2029).every((n) => nm(n) < 0) && span(2030, 2100).every((n) => nm(n) > 0), 'net arrivals 1953–2008; departures 2015–2029; arrivals from 2030');
+const inTop = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+assertClaim(inTop.year === 2004, 'largest net gain 2004');
+const bSoFar = un.years.filter((r) => r.year <= CURRENT_YEAR).reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bSoFar.year === 2021 && span(1950, 2100).every((n) => y[n].births > y[n].deaths), 'most births to date 2021; births above deaths throughout');
+assertClaim(y[2100].population / c.population > 2.4 && y[2100].population / c.population < 2.5 && span(1950, 2100).every((n) => y[n].population < 1e6), 'nearly two and a half times by 2100; never a million');
+
+const title = `French Guiana Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Region-Leading Fertility | AtlasFigures`;
+const description = `French Guiana reaches ${thou(c.population)} in the ${CURRENT_YEAR} UN projection, about 14 times 1950; women average ${dec(c.fertility, 2)} births, a regional high.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: guf.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+];
+
+const rows = displayRows(un.years, guf.tableYears);
+
+const faq = [
+  { q: 'What fertility rate does French Guiana have?', a: `${dec(c.fertility, 2)} births per woman, beating every other Latin American and Caribbean entry.` },
+  { q: 'Is French Guiana the fastest-growing place in South America?', a: `Yes, at ${pct(c.growthRatePct)} a year in the ${CURRENT_YEAR} UN projection, ahead of every South American country.` },
+  { q: 'Is there much space per person in French Guiana?', a: `Roughly ${int(c.densityPerKm2)} residents share each km² of land. In its region only the Falkland Islands (Malvinas) are sparser.` },
+  { q: 'Does French Guiana gain people through migration?', a: `For 56 straight years (1953–2008) it did, most of all in 2004 (${int(inTop.netMigrants)}). The sign flips to negative over 2015–2029 and back from 2030.` },
+  { q: 'Does French Guiana keep growing all the way to 2100?', a: `About ${thou(y[2100].population)}, close to two and a half times today, with growth in every year of the projection.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: guf.slug, name: guf.name, wikipedia: guf.wikipedia,
+  headline: `French Guiana at ${thou(c.population)}: the region's highest fertility and South America's fastest growth`,
+  description,
+  datasetName: 'French Guiana population, fertility and density, 1950–2100',
+  datasetDescription: `July population of the UN entry French Guiana for selected years from 1950 to ${CURRENT_YEAR} (with 1953, 1984, 2008, 2015 and 2021) and the UN medium projection to 2100 (with 2029); the CSV adds people per km², total fertility, median age, urban share to 2050, net migrants and the world ranking.`,
+  temporalCoverage: '1950/2100',
+  published: guf.published, updated: guf.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="French Guiana"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "French Guiana", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>French Guiana: big families, sparse land and steady growth</h1>
+        <LiveCounter
+          label="French Guiana: projected people today"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Extends the UN World Population Prospects 2024 mid-${CURRENT_YEAR} total by about ${int(c.change / 365)} people per day`}
+        />
+        <p class="answer">
+          For {CURRENT_YEAR}, UN projections show French Guiana near <strong>{thou(c.population)}</strong>, some fourteenfold the 1950 level, and a regional-best fertility rate of <strong>{dec(c.fertility, 2)}</strong>.
+        </p>
+        <div class="dates"><span>Updated <time datetime={guf.updated}>{longDate(guf.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="French Guiana" code="gf" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Why do French Guianese women have so many children?</h2>
+          <p>The UN series records the level rather than the causes: an average of {dec(c.fertility, 2)} babies per woman, unequalled among the region's 50 entries. The median resident is {dec(c.medianAge, 1)}, South America's youngest, and births in {bSoFar.year} ({int(bSoFar.births)}) were the most recorded up to now.</p>
+        </div>
+        <LineChart
+          title="French Guiana, 1950–2100: growth in every year"
+          subtitle="Mid-year headcounts, with UN-projected years in dashes."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>How quickly is French Guiana growing?</h2>
+          <p>Faster than any South American country: {pct(c.growthRatePct)} a year in the {CURRENT_YEAR} projection. The headcount has gone from {int(y[1950].population)} in 1950 to {int(c.population)}, and the series climbs annually all the way to {thou(y[2100].population)} in 2100, without ever reaching a million.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Why does French Guiana feel so empty on the map?</h2>
+          <p>Because a small population is spread over a large territory: {int(un.landAreaKm2)} km² of land and roughly {int(c.densityPerKm2)} inhabitants per km². In the whole region only the Falkland Islands (Malvinas) have more space per head. Urban dwellers, on the national definition, make up {pct(c.urbanPct!)}.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Has migration to French Guiana slowed?</h2>
+          <p>In UN figures it reversed. Newcomers outnumbered leavers in all years 1953–2008, with the largest net gain in 2004 ({int(inTop.netMigrants)}). From 2015 the balance runs negative, a pattern projected to last through 2029 before a switch back in 2030. The tables give no reasons.</p>
+        </div>
+        <RelatedPages iso3={guf.iso3} name={guf.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="French Guiana: selected years 1950–2100"
+          subtitle="Includes 2008, the last of 56 straight years of net arrivals, plus 2015 and 2029, which open and close the stretch of net outflow."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${guf.slug}-population.csv`)}
+          csvName={`${guf.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">French Guiana: reader FAQ</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{guf.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={guf.published}>{longDate(guf.published)}</time> · Updated <time datetime={guf.updated}>{longDate(guf.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("French Guiana population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="French Guiana" code="gf" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

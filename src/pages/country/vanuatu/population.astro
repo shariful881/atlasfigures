@@ -1,0 +1,213 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import vut from '../../../data/countries/vanuatu.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: larger every year from 1950 to 2100, six and a
+// half times the 1950 headcount; highest fertility in Melanesia (second in Oceania after Samoa); youngest median age
+// in Melanesia; fewer than a quarter urban and no urban majority in the series; net departures every year 1977–2021
+// and again from 2024; births keep rising in the projection until 2073.
+const PAGE = '/country/vanuatu/population/';
+const un = countryData(vut.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (vut.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const sr = (d: any) => (at(d).male / at(d).female) * 100;
+const ratio = sr({ years: un.years });
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237, '237 UN countries and areas');
+assertClaim(span(1951, 2100).every((n) => y[n].population > y[n - 1].population), 'larger every year 1950–2100');
+const times = c.population / y[1950].population;
+assertClaim(times > 6.5 && times < 6.8, 'six and a half times 1950');
+assertClaim(order(sub, (d) => at(d).fertility)[0] === 'VUT' && order(reg, (d) => at(d).fertility).slice(0, 2).join() === 'WSM,VUT', 'fertility highest in Melanesia, second in Oceania after Samoa');
+assertClaim(order(sub, (d) => -at(d).medianAge)[0] === 'VUT', 'youngest median in Melanesia');
+assertClaim(c.urbanPct! < 25 && un.years.every((r) => r.urbanPct == null || r.urbanPct < 50), 'under a quarter urban; never a majority');
+assertClaim(span(1977, 2021).every((n) => nm(n) < 0) && nm(1976) > 0 && nm(2022) === 0 && nm(2023) === 0 && span(2024, 2100).every((n) => nm(n) < 0), 'net departures 1977–2021 and from 2024');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 2010, 'largest net departure 2010');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 2073 && span(1950, 2100).every((n) => y[n].births > y[n].deaths), 'births peak 2073; births above deaths throughout');
+assertClaim(span(1957, 1967).every((n) => nm(n) === 0) && nm(1956) !== 0 && nm(1968) !== 0, 'net migration zero 1957–1967');
+assertClaim(y[2100].population / c.population > 2.5 && y[2100].population / c.population < 2.6, '2100 about two and a half times today');
+
+const title = `Vanuatu Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Melanesia's Highest Fertility | AtlasFigures`;
+const description = `Vanuatu's ${CURRENT_YEAR} UN projection stands near ${thou(c.population)}, 6.6 times the 1950 figure; women average ${dec(c.fertility, 2)} children, the most in Melanesia.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: vut.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Urban', value: pct(c.urbanPct!) },
+];
+
+const rows = displayRows(un.years, vut.tableYears);
+
+const faq = [
+  { q: "Has Vanuatu's headcount ever dipped?", a: `Never. Each UN year since 1950 beats its predecessor, and the medium projection keeps rising to ${thou(y[2100].population)} in 2100.` },
+  { q: 'How many births does a woman in Vanuatu average?', a: `${dec(c.fertility, 2)} in ${CURRENT_YEAR}, the top rate in Melanesia and second in Oceania after Samoa. In 1950 it was ${dec(y[1950].fertility, 2)}.` },
+  { q: "Is Vanuatu's population mainly urban?", a: `No. ${pct(c.urbanPct!)} are urban under the national definition, and the share stays below half in every year the UN reports.` },
+  { q: 'How much does emigration cost Vanuatu?', a: `A little each year: losses run through all of 1977–2021, with the biggest gap in 2010 (${int(Math.abs(outTop.netMigrants))}), and again throughout the projection from 2024.` },
+  { q: "Are Ni-Vanuatu younger than their neighbours?", a: `Yes: their ${dec(c.medianAge, 1)}-year median is the lowest in Melanesia.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: vut.slug, name: vut.name, wikipedia: vut.wikipedia,
+  headline: `Vanuatu at ${thou(c.population)}: growth in every year since 1950 and Melanesia's top fertility rate`,
+  description,
+  datasetName: 'Vanuatu population, fertility and migration, 1950–2100',
+  datasetDescription: `Vanuatu's 1 July population in selected years from 1950 to ${CURRENT_YEAR}, with 1957, 1967, 1977 and 2021 included, followed by the UN medium-variant projection to 2100 (2073 among the rows); the CSV adds density, fertility, median age, urban percentage to 2050, net migrants and global rank.`,
+  temporalCoverage: '1950/2100',
+  published: vut.published, updated: vut.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Vanuatu"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Vanuatu", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Vanuatu: seventy-plus years of uninterrupted growth</h1>
+        <LiveCounter
+          label="Vanuatu: running population estimate"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Projects forward from the UN World Population Prospects 2024 figure for mid-${CURRENT_YEAR}, rising by close to ${int(c.change / 365)} each day`}
+        />
+        <p class="answer">
+          The UN projects <strong>{thou(c.population)}</strong> residents for Vanuatu in {CURRENT_YEAR}, some 6.6 times what it was in 1950, while women average <strong>{dec(c.fertility, 2)}</strong> births, a Melanesian high.
+        </p>
+        <div class="dates"><span>Updated <time datetime={vut.updated}>{longDate(vut.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Vanuatu" code="vu" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Has Vanuatu ever gone a year without growing?</h2>
+          <p>Not once in the UN record. Each year from 1950 ({int(y[1950].population)}) to {CURRENT_YEAR} ({int(c.population)}) tops the one before, and the medium projection continues upward to {thou(y[2100].population)} by 2100, roughly 2.6 times the present level.</p>
+        </div>
+        <LineChart
+          title="Vanuatu, 1950–2100: a line that only rises"
+          subtitle="Population on 1 July; projected years shown as a dashed line."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>Why are Ni-Vanuatu families large?</h2>
+          <p>The UN figures do not say why, but they show how large: {dec(c.fertility, 2)} as the {CURRENT_YEAR} fertility rate, lower than {dec(y[1950].fertility, 2)} in 1950 yet still the highest in Melanesia and behind only Samoa across Oceania. The median age, {dec(c.medianAge, 1)}, is Melanesia's lowest, and annual births keep climbing in the projection until {bTop.year}.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>How rural is Vanuatu?</h2>
+          <p>Overwhelmingly. Just {pct(c.urbanPct!)} of Ni-Vanuatu are classed urban by the country's own definition (figures gathered in World Urbanization Prospects 2025), up from {pct(y[1950].urbanPct!)} in 1950, and in no year of the series does the urban share reach half.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Does emigration hold Vanuatu's numbers back?</h2>
+          <p>Only slightly. Emigration outweighs immigration annually through 1977–2021, peaking at {int(Math.abs(outTop.netMigrants))} in 2010, and the projection resumes that pattern from 2024, but births far exceed deaths ({int(c.births)} against {int(c.deaths)} in {CURRENT_YEAR}), which keeps the line heading up. Nothing in the files explains the moves.</p>
+        </div>
+        <RelatedPages iso3={vut.iso3} name={vut.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Vanuatu across fifteen decades of UN data"
+          subtitle="Includes 1957 and 1967, first and last of eleven straight years with net migration at zero, and 2073, the projected peak in births."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${vut.slug}-population.csv`)}
+          csvName={`${vut.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Vanuatu's people: common questions</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{vut.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={vut.published}>{longDate(vut.published)}</time> · Updated <time datetime={vut.updated}>{longDate(vut.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Vanuatu population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Vanuatu" code="vu" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>
