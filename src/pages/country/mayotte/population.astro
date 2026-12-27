@@ -1,0 +1,222 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import myt from '../../../data/countries/mayotte.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN lists Mayotte as its own entry in Eastern
+// Africa; this page describes the entry's figures only, with no statement on status. Story: about 17 times its 1950
+// headcount; densest UN entry in Africa, 15th of 237; growth in the top ten of 237; births
+// about twelve times deaths; each total 1986–1996 more than 6% above the year before; urban majority from 1994; a million by 2074.
+const PAGE = '/country/mayotte/population/';
+const un = countryData(myt.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (myt.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const sr = (d: any) => (at(d).male / at(d).female) * 100;
+const ratio = sr({ years: un.years });
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237, '237 UN countries and areas');
+const dens = order(wpp, (d) => at(d).densityPerKm2);
+assertClaim(dens.indexOf('MYT') === 14 && order(reg, (d) => at(d).densityPerKm2)[0] === 'MYT', 'densest in Africa, 15th of 237');
+const times = c.population / y[1950].population;
+assertClaim(times > 16.5 && times < 17.5, 'about 17 times 1950');
+assertClaim(order(wpp, (d) => at(d).growthRatePct).indexOf('MYT') < 10, 'growth rate in the top ten of 237');
+assertClaim(order(wpp, (d) => -at(d).medianAge).indexOf('MYT') === 10, 'eleventh-youngest median of 237');
+const bd = c.births / c.deaths;
+assertClaim(bd > 12 && bd < 13 && span(1950, 2100).every((n) => y[n].births > y[n].deaths), 'births about twelve times deaths; never fewer births than deaths');
+assertClaim(span(1986, 1996).every((n) => y[n].population / y[n - 1].population > 1.06) && y[1985].population / y[1984].population <= 1.06 && y[1997].population / y[1996].population <= 1.06, 'above 6% a year 1986–1996 only');
+assertClaim(span(1951, 2100).every((n) => y[n].population > y[n - 1].population), 'larger every year 1950–2100');
+const million = un.years.find((r) => r.population >= 1e6)!.year;
+assertClaim(million === 2074 && y[2100].population / c.population > 3.9 && y[2100].population / c.population < 4, 'a million in 2074; almost four times today by 2100');
+const urb = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
+assertClaim(urb === 1994 && un.years.filter((r) => r.year >= 1994 && r.urbanPct != null).every((r) => r.urbanPct! > 50) && order(reg, (d) => at(d).urbanPct ?? -1).slice(0, 2).join() === 'REU,MYT', 'urban majority from 1994; second in Africa after Réunion');
+assertClaim(order(sub, (d) => at(d).lifeExpectancy).slice(0, 2).join() === 'REU,MYT', 'life expectancy second in Eastern Africa after Réunion');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 2018 && span(1979, 2001).every((n) => nm(n) > 0) && nm(1978) === 0 && span(1950, 1977).every((n) => nm(n) < 0), 'net arrivals 1979–2001; largest net loss 2018');
+
+const title = `Mayotte Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Seventeen Times Its 1950 Size | AtlasFigures`;
+const description = `For ${CURRENT_YEAR} the UN projects Mayotte at ${thou(c.population)}, about 17 times its 1950 headcount, with ${int(Math.round(c.densityPerKm2))} per km², the densest UN entry in Africa.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: myt.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, myt.tableYears);
+
+const faq = [
+  { q: 'By what factor has Mayotte multiplied since 1950?', a: `From ${int(y[1950].population)} in 1950 to ${int(c.population)} in the ${CURRENT_YEAR} UN projection, roughly seventeenfold. Not a single year in the series shows a drop.` },
+  { q: 'Is Mayotte the most crowded place in Africa?', a: `By UN density, yes: ${int(c.densityPerKm2)} inhabitants on each km² of land. Across all 237 UN countries and areas it ranks 15th.` },
+  { q: "Is Mayotte's population among the world's youngest?", a: `Yes: a median of ${dec(c.medianAge, 1)} years ranks 11th-lowest of any UN country or area.` },
+  { q: 'When will Mayotte pass one million people?', a: `The medium variant crosses that line in ${million}, heading for roughly ${dec(y[2100].population / 1e6, 1)} million by 2100.` },
+  { q: "Which year saw Mayotte's biggest net outflow?", a: `2018, when leavers outnumbered newcomers by ${int(Math.abs(outTop.netMigrants))} in the UN estimate; the opposite held annually over 1979–2001.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: myt.slug, name: myt.name, wikipedia: myt.wikipedia,
+  headline: `Mayotte at ${thou(c.population)}: seventeenfold since 1950 and Africa's densest UN entry`,
+  description,
+  datasetName: 'Mayotte population, density and growth, 1950–2100',
+  datasetDescription: `Mid-year headcount for the UN entry Mayotte in chosen years 1950–${CURRENT_YEAR}, among them 1978, 1986, 1996 and 2018, then the UN medium projection to 2100 including 2074; the CSV also lists people per km², births per woman, median age, urban share (WUP, until 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: myt.published, updated: myt.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Mayotte"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Mayotte", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Mayotte: seventeen times bigger than in 1950, and still climbing</h1>
+        <LiveCounter
+          label="Mayotte: projected residents right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Builds on the UN World Population Prospects 2024 level for mid-${CURRENT_YEAR}, adding roughly ${int(c.change / 365)} people a day`}
+        />
+        <p class="answer">
+          Mayotte's {CURRENT_YEAR} UN projection is close to <strong>{thou(c.population)}</strong> residents, some seventeen times the 1950 figure, packed at <strong>{int(c.densityPerKm2)}</strong> per km².
+        </p>
+        <div class="dates"><span>Updated <time datetime={myt.updated}>{longDate(myt.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Mayotte" code="yt" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How fast has Mayotte's population grown?</h2>
+          <p>Very fast for decades. From {int(y[1950].population)} in 1950 the headcount has climbed year after year without a break, and in each year from 1986 to 1996 the total stood more than 6% above the year before. The {CURRENT_YEAR} rate, {pct(c.growthRatePct)}, is among the ten highest of 237 countries and areas.</p>
+        </div>
+        <LineChart
+          title="Mayotte, 1950–2100: no year without growth"
+          subtitle="Headcount each 1 July; dashed line marks the UN projection."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>Why is Mayotte so densely populated?</h2>
+          <p>The UN data show the scale, not the reasons: {int(c.population)} inhabitants squeezed onto {int(un.landAreaKm2)} km² of land, or {int(c.densityPerKm2)} per km². No UN entry in Africa is more densely settled, and worldwide Mayotte ranks 15th of 237.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do births in Mayotte far outpace deaths?</h2>
+          <p>Yes: the {CURRENT_YEAR} projection has {int(c.births)} births set beside {int(c.deaths)} deaths, a twelve-to-one margin. Women average {dec(c.fertility, 2)} children, and half the Mahoran population is below age {dec(c.medianAge, 1)}, the 11th-youngest median among the 237.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>When did most of Mayotte become urban?</h2>
+          <p>1994 is the turning year, by the national definition that World Urbanization Prospects 2025 reports. The urban share has climbed from {pct(y[1950].urbanPct!)} in 1950 to {pct(c.urbanPct!)}, second in Africa after Réunion, and life expectancy ({dec(c.lifeExpectancy, 1)} years) is likewise second in Eastern Africa behind Réunion.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Will Mayotte reach a million people?</h2>
+          <p>Yes: the medium-variant line crosses 1 million in {million}, and by 2100 the total nears {dec(y[2100].population / 1e6, 1)} million, almost four times today. Migration moves both ways in the series: inflows topping outflows annually across 1979–2001, then the steepest net exit in 2018 ({int(Math.abs(outTop.netMigrants))}). No causes appear in the tables.</p>
+        </div>
+        <RelatedPages iso3={myt.iso3} name={myt.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Mayotte in numbers, 1950 to 2100"
+          subtitle="Rows include 1986 and 1996, the first and last years with a rise of over 6% on the year before, and 2074, the first projected year above a million."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${myt.slug}-population.csv`)}
+          csvName={`${myt.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Mayotte by the numbers: reader questions</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{myt.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={myt.published}>{longDate(myt.published)}</time> · Updated <time datetime={myt.updated}>{longDate(myt.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Mayotte population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Mayotte" code="yt" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

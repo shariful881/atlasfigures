@@ -1,0 +1,65 @@
+{
+  "slug": "mayotte",
+  "name": "Mayotte",
+  "demonym": "Mahoran",
+  "capital": "Mamoudzou",
+  "iso3": "MYT",
+  "code": "yt",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/Mayotte",
+  "unName": "Mayotte",
+  "published": "2026-12-27",
+  "updated": "2026-12-27",
+  "tableYears": [
+    1950,
+    1960,
+    1970,
+    1978,
+    1980,
+    1986,
+    1990,
+    1994,
+    1996,
+    2000,
+    2010,
+    2018,
+    2020,
+    2023,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2074,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-27",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/mayotte.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "UN entry 'Mayotte' (Eastern Africa) described neutrally as a separate entry; no status claims",
+      "Population, rank, share, growth, density, land area; about 17 times 1950; larger every year 1950–2100; each total 1986–1996 more than 6% above the previous year",
+      "Densest UN entry in Africa, 15th of 237; growth rate among the ten highest; 11th-youngest median",
+      "Births about twelve times deaths; urban majority from 1994, second in Africa after Réunion; life expectancy second in Eastern Africa after Réunion",
+      "Net arrivals 1979–2001, largest net loss 2018; one million in 2074 (UN projection)",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 79 of 79 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given; no status claims. Independent QA pass (separate agent) caught: Mayotte's 6% years read as the UN growth rate, a tied growth rank, '1,376 thousand' style, table rows named but not shown, a sentence without its subject; Vanuatu answer/question mismatch, misplaced 2010 clause, zero-migration year count; French Guiana answer to a 'why' heading; New Caledonia 'briefly' answer; all fixed and re-checked."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

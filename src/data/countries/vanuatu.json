@@ -1,0 +1,62 @@
+{
+  "slug": "vanuatu",
+  "name": "Vanuatu",
+  "demonym": "Ni-Vanuatu",
+  "capital": "Port Vila",
+  "iso3": "VUT",
+  "code": "vu",
+  "continent": "Oceania",
+  "wikipedia": "https://en.wikipedia.org/wiki/Vanuatu",
+  "unName": "Vanuatu",
+  "published": "2026-12-27",
+  "updated": "2026-12-27",
+  "tableYears": [
+    1950,
+    1957,
+    1960,
+    1967,
+    1970,
+    1977,
+    1980,
+    1990,
+    2000,
+    2010,
+    2020,
+    2021,
+    2023,
+    2025,
+    2026,
+    2030,
+    2040,
+    2050,
+    2060,
+    2070,
+    2073,
+    2080,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-27",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/vanuatu.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population, rank, share, growth, density, land area; six and a half times 1950; larger every year 1950–2100",
+      "Fertility highest in Melanesia, second in Oceania after Samoa; youngest median in Melanesia; under a quarter urban, never a majority",
+      "Net departures every year 1977–2021 and from 2024 (zero in 2022–2023), largest in 2010; births above deaths throughout; births peak 2073 (projection)",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25) — 74 of 74 checks match",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match. Counts only; no causes given; no status claims. Independent QA pass (separate agent) caught: Mayotte's 6% years read as the UN growth rate, a tied growth rank, '1,376 thousand' style, table rows named but not shown, a sentence without its subject; Vanuatu answer/question mismatch, misplaced 2010 clause, zero-migration year count; French Guiana answer to a 'why' heading; New Caledonia 'briefly' answer; all fixed and re-checked."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

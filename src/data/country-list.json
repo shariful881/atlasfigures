@@ -1194,9 +1194,11 @@
    "unSubregion": "South America",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Cayenne",
+   "demonym": "French Guianese",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "PYF",
@@ -2153,9 +2155,11 @@
    "unSubregion": "Caribbean",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Fort-de-France",
+   "demonym": "Martinican",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MRT",
@@ -2199,9 +2203,11 @@
    "unSubregion": "Eastern Africa",
    "wbRegion": null,
    "incomeGroup": null,
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Mamoudzou",
+   "demonym": "Mahoran",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "MEX",
@@ -2447,9 +2453,11 @@
    "unSubregion": "Melanesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Nouméa",
+   "demonym": "New Caledonian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "NZL",
@@ -3797,9 +3805,11 @@
    "unSubregion": "Melanesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Port Vila",
+   "demonym": "Ni-Vanuatu",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "VAT",

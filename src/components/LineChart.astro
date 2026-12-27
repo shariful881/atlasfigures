@@ -23,15 +23,17 @@ const big = format === 'millions' && Math.max(...Astro.props.points.map((p) => p
 const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 const num = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const mDec = (step: number) => (step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2); // tick steps under 1M need decimals, or labels repeat
-// Places that never reach a million are labelled in thousands ("626K"), not "0.6M" (which hid real differences).
+// Places that never reach a million are labelled in thousands ("626K"), not "0.6M" (which hid real differences);
+// in million-scale charts, point labels and the readout still use thousands for values under a million ("21K").
 const small = format === 'millions' && Math.max(...Astro.props.points.map((p) => p.y)) < 1e6;
 const kDec = (step: number) => (step >= 1e3 ? 0 : step >= 100 ? 1 : 2);
+const underMillion = (v: number) => v < 999500; // rounds to under 1,000 thousand
 const thousands = (v: number) => (v >= 1e4 ? `${Math.round(v / 1e3)} thousand` : num(Math.round(v)));
 const short = (v: number, step = Infinity) => (format === 'millions' ? (big ? `${Number((v / 1e9).toFixed(1))}B` : small ? (v >= 1e6 ? `${Number((v / 1e6).toFixed(1))}M` : `${Number((v / 1e3).toFixed(kDec(step)))}K`) : `${Number((v / 1e6).toFixed(mDec(step)))}M`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${Number((v / 1e12).toFixed(1))}T` : `$${Number((v / 1e9).toFixed(mDec(step / 1e3)))}B`) : format === 'percent' ? `${Number(v.toFixed(1))}%` : format === 'usd' ? money(v) : num(Number(v.toFixed(2))));
-const label = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)}B` : small ? (v >= 1e4 ? `${Math.round(v / 1e3)}K` : num(Math.round(v))) : `${(v / 1e6).toFixed(1)}M`)
+const label = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)}B` : small || underMillion(v) ? (v >= 1e4 ? `${Math.round(v / 1e3)}K` : num(Math.round(v))) : `${(v / 1e6).toFixed(1)}M`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(1)}B`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : num(v));
-const long = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)} billion` : small ? thousands(v) : `${(v / 1e6).toFixed(1)} million`)
+const long = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)} billion` : small || underMillion(v) ? thousands(v) : `${(v / 1e6).toFixed(1)} million`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : `$${(v / 1e9).toFixed(1)} billion`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : `${num(v)}${unit ? ` ${unit}` : ''}`);
 
 const xs = points.map((p) => p.x);
