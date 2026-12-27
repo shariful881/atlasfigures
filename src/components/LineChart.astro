@@ -23,11 +23,15 @@ const big = format === 'millions' && Math.max(...Astro.props.points.map((p) => p
 const money = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
 const num = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const mDec = (step: number) => (step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2); // tick steps under 1M need decimals, or labels repeat
-const short = (v: number, step = Infinity) => (format === 'millions' ? (big ? `${Number((v / 1e9).toFixed(1))}B` : `${Number((v / 1e6).toFixed(mDec(step)))}M`)
+// Places that never reach a million are labelled in thousands ("626K"), not "0.6M" (which hid real differences).
+const small = format === 'millions' && Math.max(...Astro.props.points.map((p) => p.y)) < 1e6;
+const kDec = (step: number) => (step >= 1e3 ? 0 : step >= 100 ? 1 : 2);
+const thousands = (v: number) => (v >= 1e4 ? `${Math.round(v / 1e3)} thousand` : num(Math.round(v)));
+const short = (v: number, step = Infinity) => (format === 'millions' ? (big ? `${Number((v / 1e9).toFixed(1))}B` : small ? (v >= 1e6 ? `${Number((v / 1e6).toFixed(1))}M` : `${Number((v / 1e3).toFixed(kDec(step)))}K`) : `${Number((v / 1e6).toFixed(mDec(step)))}M`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${Number((v / 1e12).toFixed(1))}T` : `$${Number((v / 1e9).toFixed(mDec(step / 1e3)))}B`) : format === 'percent' ? `${Number(v.toFixed(1))}%` : format === 'usd' ? money(v) : num(Number(v.toFixed(2))));
-const label = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)}B` : `${(v / 1e6).toFixed(1)}M`)
+const label = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)}B` : small ? (v >= 1e4 ? `${Math.round(v / 1e3)}K` : num(Math.round(v))) : `${(v / 1e6).toFixed(1)}M`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(1)}B`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : num(v));
-const long = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)} billion` : `${(v / 1e6).toFixed(1)} million`)
+const long = (v: number) => (format === 'millions' ? (big ? `${(v / 1e9).toFixed(2)} billion` : small ? thousands(v) : `${(v / 1e6).toFixed(1)} million`)
   : format === 'usdBillions' ? (v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : `$${(v / 1e9).toFixed(1)} billion`) : format === 'percent' ? `${v.toFixed(1)}%` : format === 'usd' ? money(v) : `${num(v)}${unit ? ` ${unit}` : ''}`);
 
 const xs = points.map((p) => p.x);
@@ -121,10 +125,15 @@ const gid = `${id}g`;
       {g.callouts.map((p) => {
         const isHl = p.x === highlight;
         const anchor = p.x === x0 ? 'start' : p.x === x1 ? 'end' : 'middle';
+        // First/last labels sit above the point, unless the neighbouring point is higher (the line would run
+        // through the label) and there is room below the point.
+        const i = points.indexOf(p), nb = !isHl && i === 0 ? points[1] : !isHl && i === points.length - 1 ? points[i - 1] : undefined;
+        const below = nb != null && g.Y(nb.y) < g.Y(p.y) && g.Y(p.y) + g.fs * 2 < g.H - g.B;
+        const ty = below ? g.Y(p.y) + g.fs * 1.75 : g.Y(p.y) - g.fs * 1.05;
         return (
           <g>
             <circle cx={g.X(p.x)} cy={g.Y(p.y)} r={isHl ? 6 : 4.5} fill={isHl ? '#123b5a' : '#2e7d5b'} stroke="#fff" stroke-width="2" />
-            <text x={g.X(p.x) + (anchor === 'start' ? -4 : anchor === 'end' ? 4 : 0)} y={g.Y(p.y) - g.fs * 1.05} text-anchor={anchor} font-size={g.fs * 1.05} font-weight="700" fill={isHl ? '#123b5a' : '#2e7d5b'} paint-order="stroke" stroke="#fff" stroke-width="4">{label(p.y)}</text>
+            <text x={g.X(p.x) + (anchor === 'start' ? -4 : anchor === 'end' ? 4 : 0)} y={ty} text-anchor={anchor} font-size={g.fs * 1.05} font-weight="700" fill={isHl ? '#123b5a' : '#2e7d5b'} paint-order="stroke" stroke="#fff" stroke-width="4">{label(p.y)}</text>
           </g>
         );
       })}

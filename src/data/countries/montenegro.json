@@ -9,7 +9,7 @@
   "wikipedia": "https://en.wikipedia.org/wiki/Montenegro",
   "unName": "Montenegro",
   "published": "2026-12-16",
-  "updated": "2026-12-16",
+  "updated": "2026-12-26",
   "tableYears": [
     1950,
     1953,
@@ -40,12 +40,12 @@
     2100
   ],
   "verification": {
-    "checkedOn": "2026-12-16",
+    "checkedOn": "2026-12-26",
     "checkedBy": "Claude (AtlasFigures), for the owner",
     "method": "scripts/verify/montenegro.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
     "what": [
       "Population (626 thousand), rank, share, growth, density, land area",
-      "Highest UN figure in 2024 (638,479), lower every year 2025–2100; 2100 about half of today",
+      "Highest figure in the UN projection for 2024 (638,479), lower every year 2025–2100; 2100 about half of today",
       "Net migration negative every year 1953–2026 except 2011 (zero), 2022 (largest inflow) and 2023; departures again 2024",
       "Deaths above births every year 2020–2100; births from 1954 high to fewest since 1950; fertility under 2.1 since 1986; urban majority since 1993; life expectancy low 2021",
       "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
@@ -61,6 +61,11 @@
       "date": "2026-12-16",
       "type": "published",
       "change": "Page published."
+    },
+    {
+      "date": "2026-12-26",
+      "type": "correction",
+      "change": "The 2024 high point is now labelled as a UN projection (WPP 2024 projections start in 2024) in the title, description, headline, opening answer, first section, chart and table titles and the first FAQ answer; the 2026 figure is called a projection, not an estimate."
     }
   ]
 }
