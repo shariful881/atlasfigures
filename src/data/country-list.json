@@ -293,9 +293,11 @@
    "unSubregion": "Caribbean",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Bridgetown",
+   "demonym": "Barbadian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "BLR",
@@ -849,9 +851,11 @@
    "unSubregion": "Caribbean",
    "wbRegion": "Latin America & Caribbean",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Willemstad",
+   "demonym": "Curaçaoan",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "CYP",
@@ -1210,9 +1214,11 @@
    "unSubregion": "Polynesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "High income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Papeete",
+   "demonym": "French Polynesian",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "GAB",
@@ -3011,9 +3017,11 @@
    "unSubregion": "Polynesia",
    "wbRegion": "East Asia & Pacific",
    "incomeGroup": "Upper middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "Apia",
+   "demonym": "Samoan",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SMR",
@@ -3039,9 +3047,11 @@
    "unSubregion": "Middle Africa",
    "wbRegion": "Sub-Saharan Africa",
    "incomeGroup": "Lower middle income",
-   "capital": null,
-   "demonym": null,
-   "pages": []
+   "capital": "São Tomé",
+   "demonym": "Santomean",
+   "pages": [
+    "population"
+   ]
   },
   {
    "iso3": "SAU",

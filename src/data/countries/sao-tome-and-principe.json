@@ -1,0 +1,66 @@
+{
+  "slug": "sao-tome-and-principe",
+  "name": "São Tomé and Príncipe",
+  "demonym": "Santomean",
+  "capital": "São Tomé",
+  "iso3": "STP",
+  "code": "st",
+  "continent": "Africa",
+  "wikipedia": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe",
+  "unName": "Sao Tome and Principe",
+  "published": "2026-12-31",
+  "updated": "2026-12-31",
+  "tableYears": [
+    1950,
+    1960,
+    1970,
+    1975,
+    1980,
+    1985,
+    1986,
+    1990,
+    1996,
+    1997,
+    2000,
+    2010,
+    2020,
+    2023,
+    2025,
+    2026,
+    2030,
+    2037,
+    2040,
+    2050,
+    2060,
+    2070,
+    2080,
+    2084,
+    2090,
+    2100
+  ],
+  "verification": {
+    "checkedOn": "2026-12-31",
+    "checkedBy": "Claude (AtlasFigures), for the owner",
+    "method": "scripts/verify/sao-tome-and-principe.py reads the original UN files directly (not the site's generated data) and compares them with the built page, JSON-LD and CSV; the build itself fails if any sentence-level claim (assertClaim) stops being true; then a hand read of title, description, headline, FAQ and story text.",
+    "what": [
+      "Population, rank, share, growth, density, land area; about four times 1950; larger every year 1950–2100",
+      "Smallest of the nine Middle Africa entries and third-smallest of 58 in Africa (only Seychelles and Saint Helena smaller); densest in Middle Africa, 11th of 58 in Africa",
+      "Lowest fertility, longest life expectancy and slowest growth in Middle Africa; fertility peak 1975, below 3 from 2037 (UN projection)",
+      "More women than men every year from 1986 to 2100, about 125 men per 100 women in 1950; urban majority from 1997",
+      "Net migration below zero every year 1950–2100 except 2020 (zero); largest net loss 2000; 500 thousand in 2084 (UN projection)",
+      "title, meta description, headline, FAQ JSON-LD, CSV rows, live counter"
+    ],
+    "against": [
+      "UN WPP 2024 original file WPP2024_Demographic_Indicators_Medium.csv.gz (SHA-256 286ac36b…, downloaded 2026-11-25)",
+      "UN WUP 2025 original file WUP2025-F15-National-Definitions_percPop_by_category.xlsx (SHA-256 5fdc43a9…, downloaded 2026-11-25); licence CC BY 3.0 IGO stated in the file"
+    ],
+    "result": "All figures match the original UN files. Counts only; no causes given."
+  },
+  "changelog": [
+    {
+      "date": "2026-12-31",
+      "type": "published",
+      "change": "Page published."
+    }
+  ]
+}

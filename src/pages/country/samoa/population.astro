@@ -1,0 +1,235 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import wsm from '../../../data/countries/samoa.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN entry "Samoa" (Polynesia) is separate from
+// the entry American Samoa. Story: net migration below zero in every UN year 1950–2100 (largest 1984); a near-flat
+// 1982–1991; urban share highest in 2001 and lower each year to 2021; Oceania's youngest median and top fertility
+// since 2008; 300 thousand in 2062 (UN projection). Counts only, no causes.
+const PAGE = '/country/samoa/population/';
+const un = countryData(wsm.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (wsm.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237 && reg.length === 23, '237 UN countries and areas; 23 in Oceania');
+assertClaim(order(sub, (d) => at(d).population).slice(0, 2).join() === 'PYF,WSM', 'second-largest in Polynesia after French Polynesia');
+const times = c.population / y[1950].population;
+assertClaim(times > 2.45 && times < 2.5, 'almost two and a half times 1950');
+assertClaim(span(1951, 2100).every((n) => y[n].population > y[n - 1].population), 'larger every year 1950–2100');
+const k200 = un.years.find((r) => r.population >= 2e5)!.year;
+assertClaim(k200 === 2014 && !y[2014].projection, '200 thousand first reached in 2014 (estimate)');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(un.years.length === 151 && un.years.every((r) => r.netMigrants < 0) && outTop.year === 1984, 'net migration below zero 1950–2100; largest loss 1984');
+const lost = -span(1950, 2023).reduce((s, n) => s + nm(n), 0);
+assertClaim(lost / c.population > 0.9 && lost / c.population < 1, 'net loss 1950–2023 more than nine-tenths of the 2026 total');
+const half = -nm(CURRENT_YEAR) / c.births;
+assertClaim(half > 0.5 && half < 0.55, '2026 net loss just over half of births');
+assertClaim(order(wpp, (d) => -at(d).netMigrants / at(d).population).indexOf('WSM') === 7, 'eighth-largest net loss per head of 237');
+const flat = y[1991].population - y[1982].population;
+assertClaim(flat > 0 && flat < 3000, 'up by under 3,000 between 1982 and 1991');
+const nat84 = y[1984].births - y[1984].deaths;
+assertClaim(-nm(1984) / nat84 > 0.99 && -nm(1984) / nat84 < 1, '1984 net loss almost equal to births minus deaths');
+const urbYears = un.years.filter((r) => r.urbanPct != null);
+const urbTop = urbYears.reduce((a, b) => (b.urbanPct! > a.urbanPct! ? b : a));
+assertClaim(urbTop.year === 2001 && span(2002, 2021).every((n) => y[n].urbanPct! < y[n - 1].urbanPct!), 'urban share highest in 2001, lower each year 2002–2021');
+assertClaim(wpp.filter((d) => at(d).urbanPct != null && at(d).urbanPct < c.urbanPct!).length === 5, 'only five of 237 have a lower urban share');
+assertClaim(order(reg, (d) => -at(d).medianAge)[0] === 'WSM', 'youngest median age in Oceania');
+const tfrTop = (n: number) => order(reg, (d) => at(d, n).fertility)[0] === 'WSM';
+assertClaim(span(2008, CURRENT_YEAR).every(tfrTop) && !tfrTop(2007), 'highest births per woman in Oceania every year 2008–2026');
+const tfrPeak = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+assertClaim(tfrPeak.year === 1959, 'births per woman highest in 1959');
+const bd = c.births / c.deaths;
+assertClaim(bd > 3.85 && bd < 4, 'births close to four times deaths');
+const k300 = un.years.find((r) => r.population >= 3e5)!.year;
+const birthTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(k300 === 2062 && birthTop.year === 2041 && y[2041].projection, '300 thousand in 2062; births peak 2041 (UN projection)');
+
+const title = `Samoa Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Oceania's Youngest Median Age | AtlasFigures`;
+const description = `Samoa, per the UN for ${CURRENT_YEAR}: ${thou(c.population)} people, the youngest median age in Oceania and more departures than arrivals in every UN year 1950–2100.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: wsm.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, wsm.tableYears);
+
+const faq = [
+  { q: 'Do the UN figures for Samoa include American Samoa?', a: `No. The UN keeps American Samoa as a separate country or area, with ${thou(at(wpp.find((d) => d.iso3 === 'ASM')).population)} people projected for ${CURRENT_YEAR}; every number here belongs to the entry named Samoa.` },
+  { q: 'In which year did Samoa first count 200,000 residents?', a: `${k200}, according to the UN estimates. Each year's total in the UN data is above the last, though only just in some years.` },
+  { q: "When did Samoa's net outflow hit its high point?", a: `In ${outTop.year}, when leavers exceeded newcomers by ${int(Math.abs(outTop.netMigrants))}, the widest gap anywhere in the 1950–2100 UN series.` },
+  { q: 'How many babies does the average Samoan woman have?', a: `${dec(c.fertility, 2)} for ${CURRENT_YEAR}, as projected by the UN, down from a high of ${dec(tfrPeak.fertility, 2)} in ${tfrPeak.year}.` },
+  { q: 'Is Samoa expected to reach 300,000 people?', a: `Yes. The UN medium projection gets there in ${k300}; its final year, 2100, shows ${thou(y[2100].population)}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: wsm.slug, name: wsm.name, wikipedia: wsm.wikipedia,
+  headline: `Samoa at ${thou(c.population)}: Oceania's youngest population and net departures in every UN year`,
+  description,
+  datasetName: 'Samoa population table, 1950–2100 (UN WPP 2024)',
+  datasetDescription: `Samoa's 1 July population for chosen years from 1950 (among them 1959, 1982, 1984, 1991, 2001 and 2014) plus the UN medium projection to 2100 including 2041 and 2062; the CSV adds net migration, world rank, density, fertility, median age and urban share (WUP, until 2050).`,
+  temporalCoverage: '1950/2100',
+  published: wsm.published, updated: wsm.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Samoa"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Samoa", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Samoa: Oceania's youngest population, with more leaving than arriving every year</h1>
+        <LiveCounter
+          label="Samoa: residents in the UN projection, now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Starts from the mid-${CURRENT_YEAR} figure in UN World Population Prospects 2024 and adds about ${int(c.change / 365)} people a day`}
+        />
+        <p class="answer">
+          Samoa has close to <strong>{thou(c.population)}</strong> inhabitants in the UN's {CURRENT_YEAR} projection, up from {int(y[1950].population)} in 1950, although outflows outnumber inflows in all 151 years the UN covers, 1950–2100.
+        </p>
+        <div class="dates"><span>Updated <time datetime={wsm.updated}>{longDate(wsm.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Samoa" code="ws" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Samoa population 2026: how many residents?</h2>
+          <p>Roughly {thou(c.population)}, by the UN's {CURRENT_YEAR} projection, putting Samoa {ord(c.worldRank!)} worldwide and runner-up in Polynesia to French Polynesia. Compared with 1950 the count is almost 2.5-fold; the 200 thousand mark was passed in {k200}, and each year's total tops the one before.</p>
+        </div>
+        <LineChart
+          title="Samoa since 1950: a slow climb, a flat 1980s"
+          subtitle="Residents on 1 July; a dashed line marks UN projection years."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+
+        <div class="story-block prose">
+          <h2>How large is net emigration from Samoa?</h2>
+          <p>About {thou(lost)} on balance: that is how far departures beat arrivals over the estimate years 1950–2023, more than nine-tenths of today's whole population. Net migration is negative for each year from 1950 to 2100 in the UN figures. The largest one-year loss came in {outTop.year} ({int(Math.abs(outTop.netMigrants))}). For {CURRENT_YEAR} the projected net loss of {int(Math.abs(nm(CURRENT_YEAR)))} equals just over half of the year's {int(c.births)} births, and measured per resident it is the eighth-largest of 237 UN entries.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Did Samoa's population stop growing in the 1980s?</h2>
+          <p>Almost, though it never actually shrank. From 1982 to 1991 Samoa went from {int(y[1982].population)} to {int(y[1991].population)}, a gain of only {int(flat)} in nine years. In 1984 the net outflow of {int(Math.abs(nm(1984)))} came within a whisker of the {int(nat84)} by which births exceeded deaths. The UN tables record these counts but give no reasons for them.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is a smaller share of Samoans urban than in 2001?</h2>
+          <p>Yes. World Urbanization Prospects 2025, using Samoa's own national definition, shows a lower share now than then. The urban share topped out at {pct(urbTop.urbanPct!)} in {urbTop.year}, slipped in each year through 2021 and stands at {pct(c.urbanPct!)} for {CURRENT_YEAR}; only five of 237 UN entries report a smaller one. The same source projects {pct(y[2050].urbanPct!)} for 2050.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Does Samoa have Oceania's youngest population?</h2>
+          <p>By median age, yes: at {dec(c.medianAge, 1)} years it is the lowest of Oceania's 23 UN entries. Fertility stands at {dec(c.fertility, 2)}, topping Oceania annually over 2008–{CURRENT_YEAR}, after reaching {dec(tfrPeak.fertility, 2)} in {tfrPeak.year}, while {CURRENT_YEAR} births ({int(c.births)}) run close to four times deaths ({int(c.deaths)}). Looking ahead, the UN medium variant has births peaking in {birthTop.year}, the total passing 300 thousand in {k300}, then ending the century at {thou(y[2100].population)}.</p>
+        </div>
+        <RelatedPages iso3={wsm.iso3} name={wsm.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Samoa across 150 years: headcount, crowding, fertility, age"
+          subtitle="Picked rows include 1959, the top year for births per woman, 1982 and 1991 around the flat decade, 2001 with the highest urban share, and 2062, when the projection first tops 300 thousand."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${wsm.slug}-population.csv`)}
+          csvName={`${wsm.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Samoa's headcount: short answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{wsm.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={wsm.published}>{longDate(wsm.published)}</time> · Updated <time datetime={wsm.updated}>{longDate(wsm.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Samoa population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Samoa" code="ws" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>
