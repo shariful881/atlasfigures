@@ -1,0 +1,243 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import cuw from '../../../data/countries/curacao.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN lists Curaçao as its own entry in the
+// Caribbean; this page describes the entry's figures only, with no statement on status and no causes for the
+// 2018–2019 migration swing. Story: 2018 rise (top UN growth rate of 237, largest net gain of 1950–2100), 2019 high,
+// biggest net loss 2019; decline 1983–2001 and from 2026 (UN projection); fertility 12th-lowest of 237; deaths above
+// births from 2019; females outnumber males until 2047, males from 2048 (UN projection).
+const PAGE = '/country/curacao/population/';
+const un = countryData(cuw.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (cuw.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const P = (n: number) => y[n].population;
+const nm = (n: number) => y[n].netMigrants;
+const sexRatio = (n: number) => (y[n].male / y[n].female) * 100;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237 && sub.length === 28, '237 UN countries and areas, 28 in the Caribbean');
+
+// 2018 rise, 2019 high, migration records
+const rise2018 = P(2018) - P(2017);
+assertClaim(span(1951, 2100).every((n) => n === 2018 || P(n) - P(n - 1) < rise2018), '2018 rise larger than any other year');
+assertClaim(order(wpp, (d) => at(d, 2018).growthRatePct)[0] === 'CUW', 'highest UN growth rate of 237 in 2018');
+const topIn = un.years.reduce((a, b) => (b.netMigrants > a.netMigrants ? b : a));
+const topOut = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(topIn.year === 2018 && topOut.year === 2019, 'largest net gain 2018, largest net loss 2019, 1950–2100');
+const high = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(high.year === 2019, '2019 highest total of 1950–2100');
+
+// declines
+assertClaim(span(1983, 2001).every((n) => P(n) < P(n - 1)) && P(1982) > P(1981) && P(2002) > P(2001), 'smaller each year 1983–2001 only, from 1982 to 2001');
+assertClaim(P(CURRENT_YEAR) < P(2025) && span(2027, 2100).every((n) => P(n) < P(n - 1)), 'smaller every year 2026–2100 (UN projection)');
+const cut2100 = (1 - P(2100) / P(CURRENT_YEAR)) * 100;
+assertClaim(span(1957, 2099).every((n) => P(n) > P(2100)) && P(1956) < P(2100), '2100 lower than any year after 1956');
+const vs1950 = P(CURRENT_YEAR) / P(1950);
+assertClaim(vs1950 > 1.75 && vs1950 < 1.85, 'about 1.8 times 1950');
+const daysPerPerson = Math.round(365 / Math.abs(c.change));
+assertClaim(c.change < 0 && daysPerPerson === 6, 'about one person fewer every six days');
+
+// fertility and births
+assertClaim(order(wpp, (d) => -at(d).fertility).indexOf('CUW') === 11 && order(sub, (d) => -at(d).fertility).slice(0, 4).join() === 'BLM,PRI,VGB,CUW', 'fertility 12th-lowest of 237; 4th-lowest in the Caribbean after BLM, PRI, VGB');
+const tfrTop = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+const birthTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(tfrTop.year === 1958 && birthTop.year === 1960, 'fertility high 1958, births high 1960, 1950–2100');
+
+// births, deaths, migration
+assertClaim(span(2019, 2100).every((n) => y[n].deaths > y[n].births) && span(1950, 2018).every((n) => y[n].births > y[n].deaths), 'deaths above births every year from 2019 on, never before');
+assertClaim(span(1960, 2001).every((n) => nm(n) < 0) && span(1950, 1959).every((n) => nm(n) === 0) && span(2002, 2100).every((n) => n === 2019 ? nm(n) < 0 : nm(n) > 0), 'net losses 1960–2001; net gains 2002–2100 except 2019');
+const gap = c.deaths - c.births;
+assertClaim(nm(CURRENT_YEAR) > 0 && nm(CURRENT_YEAR) < gap, '2026 net gain smaller than the deaths-births gap');
+
+// sex and age
+assertClaim(span(1950, 2047).every((n) => sexRatio(n) < 100) && span(2048, 2100).every((n) => sexRatio(n) > 100), 'females outnumber males 1950–2047, males from 2048');
+const age40 = un.years.find((r) => r.medianAge >= 40)!.year;
+assertClaim(age40 === 2030, 'median age reaches 40 in 2030');
+assertClaim(order(sub, (d) => at(d).densityPerKm2).indexOf('CUW') === 5, 'density sixth in the Caribbean');
+
+const title = `Curaçao Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Leap in 2018, Top in 2019 | AtlasFigures`;
+const description = `Curaçao is put at ${thou(c.population)} for ${CURRENT_YEAR} by the UN, under the 2019 top of ${int(high.population)}; fertility sits at ${dec(c.fertility, 2)} and deaths exceed births.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: cuw.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, cuw.tableYears);
+
+const faq = [
+  { q: 'What was the population of Curaçao back in 1950?', a: `The UN puts mid-1950 at ${int(P(1950))}. Its ${CURRENT_YEAR} projection of ${int(c.population)} is about 1.8 times as many.` },
+  { q: 'Which year gave Curaçao its largest headcount?', a: `2019, at ${int(high.population)} on 1 July. Across 1950–2100, projections included, the UN shows nothing larger.` },
+  { q: 'How much of Curaçao counts as urban?', a: `Nearly all: ${pct(c.urbanPct!)} of residents in ${CURRENT_YEAR}, counted by the island's own urban definition as published in World Urbanization Prospects 2025.` },
+  { q: 'Is Curaçao a place of net emigration?', a: `Yes for 1960–2001, each of those years ending with leavers ahead of newcomers in UN figures, and again in 2019 (a net loss of ${int(Math.abs(topOut.netMigrants))}). All remaining years from 2002 to 2100 show a net gain.` },
+  { q: "What is Curaçao's projected headcount for 2100?", a: `A UN projection of ${int(P(2100))}, about ${pct(cut2100)} below ${CURRENT_YEAR} and the lowest total since 1956.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: cuw.slug, name: cuw.name, wikipedia: cuw.wikipedia,
+  headline: `Curaçao at ${thou(c.population)}: a leap in 2018 and a high in 2019, then more deaths than births`,
+  description,
+  datasetName: 'Curaçao population, density and fertility, 1950–2100',
+  datasetDescription: `Curaçao (UN entry) on 1 July in chosen years 1950–${CURRENT_YEAR} (2017–2019 among them) plus the UN medium projection to 2100 (2048 included); CSV columns add density, fertility, median age, WUP urban share up to 2050, net migrants and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: cuw.published, updated: cuw.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Curaçao"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Curaçao", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Curaçao: a one-year leap in 2018, then more deaths than births</h1>
+        <LiveCounter
+          label="Curaçao: modelled headcount at this moment"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Anchored to the mid-${CURRENT_YEAR} UN World Population Prospects 2024 level; it drops by roughly one resident every ${daysPerPerson} days`}
+        />
+        <p class="answer">
+          Curaçao stands near <strong>{thou(c.population)}</strong> in the {CURRENT_YEAR} medium-variant UN outlook: {int(high.population - c.population)} fewer than the 2019 high of {int(high.population)}, and the death toll has outrun births annually after 2018.
+        </p>
+        <div class="dates"><span>Updated <time datetime={cuw.updated}>{longDate(cuw.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Curaçao" code="cw" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>How much did Curaçao's population grow in 2018?</h2>
+          <p>By more than in any year before or since. The 1 July 2018 total of {int(P(2018))} stood {int(rise2018)} above 2017, and the UN growth rate for that year, {pct(y[2018].growthRatePct)}, topped all 237 countries and areas. Net migration in 2018, a gain of {int(topIn.netMigrants)}, beats every other year of the 1950–2100 series. The next year the island reached {int(high.population)}, its highest total, yet 2019 also holds the biggest net loss ({int(Math.abs(topOut.netMigrants))}). The UN tables give these counts without reasons.</p>
+        </div>
+        <LineChart
+          title="Curaçao, 1950–2100: one sharp step up, then a long projected slope"
+          subtitle="Mid-year residents; from 2024 the line turns dashed as UN projection."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>Will Curaçao keep losing residents?</h2>
+          <p>Yes, slowly, in the UN projection: {int(c.population)} for {CURRENT_YEAR}, down from {int(P(2025))} in 2025, and smaller each year after that until 2100. By 2100 the line reaches {int(P(2100))}, about {pct(cut2100)} below {CURRENT_YEAR} and lower than any year after 1956. An earlier fall is already on record: every year from 1983 to 2001 closed below the one before, taking the island from {int(P(1982))} in 1982 to {int(P(2001))} in 2001. With {int(c.densityPerKm2)} residents on each km², Curaçao ranks sixth for density of the 28 Caribbean entries, and {ord(c.worldRank!)} of 237 by headcount.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>How low has fertility fallen in Curaçao?</h2>
+          <p>Far down: the {CURRENT_YEAR} UN projection averages {dec(c.fertility, 2)} children per woman, which makes it the 12th-smallest figure across 237 countries and areas and fourth-smallest in the Caribbean, after Saint Barthélemy, Puerto Rico and the British Virgin Islands. The figure was {dec(tfrTop.fertility, 2)} in 1958, its high point in the whole series. The count of babies peaked in 1960 ({int(birthTop.births)}); the {CURRENT_YEAR} projection has {int(c.births)}.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is Curaçao losing more people to deaths than it gains from births?</h2>
+          <p>Yes, every year from 2019 onward, where before 2019 births always came out ahead. The {CURRENT_YEAR} UN projection pairs {int(c.deaths)} deaths with {int(c.births)} births, a shortfall of {int(gap)}. Migration offsets only part of it: the projected net gain is {int(nm(CURRENT_YEAR))}. Net outflows marked every year 1960–2001, while 2002–2100 shows net gains throughout except for 2019.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do women outnumber men on Curaçao?</h2>
+          <p>Yes. In {CURRENT_YEAR} the UN sex ratio stands at {dec(sexRatio(CURRENT_YEAR), 1)}, meaning that many boys and men per hundred girls and women, and no year from 1950 to now has had more males. The UN projection flips this from 2048, with males in the majority each year to 2100. Half the Curaçaoan population is older than {dec(c.medianAge, 1)} years; the median age first tops 40 in {age40} and reaches {dec(y[2100].medianAge, 1)} by 2100 (UN projection). Lifespan at birth averages {dec(c.lifeExpectancy, 1)} years in the {CURRENT_YEAR} figures.</p>
+        </div>
+        <RelatedPages iso3={cuw.iso3} name={cuw.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Curaçao, selected years from 1950 to 2100"
+          subtitle="Includes 1958, 1982, 2001, the three years 2017 to 2019, 2030 and 2048, each mentioned in the story above."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${cuw.slug}-population.csv`)}
+          csvName={`${cuw.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Quick answers on Curaçao and its residents</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{cuw.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={cuw.published}>{longDate(cuw.published)}</time> · Updated <time datetime={cuw.updated}>{longDate(cuw.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Curaçao population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Curaçao" code="cw" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

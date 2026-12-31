@@ -1,0 +1,239 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import brb from '../../../data/countries/barbados.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: 2026 is the largest total so far and the UN
+// projection tops out in 2028, then falls every year, under the 1950 level from 2090; second-densest of 28 Caribbean
+// entries, 17th of 237; deaths overtake births in 2029; fertility under 2.1 since 1978; net emigration in all years
+// except 2001–2009 (and zero in 2020), largest in 1970; median age from 21.7 to 39.7, up each year from 1965, 50.1 by 2100.
+const PAGE = '/country/barbados/population/';
+const un = countryData(brb.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (brb.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const pop = (n: number) => y[n].population;
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237 && sub.length === 28 && un.subregion === 'Caribbean', '237 UN countries and areas; 28 in the Caribbean');
+
+// Size: largest so far, a 2028 top, then a long fall
+const top = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(span(1950, 2025).every((n) => pop(n) < c.population), `${CURRENT_YEAR} is the largest total so far`);
+assertClaim(top.year === 2028 && span(2029, 2100).every((n) => pop(n) < pop(n - 1)), 'UN projection: high point 2028, smaller every year 2029–2100');
+const below1950 = span(2027, 2100).find((n) => pop(n) < pop(1950))!;
+assertClaim(below1950 === 2090 && span(2090, 2100).every((n) => pop(n) < pop(1950)), 'under the 1950 total from 2090 on');
+const gain1950 = (c.population / pop(1950) - 1) * 100;
+assertClaim(gain1950 > 33 && gain1950 < 36, 'about a third above 1950');
+const dips = span(1951, CURRENT_YEAR).filter((n) => pop(n) < pop(n - 1));
+assertClaim(dips.join() === '1970,1971,1978,1979,2000', 'smaller than the year before only in 1970, 1971, 1978, 1979 and 2000');
+assertClaim(c.change === 73 && 365 / c.change === 5, 'about one more person every 5 days');
+
+// Density
+const densAll = order(wpp, (d) => at(d).densityPerKm2);
+const densSub = order(sub, (d) => at(d).densityPerKm2);
+assertClaim(densAll.indexOf('BRB') === 16 && at(wpp.find((d: any) => d.iso3 === densAll[15])).densityPerKm2 > c.densityPerKm2 && at(wpp.find((d: any) => d.iso3 === densAll[17])).densityPerKm2 < c.densityPerKm2, 'density 17th of 237, no tie');
+assertClaim(densSub[0] === 'SXM' && densSub[1] === 'BRB', 'second-densest in the Caribbean after Sint Maarten (Dutch part)');
+
+// Births and deaths
+const birthTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+const birthShare = c.births / birthTop.births;
+assertClaim(birthTop.year === 1960 && birthShare < 0.4 && birthShare > 0.38, 'births highest in 1960; 2026 under two-fifths of that');
+assertClaim(span(1950, 2028).every((n) => y[n].births > y[n].deaths) && span(2029, 2100).every((n) => y[n].deaths > y[n].births), 'births ahead 1950–2028; deaths ahead every year 2029–2100');
+const sub21 = un.years.find((r) => r.fertility < 2.1)!.year;
+assertClaim(sub21 === 1978 && un.years.filter((r) => r.year >= 1978).every((r) => r.fertility < 2.1), 'fertility under 2.1 every year since 1978');
+
+// Migration
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 1970, 'largest net loss in 1970');
+assertClaim(span(2001, 2009).every((n) => nm(n) > 0) && un.years.filter((r) => r.netMigrants > 0).length === 9 && nm(2020) === 0 && un.years.filter((r) => r.netMigrants === 0).length === 1, 'net arrivals only 2001–2009; zero only in 2020; net loss every other year');
+
+// Age
+assertClaim(dec(y[1950].medianAge, 1) === '21.7' && dec(c.medianAge, 1) === '39.7' && dec(y[2100].medianAge, 1) === '50.1', 'median age 21.7, 39.7, 50.1');
+assertClaim(span(1965, 2100).every((n) => y[n].medianAge > y[n - 1].medianAge) && y[1964].medianAge <= y[1963].medianAge, 'median age higher than the year before in each year from 1965');
+assertClaim(c.urbanPct! < 60 && c.urbanPct! > 59, 'urban share just under 60%');
+
+const title = `Barbados Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Caribbean's Second-Densest | AtlasFigures`;
+const description = `The ${CURRENT_YEAR} UN projection puts Barbados at ${thou(c.population)}, or ${int(c.densityPerKm2)} per km², second only to Sint Maarten in the Caribbean, with a high point due in ${top.year}.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: brb.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, brb.tableYears);
+
+const faq = [
+  { q: "Has Barbados reached its population peak yet?", a: `Not yet. The ${CURRENT_YEAR} UN projection of ${int(c.population)} is above every earlier year, and the medium variant adds only ${int(top.population - c.population)} more before its ${top.year} high of ${int(top.population)}.` },
+  { q: 'How many Barbadians share each square kilometre?', a: `${int(c.densityPerKm2)}, on ${int(un.landAreaKm2)} km² of land. Of 28 Caribbean countries and areas, only Sint Maarten (Dutch part) is denser.` },
+  { q: 'In which year do Barbadian deaths first top births?', a: `${top.year + 1}, in the UN projection: ${int(y[top.year + 1].deaths)} deaths against ${int(y[top.year + 1].births)} births. Every later projected year keeps that order.` },
+  { q: "Which year had Barbados's biggest migration loss?", a: `1970, with ${int(Math.abs(outTop.netMigrants))} more people leaving than arriving. Arrivals led only in 2001–2009.` },
+  { q: 'Will Barbados end the century smaller than in 1950?', a: `Yes, in the UN projection: the total slips under the 1950 level of ${int(pop(1950))} in ${below1950} and reaches ${int(pop(2100))} in 2100.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: brb.slug, name: brb.name, wikipedia: brb.wikipedia,
+  headline: `Barbados at ${thou(c.population)}: the Caribbean's second-densest entry nears a ${top.year} high`,
+  description,
+  datasetName: 'Barbados headcount, density, fertility and age, 1950–2100',
+  datasetDescription: `Mid-year headcount of Barbados in chosen years from 1950 to ${CURRENT_YEAR}, including 1960, 1970, 1978, 2000, 2001 and 2009, then the UN medium projection to 2100 including 2028, 2029 and 2090; the CSV adds density, fertility, median age, the WUP urban share (to 2050), net migration and world rank.`,
+  temporalCoverage: '1950/2100',
+  published: brb.published, updated: brb.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="Barbados"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "Barbados", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>Barbados: a packed island at its high-water mark</h1>
+        <LiveCounter
+          label="Barbados: projected residents right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Starts from the UN World Population Prospects 2024 figure for mid-${CURRENT_YEAR}; the projected net gain of ${int(c.change)} for the year works out at about one extra person every ${int(365 / c.change)} days`}
+        />
+        <p class="answer">
+          Barbados counts roughly <strong>{thou(c.population)}</strong> people in the {CURRENT_YEAR} UN projection, the most it has ever had, at <strong>{int(c.densityPerKm2)}</strong> per km² of land.
+        </p>
+        <div class="dates"><span>Updated <time datetime={brb.updated}>{longDate(brb.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="Barbados" code="bb" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Is the population of Barbados going down?</h2>
+          <p>Not yet. The {CURRENT_YEAR} figure of {int(c.population)} tops every earlier year, and Barbados now has about a third more residents than the {int(pop(1950))} of 1950. Growth was never steady: the total slipped below the previous year in 1970, 1971, 1978, 1979 and 2000. In the UN projection the climb ends at {int(top.population)} in {top.year}, after which every single year to 2100 is smaller than the one before it.</p>
+        </div>
+        <LineChart
+          title="Barbados since 1950: slow gains to a 2028 summit"
+          subtitle="Barbadian residents each 1 July; dashes mark where the UN projection takes over."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>Just how crowded is Barbados?</h2>
+          <p>Very crowded: {int(c.densityPerKm2)} people share each km², {int(c.population)} residents on {int(un.landAreaKm2)} km² of land. Of the 28 Caribbean countries and areas the UN lists, Sint Maarten (Dutch part) alone packs in more per km²; worldwide Barbados places 17th out of 237. In World Urbanization Prospects 2025, {pct(c.urbanPct!)} of Barbadian residents fall in areas that Barbados itself defines as urban.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Are more Barbadians dying than being born?</h2>
+          <p>Not so far. Every year from 1950 to {CURRENT_YEAR} (2024 onward as UN projection) has seen newborns outnumber deaths; the {CURRENT_YEAR} projection pairs {int(c.births)} newborns with {int(c.deaths)} deaths. That margin is close to flipping: deaths take the lead in {top.year + 1} under the UN projection and stay ahead each year through 2100. Barbadian births hit their annual high in 1960, at {int(birthTop.births)}, and the {CURRENT_YEAR} number is under two-fifths of that peak. From 1978 onward fertility has stayed under 2.1 per woman; the current rate is {dec(c.fertility, 2)}.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do more people move away from Barbados than arrive?</h2>
+          <p>Mostly, yes. Outflows topped inflows in every UN year apart from 2001–2009, when the balance turned positive, and 2020, when it was exactly zero. The largest net outflow, {int(Math.abs(outTop.netMigrants))} people, was recorded in 1970. For {CURRENT_YEAR} the projection has {int(Math.abs(c.netMigrants))} more leaving than arriving. The UN series carries no motives for these moves, only their size.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is Barbados an ageing society?</h2>
+          <p>Yes, steadily. In 1950 the median Barbadian was {dec(y[1950].medianAge, 1)} years old; by {CURRENT_YEAR} that midpoint is {dec(c.medianAge, 1)}, having edged up in each year from 1965 on. The UN projection carries the median to {dec(y[2100].medianAge, 1)} in 2100. Average lifespan at birth now stands at {dec(c.lifeExpectancy, 1)} years.</p>
+        </div>
+        <RelatedPages iso3={brb.iso3} name={brb.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="Barbados year by year: totals, density, fertility and age"
+          subtitle="Includes 1960 (most births), 1978 (fertility drops below replacement for good), 2028 (projected high) and 2090 (first projected year below 1950)."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${brb.slug}-population.csv`)}
+          csvName={`${brb.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Barbados: short answers on its people</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{brb.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={brb.published}>{longDate(brb.published)}</time> · Updated <time datetime={brb.updated}>{longDate(brb.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Barbados population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="Barbados" code="bb" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

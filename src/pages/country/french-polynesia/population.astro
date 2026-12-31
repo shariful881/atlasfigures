@@ -1,0 +1,225 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import pyf from '../../../data/countries/french-polynesia.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). The UN lists French Polynesia as a country or area
+// in Polynesia (Oceania); this page describes the entry's figures only, with no statement on status. Story: largest
+// of Polynesia's nine UN entries; longest life expectancy in Oceania (8th of 237, just above Australia); only 2018
+// and 2019 below the year before so far; projected top in 2040; births under half the 1988 record; fertility under
+// 2.1 since 2011; deaths above births from 2046; net migration negative every year from 2004.
+const PAGE = '/country/french-polynesia/population/';
+const un = countryData(pyf.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (pyf.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237, '237 UN countries and areas');
+assertClaim(sub.length === 9 && order(sub, (d) => at(d).population)[0] === 'PYF', 'largest of the nine UN entries in Polynesia');
+const times = c.population / y[1950].population;
+assertClaim(times > 4.3 && times < 4.5, 'more than four times 1950 (4.4)');
+const dips = span(1951, CURRENT_YEAR).filter((n) => y[n].population < y[n - 1].population);
+assertClaim(dips.join() === '2018,2019' && span(1951, CURRENT_YEAR).filter((n) => y[n].population <= y[n - 1].population).length === 2, 'smaller than the year before only in 2018 and 2019 up to 2026; every other year larger');
+const peak = un.years.reduce((a, b) => (b.population > a.population ? b : a));
+assertClaim(peak.year === 2040 && peak.projection && span(2041, 2100).every((n) => y[n].population < y[n - 1].population), 'projected top 2040, lower every year after');
+assertClaim(y[2100].population < y[1990].population && y[2100].population > y[1985].population, '2100 total below 1990');
+const aus = wpp.find((d: any) => d.iso3 === 'AUS');
+const leRank = order(wpp, (d) => at(d).lifeExpectancy).indexOf('PYF') + 1;
+assertClaim(reg.length === 23 && order(reg, (d) => at(d).lifeExpectancy)[0] === 'PYF' && leRank === 8, 'life expectancy highest of 23 in Oceania, 8th of 237');
+assertClaim(at(aus).lifeExpectancy < c.lifeExpectancy && dec(at(aus).lifeExpectancy, 1) !== dec(c.lifeExpectancy, 1), 'above Australia, visibly after rounding');
+const bTop = un.years.reduce((a, b) => (b.births > a.births ? b : a));
+assertClaim(bTop.year === 1988 && c.births / bTop.births < 0.5 && c.births / bTop.births > 0.45, 'births record 1988; 2026 under half of it');
+assertClaim(span(2011, 2100).every((n) => y[n].fertility < 2.1) && y[2010].fertility >= 2.1, 'fertility under 2.1 every year from 2011');
+assertClaim(order(reg, (d) => -at(d).fertility).slice(0, 2).join() === 'WLF,PYF', 'second-lowest fertility in Oceania after Wallis and Futuna');
+assertClaim(span(2046, 2100).every((n) => y[n].deaths > y[n].births) && span(1950, 2045).every((n) => y[n].births > y[n].deaths), 'deaths above births every year from 2046 only');
+const young = un.years.reduce((a, b) => (b.medianAge < a.medianAge ? b : a));
+assertClaim(young.year === 1970 && c.medianAge / young.medianAge > 2 && c.medianAge / young.medianAge < 2.5, 'lowest median age 1970; more than doubled since');
+const outTop = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outTop.year === 2018 && span(2004, 2100).every((n) => nm(n) < 0) && nm(2003) > 0, 'net migration negative every year 2004–2100; 2003 positive; largest net loss 2018');
+
+const title = `French Polynesia Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Oceania Lifespan Leader | AtlasFigures`;
+const description = `French Polynesia, ${thou(c.population)} strong in the ${CURRENT_YEAR} UN projection, outnumbers Polynesia's eight other UN entries; its ${dec(c.lifeExpectancy, 1)}-year life expectancy leads Oceania.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: pyf.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'Life expectancy', value: dec(c.lifeExpectancy, 1) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, pyf.tableYears);
+
+const faq = [
+  { q: 'Which Polynesian UN entry is home to the most people?', a: `French Polynesia. Its ${thou(c.population)} for ${CURRENT_YEAR} (UN projection) is more than any of the eight remaining Polynesian entries can show.` },
+  { q: 'Do French Polynesians outlive Australians?', a: `By a whisker: newborns can expect ${dec(c.lifeExpectancy, 1)} years there, Australians ${dec(at(aus).lifeExpectancy, 1)}, so French Polynesia leads Oceania for ${CURRENT_YEAR} and is ${ord(leRank)} on the global list of 237.` },
+  { q: 'In what year is French Polynesia projected to hit its population high?', a: `The medium variant crests in ${peak.year} at ${thou(peak.population)}; from then on every projected total is lower, ending near ${thou(y[2100].population)} in 2100.` },
+  { q: 'Has French Polynesia had fewer residents than a year earlier?', a: `Yes, twice: 2018 and 2019 both ended under the previous total. Apart from that pair, the population grew in all years from 1951 through ${CURRENT_YEAR}.` },
+  { q: 'Since when have departures outnumbered arrivals in French Polynesia?', a: `From 2004 onward, year after year, with the UN projection extending the run to 2100. 2018 brought the deepest single-year net loss: ${int(Math.abs(outTop.netMigrants))}.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: pyf.slug, name: pyf.name, wikipedia: pyf.wikipedia,
+  headline: `French Polynesia at ${thou(c.population)}: Polynesia's largest UN entry with Oceania's longest life expectancy`,
+  description,
+  datasetName: 'French Polynesia population, births per woman and median age, 1950–2100',
+  datasetDescription: `French Polynesia's 1 July headcount for selected years from 1950 (1988, 2004, 2011, 2018 and 2019 among them) and UN medium-projection years to 2100 such as 2040 and 2046. Extra CSV columns: density, fertility, median age, WUP urban share up to 2050, net migration and world position.`,
+  temporalCoverage: '1950/2100',
+  published: pyf.published, updated: pyf.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="French Polynesia"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: "French Polynesia", href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>French Polynesia: Polynesia's biggest headcount and Oceania's longest lives</h1>
+        <LiveCounter
+          label="French Polynesia: projected residents right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Begins at the mid-${CURRENT_YEAR} level in UN World Population Prospects 2024, then adds about ${int(c.change / 365)} people a day`}
+        />
+        <p class="answer">
+          With roughly <strong>{thou(c.population)}</strong> residents in this year's UN medium-variant figure, French Polynesia outnumbers the other eight Polynesian entries, while a lifespan at birth of <strong>{dec(c.lifeExpectancy, 1)}</strong> years is the longest in Oceania.
+        </p>
+        <div class="dates"><span>Updated <time datetime={pyf.updated}>{longDate(pyf.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="French Polynesia" code="pf" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>Which island group in Polynesia has the largest population?</h2>
+          <p>French Polynesia, whose {thou(c.population)} outweighs each of the eight other Polynesian entries the UN lists. Back in 1950 the count was {thou(y[1950].population)}, so it has grown more than fourfold. Worldwide it ranks {ord(c.worldRank!)} of 237, and its {int(un.landAreaKm2)} km² of land hold {int(c.densityPerKm2)} people per km².</p>
+        </div>
+        <LineChart
+          title="French Polynesia, 1950–2100: up to a 2040 summit, then down"
+          subtitle="Headcount at mid-year; the broken line is the UN projection, starting 2024."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>Has French Polynesia's headcount reached its top yet?</h2>
+          <p>Not yet: {peak.year} is the projected crest, at {thou(peak.population)} residents (UN projection). Through {CURRENT_YEAR} the series shows just two dips, in 2018 and in 2019, when the 1 July figure slipped below its previous level. Beyond {peak.year} each projected year loses people, and 2100 arrives with {thou(y[2100].population)}, a smaller total than 1990 had.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do French Polynesians live longer than Australians?</h2>
+          <p>Slightly. UN life tables put expected lifespan at birth in French Polynesia at {dec(c.lifeExpectancy, 1)} years for {CURRENT_YEAR}, against {dec(at(aus).lifeExpectancy, 1)} in Australia. No other of Oceania's 23 entries does better, and the global placing is {ord(leRank)} out of 237. Back in 1950 the same measure stood at {dec(y[1950].lifeExpectancy, 1)} years.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>How far have birth numbers fallen in French Polynesia?</h2>
+          <p>To under half of their {bTop.year} record: {int(bTop.births)} babies then, {int(c.births)} projected for {CURRENT_YEAR}. Fertility of {dec(c.fertility, 2)} per woman has remained under 2.1 since 2011 and is Oceania's second-lowest, after Wallis and Futuna. The median age has climbed to {dec(c.medianAge, 1)}, over double its 1970 low of {dec(young.medianAge, 1)}. From 2046 the UN projection has deaths outnumbering births, year in and year out.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Is French Polynesia losing residents to migration?</h2>
+          <p>Yes, on balance: more people have moved out than in during every UN-estimated year from 2004, and the projection holds that pattern up to 2100. The widest gap was 2018's net outflow of {int(Math.abs(outTop.netMigrants))}; this year's UN figure is a net loss of {int(Math.abs(c.netMigrants))}. The UN tables give counts only, not reasons.</p>
+        </div>
+        <RelatedPages iso3={pyf.iso3} name={pyf.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="French Polynesia year by year: selected rows from 1950 through 2100"
+          subtitle="Includes 2017 to 2019 around the two dips so far, 2011, the first year under 2.1 births per woman, and 2040, the projected population high."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${pyf.slug}-population.csv`)}
+          csvName={`${pyf.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">French Polynesia: short answers from the UN tables</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{pyf.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={pyf.published}>{longDate(pyf.published)}</time> · Updated <time datetime={pyf.updated}>{longDate(pyf.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("French Polynesia population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="French Polynesia" code="pf" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>

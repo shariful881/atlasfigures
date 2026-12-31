@@ -1,0 +1,230 @@
+---
+import Base from '../../../layouts/Base.astro';
+import KeyFacts from '../../../components/KeyFacts.astro';
+import LiveCounter from '../../../components/LiveCounter.astro';
+import LineChart from '../../../components/LineChart.astro';
+import DataTable from '../../../components/DataTable.astro';
+import SourceBadge from '../../../components/SourceBadge.astro';
+import PageTabs from '../../../components/PageTabs.astro';
+import RelatedPages from '../../../components/RelatedPages.astro';
+import stp from '../../../data/countries/sao-tome-and-principe.json';
+import { countryData, byYear, displayRows, assertClaim, int, dec, pct, ord, CURRENT_YEAR } from '../../../lib/figures';
+import { countrySchema } from '../../../lib/countrySchema';
+import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
+
+// Every figure comes from the original UN files (src/data/wpp/). Story: smallest of the nine Middle Africa entries yet
+// the densest; third-smallest in Africa; about four times its 1950 size and larger every year to 2100; more women than
+// men from 1986 (125 men per 100 women in 1950); net migration below zero every year except 2020 (zero), deepest in 2000;
+// lowest fertility, longest lives and slowest growth in Middle Africa; urban majority from 1997; 500 thousand in 2084.
+const PAGE = '/country/sao-tome-and-principe/population/';
+const un = countryData(stp.iso3);
+const y = byYear(un.years);
+const c = y[CURRENT_YEAR];
+const WPP = 'UN World Population Prospects 2024';
+const WPP_URL = un.meta.sourceUrl;
+const WUP_URL = un.meta.urban.sourceUrl;
+const BOTH = `${WPP}; urban share: UN World Urbanization Prospects 2025`;
+const checkedOn = (stp.verification as any).checkedOn as string | undefined;
+
+const wpp = Object.values(import.meta.glob('../../../data/wpp/countries/*.json', { eager: true }) as Record<string, any>).map((m) => m.default ?? m);
+const at = (d: any, n = CURRENT_YEAR) => d.years.find((r: any) => r.year === n);
+const thou = (v: number) => `${int(Math.round(v / 1e3))} thousand`;
+const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const sr = (n: number) => (y[n].male / y[n].female) * 100;
+const nm = (n: number) => y[n].netMigrants;
+const sub = wpp.filter((d: any) => d.subregion === un.subregion);
+const reg = wpp.filter((d: any) => d.region === un.region);
+const order = (pool: any[], f: (d: any) => number) => [...pool].sort((a: any, b: any) => f(b) - f(a)).map((d: any) => d.iso3);
+assertClaim(un.meta.lastEstimateYear === 2023 && c.projection && y[2024].projection, '2024 onward are UN projection years');
+assertClaim(wpp.length === 237 && reg.length === 58 && sub.length === 9 && un.subregion === 'Middle Africa', '237 entries, 58 in Africa, nine in Middle Africa');
+const bySize = order(reg, (d) => at(d).population);
+assertClaim(order(sub, (d) => at(d).population)[8] === 'STP' && bySize.slice(55).join() === 'STP,SYC,SHN', 'smallest in Middle Africa; only Seychelles and Saint Helena smaller in Africa');
+assertClaim(c.worldRank === 188, '188th of 237');
+const times = c.population / y[1950].population;
+assertClaim(times > 3.95 && times < 4.1 && span(1951, 2100).every((n) => y[n].population > y[n - 1].population), 'about four times 1950; larger every year 1950–2100');
+assertClaim(order(sub, (d) => at(d).densityPerKm2)[0] === 'STP' && order(reg, (d) => at(d).densityPerKm2).indexOf('STP') === 10, 'densest in Middle Africa; 11th of 58 in Africa');
+const urb = un.years.find((r) => r.urbanPct != null && r.urbanPct > 50)!.year;
+assertClaim(urb === 1997 && un.years.filter((r) => r.year >= 1997 && r.urbanPct != null).every((r) => r.urbanPct! > 50), 'urban majority from 1997 on');
+assertClaim(sr(1950) > 124.5 && sr(1950) < 125.5 && sr(1985) >= 100 && span(1986, 2100).every((n) => sr(n) < 100), 'about 125 men per 100 women in 1950; women ahead every year from 1986');
+const outs = span(1950, 2100).filter((n) => nm(n) < 0);
+const deep = un.years.reduce((a, b) => (b.netMigrants < a.netMigrants ? b : a));
+assertClaim(outs.length === 150 && nm(2020) === 0 && deep.year === 2000, 'net loss every year 1950–2100 except 2020 (zero); deepest 2000');
+const peakTfr = un.years.reduce((a, b) => (b.fertility > a.fertility ? b : a));
+const below3 = un.years.find((r) => r.fertility < 3)!.year;
+assertClaim(peakTfr.year === 1975 && below3 === 2037 && un.years.filter((r) => r.year > 2037).every((r) => r.fertility < 3), 'fertility peak 1975; under 3 from 2037 (UN projection)');
+const low = (f: (d: any) => number) => order(sub, (d) => -f(d))[0] === 'STP';
+assertClaim(low((d) => at(d).fertility) && order(sub, (d) => at(d).lifeExpectancy)[0] === 'STP' && low((d) => at(d).growthRatePct), 'lowest fertility, longest lives, slowest growth in Middle Africa');
+const bd = c.births / c.deaths;
+assertClaim(bd > 5 && bd < 5.2, 'births about five times deaths');
+const half = un.years.find((r) => r.population >= 5e5)!.year;
+assertClaim(half === 2084 && y[2100].population / c.population > 2.1 && y[2100].population / c.population < 2.25, '500 thousand in 2084; more than twice today by 2100');
+
+const title = `São Tomé and Príncipe Population ${CURRENT_YEAR} (${Math.round(c.population / 1e3)}K): Fourfold Since 1950 | AtlasFigures`;
+const description = `São Tomé and Príncipe has a UN-projected ${CURRENT_YEAR} count of ${thou(c.population)} people and ${int(Math.round(c.densityPerKm2))} per km², both the smallest and the densest population in Middle Africa.`;
+
+const factGroups = [
+  { title: 'People', facts: [
+    { label: 'Population', value: int(c.population), note: `UN projection, mid-${CURRENT_YEAR}` },
+    { label: 'World rank', value: ord(c.worldRank!) },
+    { label: 'Share of world', value: pct(c.worldSharePct) },
+    { label: 'Growth per year', value: `${c.growthRatePct >= 0 ? '+' : ''}${pct(c.growthRatePct)}`, note: `${c.change >= 0 ? '+' : ''}${int(c.change)} people` },
+  ] },
+  { title: 'Land', facts: [
+    { label: 'Land area', value: `${int(un.landAreaKm2)} km²` },
+    { label: 'People per km²', value: int(c.densityPerKm2) },
+    { label: 'Capital', value: stp.capital },
+  ] },
+  { title: 'Society', facts: [
+    { label: 'Median age', value: `${dec(c.medianAge, 1)} years` },
+    { label: 'Births per woman', value: dec(c.fertility, 2) },
+    { label: 'Life expectancy', value: `${dec(c.lifeExpectancy, 1)} years` },
+    { label: 'Living in urban areas', value: pct(c.urbanPct!), note: 'national definition' },
+  ] },
+];
+const highlights = [
+  { label: 'Population', value: int(c.population) },
+  { label: 'People per km²', value: int(c.densityPerKm2) },
+  { label: 'Median age', value: dec(c.medianAge, 1) },
+  { label: 'Births per woman', value: dec(c.fertility, 2) },
+];
+
+const rows = displayRows(un.years, stp.tableYears);
+
+const faq = [
+  { q: 'Which African countries or areas have fewer people than São Tomé and Príncipe?', a: `Only two of the 58 UN entries in Africa: Seychelles and Saint Helena. The islands rank ${ord(c.worldRank!)} of 237 worldwide with a projected ${int(c.population)} residents in ${CURRENT_YEAR}.` },
+  { q: 'How much larger is the Santomean population than in 1950?', a: `Roughly fourfold. The UN estimates ${int(y[1950].population)} people in 1950 and projects ${int(c.population)} for ${CURRENT_YEAR}; the total grew in every single year between.` },
+  { q: 'Since when have women outnumbered men on the islands?', a: `UN estimates put women ahead from 1986 on, and the projection keeps it that way through 2100. In 1950 the ratio stood near ${int(Math.round(sr(1950)))} men per 100 women.` },
+  { q: 'In what year did São Tomé and Príncipe lose the most people to migration?', a: `In 2000 the islands came out ${int(Math.abs(deep.netMigrants))} people down on migration, the deepest loss in the UN series. Only 2020 (zero) breaks the run of yearly net losses.` },
+  { q: 'Will São Tomé and Príncipe reach half a million people?', a: `In the UN projection, yes: the total passes 500 thousand in ${half} and stands near ${thou(y[2100].population)} in 2100.` },
+];
+
+const schema = countrySchema({
+  page: PAGE, slug: stp.slug, name: stp.name, wikipedia: stp.wikipedia,
+  headline: `São Tomé and Príncipe at ${thou(c.population)}: Middle Africa's smallest and densest population`,
+  description,
+  datasetName: 'São Tomé and Príncipe population, density and fertility, 1950–2100',
+  datasetDescription: `Mid-year headcount for São Tomé and Príncipe in chosen years from 1950 to the present (among them 1975, 1986, 1997 and 2000) then the UN medium projection to 2100 including 2037 and 2084; the CSV adds density, fertility, the median age, WUP urbanisation up to 2050, migration balance and global position.`,
+  temporalCoverage: '1950/2100',
+  published: stp.published, updated: stp.updated,
+  wppUrl: WPP_URL, wupUrl: WUP_URL,
+  faq,
+});
+---
+<Base
+  title={title}
+  description={description}
+  section="population"
+  appTitle="São Tomé and Príncipe"
+  back="/population/"
+  miniCounter
+  ogType="article"
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Population', href: '/population/' }, { name: 'São Tomé and Príncipe', href: PAGE }]}
+  schema={schema}
+>
+  <div class="country">
+    <article class="country-main">
+      <header class="country-head">
+        <h1>São Tomé and Príncipe: the fewest people in Middle Africa, on the most crowded land</h1>
+        <LiveCounter
+          label="São Tomé and Príncipe: projected residents right now"
+          anchorValue={c.population}
+          anchorDate={`${CURRENT_YEAR}-07-01`}
+          perYear={c.change}
+          note={`Builds on the UN World Population Prospects 2024 level for mid-${CURRENT_YEAR}, adding roughly ${int(c.change / 365)} people a day`}
+        />
+        <p class="answer">
+          São Tomé and Príncipe numbers close to <strong>{thou(c.population)}</strong> people in the UN's {CURRENT_YEAR} projection, the lowest headcount of Middle Africa's nine countries and areas, yet at <strong>{int(c.densityPerKm2)}</strong> per km² the highest density among them.
+        </p>
+        <div class="dates"><span>Updated <time datetime={stp.updated}>{longDate(stp.updated)}</time></span><SourceBadge source={WPP} url={WPP_URL} checkedOn={checkedOn} /></div>
+        <KeyFacts variant="mobile" country="São Tomé and Príncipe" code="st" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+      </header>
+
+      <div class="segments" role="tablist" aria-label="Page sections">
+        <button role="tab" aria-selected="true" data-panel="story">Story</button>
+        <button role="tab" aria-selected="false" data-panel="data">Data</button>
+        <button role="tab" aria-selected="false" data-panel="faq">FAQ</button>
+      </div>
+
+      <section class="panel" data-panel="story" aria-label="The story">
+        <div class="story-block prose">
+          <h2>São Tomé and Príncipe population: how many residents this year?</h2>
+          <p>Around {thou(c.population)}, by the UN projection for mid-year. Among the 58 UN entries in Africa only Seychelles and Saint Helena are smaller, and the total ranks {ord(c.worldRank!)} of 237 worldwide. Starting from {thou(y[1950].population)} in 1950, it has risen without a single down year and is now about four times that level.</p>
+        </div>
+        <LineChart
+          title="São Tomé and Príncipe since 1950 and on to 2100"
+          subtitle="Mid-year residents; dashes mark the UN projection."
+          points={rows.map((r) => ({ x: r.year, y: r.population, projection: r.projection }))}
+          format="millions"
+          highlight={CURRENT_YEAR}
+          source={WPP}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+        />
+        <div class="story-block prose">
+          <h2>How densely populated are the two islands?</h2>
+          <p>With {int(c.densityPerKm2)} inhabitants on each km², São Tomé and Príncipe is denser than the other eight Middle Africa entries and 11th among Africa's 58 UN entries. The UN land figure is {int(un.landAreaKm2)} km². Since 1997, urban areas as the country itself defines them have held most Santomeans, with the share at {pct(c.urbanPct!)} in {CURRENT_YEAR} against {pct(y[1950].urbanPct!)} in 1950.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Do more women than men live in São Tomé and Príncipe?</h2>
+          <p>Yes. Females have been the larger group in each year from 1986, with UN projections holding that lead to 2100. The 1950 estimate looked very different, at roughly {int(Math.round(sr(1950)))} men per 100 women; 1985 was the last year in which males still had the edge. For {CURRENT_YEAR} the projection has {int(c.female)} women and girls beside {int(c.male)} men and boys.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Are Santomeans leaving the islands?</h2>
+          <p>On balance, yes: in 150 of the 151 years from 1950 to 2100, UN estimates and projections show more departures than arrivals, and the one exception, 2020, sits at zero. The deepest annual loss was in 2000, at {int(Math.abs(deep.netMigrants))} people. Births still outweigh this: the {CURRENT_YEAR} projection sets {int(c.births)} births against {int(c.deaths)} deaths, about five to one. The UN data record the counts only, not the reasons.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>Has Santomean fertility fallen since the 1970s?</h2>
+          <p>Yes. Women now average {dec(c.fertility, 2)} children, down from the 1975 high of {dec(peakTfr.fertility, 2)} and the lowest level in Middle Africa. The same subregion comparison puts Santomean life expectancy, {dec(c.lifeExpectancy, 1)} years, at the top, and yearly growth, {pct(c.growthRatePct)}, at the bottom. Half the residents are younger than {dec(c.medianAge, 1)}.</p>
+        </div>
+
+        <div class="story-block prose">
+          <h2>How big will São Tomé and Príncipe grow by the end of this century?</h2>
+          <p>About {thou(y[2100].population)}, according to the UN projection, more than double the {CURRENT_YEAR} level. The medium variant passes 500 thousand in {half} and goes on gaining residents each year right up to 2100, while fertility drops under three children per woman from {below3}.</p>
+        </div>
+        <RelatedPages iso3={stp.iso3} name={stp.name} />
+      </section>
+
+      <section class="panel" data-panel="data" aria-label="Data">
+        <DataTable
+          id="data-h"
+          title="São Tomé and Príncipe year by year: residents, density, fertility, age"
+          subtitle="Rows include 1975, the fertility high point; 1997, the first urban-majority year; and 2084, when the projected total first tops 500 thousand residents."
+          rows={rows as any}
+          current={CURRENT_YEAR}
+          source={BOTH}
+          sourceUrl={WPP_URL}
+          checkedOn={checkedOn}
+          csv={path(`/data/${stp.slug}-population.csv`)}
+          csvName={`${stp.slug}-population.csv`}
+          licence={{ name: 'CC BY 3.0 IGO (UN data)', url: 'https://creativecommons.org/licenses/by/3.0/igo/' }}
+        />
+      </section>
+
+      <section class="panel" data-panel="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Santomean population: short answers</h2>
+        <div class="faq">
+          {faq.map((f) => (<details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <details class="sources-details" id="sources">
+        <summary><h2>Sources and methodology</h2></summary>
+        <div class="sources-block">
+          <ul class="sources">
+            <li><a href={WPP_URL}>UN DESA Population Division, World Population Prospects 2024</a> (medium variant, original data files; listed as "{stp.unName}"): population, births, deaths, net migration, growth, density, fertility, median age, life expectancy, males and females, world rank, regional grouping, comparisons with other countries and areas, and projections. Land area is the UN's population divided by its density.</li>
+            <li><a href={WUP_URL}>UN DESA Population Division, World Urbanization Prospects 2025</a> (percentage urban by national definition): urban share.</li>
+          </ul>
+          <p class="note">The live counter starts from the UN's mid-{CURRENT_YEAR} estimate and applies the UN's projected change for {CURRENT_YEAR} evenly through the year. It is an estimate, not a real-time count. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Published <time datetime={stp.published}>{longDate(stp.published)}</time> · Updated <time datetime={stp.updated}>{longDate(stp.updated)}</time> · By {PUBLISHER}</p>
+          <p class="note report-error">Spotted an error? <a href={reportErrorUrl("São Tomé and Príncipe population", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
+        </div>
+      </details>
+    </article>
+
+    <KeyFacts variant="box" country="São Tomé and Príncipe" code="st" year={CURRENT_YEAR} groups={factGroups} highlights={highlights} source={BOTH} sourceUrl={WPP_URL} checkedOn={checkedOn} />
+  </div>
+  <PageTabs />
+</Base>
