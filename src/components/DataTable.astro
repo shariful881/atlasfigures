@@ -45,8 +45,8 @@ const fmt = (n: number) => n.toLocaleString('en-US');
             <th scope="row">{r.year}{r.year === current && <span class="now-tag">Now</span>}</th>
             <td class="c-pop"><span class="bar" style={`--w:${(r.population / max).toFixed(3)}`} aria-hidden="true"></span><span class="n">{fmt(r.population)}</span></td>
             <td>{fmt(r.density)}</td>
-            <td>{r.fertility}</td>
-            <td>{r.medianAge}</td>
+            <td>{r.fertility.toFixed(2)}</td>
+            <td>{r.medianAge.toFixed(1)}</td>
             <td>{r.urbanPct == null ? '–' : `${r.urbanPct.toFixed(1)}%`}</td>
             {!noRank && <td>{r.rank}</td>}
           </tr>
@@ -60,8 +60,8 @@ const fmt = (n: number) => n.toLocaleString('en-US');
               <th scope="row">{r.year}</th>
               <td class="c-pop"><span class="bar bar-proj" style={`--w:${(r.population / max).toFixed(3)}`} aria-hidden="true"></span><span class="n">{fmt(r.population)}</span></td>
               <td>{fmt(r.density)}</td>
-              <td>{r.fertility}</td>
-              <td>{r.medianAge}</td>
+              <td>{r.fertility.toFixed(2)}</td>
+              <td>{r.medianAge.toFixed(1)}</td>
               <td>{r.urbanPct == null ? '–' : `${r.urbanPct.toFixed(1)}%`}</td>
               {!noRank && <td>{r.rank}</td>}
             </tr>
