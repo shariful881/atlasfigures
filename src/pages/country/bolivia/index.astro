@@ -24,16 +24,16 @@ const resTop = s.reserves.reduce((a, b) => (b[1] > a[1] ? b : a));
 const g24 = valueIn(s.gdpGrowthPct, 2024)!;
 
 assertClaim(fromBottom(res) === 20 && res.year === 2025 && resTop[0] === 2014 && lowestSince(s.reserves, 2025) === 1993 && resTop[1] > 15e9, 'reserves 20th lowest, lowest since 1993; peak above $15 billion in 2014');
-assertClaim(fromBottom(gdpG) === 9 && gdpG.year === 2025 && g24 < 0 && valueIn(s.gdpGrowthPct, 2023)! > 0 && fromTop(infl) === 12 && highestSince(s.inflationPct, 2025) === 1991, 'growth 9th lowest, second year of contraction after growth in 2023; inflation 12th, highest since 1991');
+assertClaim(fromBottom(gdpG) === 6 && gdpG.year === 2025 && g24 < 0 && valueIn(s.gdpGrowthPct, 2023)! > 0 && fromTop(infl) === 13 && highestSince(s.inflationPct, 2025) === 1991, 'growth 6th lowest, second year of contraction after growth in 2023; inflation 13th, highest since 1991');
 assertClaim(fromTop(forestA) === 14 && Number(forest.value) > 50 && Number(forest.value) < 51 && fromBottom(dens) === 20, 'forest area 14th, just over half the land; density 20th lowest');
 assertClaim(fromTop(women) === 4 && Number(women.value) > 50 && fromTop(lfpF) === 11, 'women MPs 4th, a majority; women in work 11th');
-assertClaim(fromTop(edu) === 12 && fromTop(arPc) === 16 && fromTop(gini) === 21 && fromBottom(ws) === 18, 'education spending 12th; arable land per person 16th; Gini 21st; wind and solar 18th lowest');
+assertClaim(fromTop(edu) === 19 && fromTop(arPc) === 16 && fromTop(gini) === 21 && fromBottom(ws) === 18, 'education spending 19th; arable land per person 16th; Gini 21st; wind and solar 18th lowest');
 
 const title = `Bolivia in Figures ${Y}: Vanishing Reserves, Recession, Forests | AtlasFigures`;
 const description = `Bolivia's central bank held ${res.text} in reserves in ${res.year}, down from a 2014 peak of $${dec(resTop[1] / 1e9, 1)} billion. GDP shrank ${gdpG.text.replace('-', '')} and inflation hit ${infl.text}.`;
 
 const faq = [
-  { q: 'Is Bolivia a big spender on schools?', a: `By share of GDP, yes: public education spending was ${edu.text} in ${edu.year}, twelfth highest among ${edu.of} countries.` },
+  { q: 'Is Bolivia a big spender on schools?', a: `By share of GDP, yes: public education spending was ${edu.text} in ${edu.year}, nineteenth highest among ${edu.of} countries.` },
   { q: 'How much cropland is there per Bolivian?', a: `Each Bolivian has roughly ${arPc.text} ha of arable land to draw on (${arPc.year}), ${ordinal(fromTop(arPc))} most generous of ${arPc.of}.` },
   { q: 'How unequal is Bolivia?', a: `Bolivia scores ${gini.text} on the Gini scale (${gini.year}); twenty of ${gini.of} surveyed countries show wider income gaps.` },
   { q: 'Do wind and solar matter in Bolivia\'s electricity?', a: `Not much yet: ${ws.text} of generation in ${ws.year}, Ember reports, which leaves Bolivia ${ordinal(fromBottom(ws))} from the bottom of ${ws.of}.` },
@@ -66,7 +66,7 @@ const headline = `Bolivia in figures ${Y}: reserves drained, the economy contrac
   </div>
   <div class="story-block prose">
     <h2>Has Bolivia's economy started shrinking?</h2>
-    <p>Yes, two years running. Bolivian output contracted by {gdpG.text.replace('-', '')} during {gdpG.year}, following a {pct(-g24)} slide in 2024; only eight of {gdpG.of} economies fared worse that year. Consumer prices rose {infl.text}, the fastest Bolivian inflation since 1991 and twelfth highest of {infl.of}.</p>
+    <p>Yes, two years running. Bolivian output contracted by {gdpG.text.replace('-', '')} during {gdpG.year}, following a {pct(-g24)} slide in 2024; five economies out of {gdpG.of} fared worse that year. Consumer prices rose {infl.text}, the fastest Bolivian inflation since 1991 and thirteenth highest of {infl.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>Is half of Bolivia forest?</h2>

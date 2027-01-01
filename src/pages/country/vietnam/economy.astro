@@ -27,7 +27,7 @@ const ahead = s.gdpPerCapita.filter(([y, x]) => (valueIn(idn, y) ?? Infinity) < 
 const t100 = s.gdp.find(([, x]) => x >= 1e11)![0];
 const pInfl = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(B.gdpRank === 31 && s.gdp.every(([y, x]) => y === L || x < gdp), '31st, record dollar GDP');
+assertClaim(B.gdpRank === 32 && s.gdp.every(([y, x]) => y === L || x < gdp), '32nd, record dollar GDP');
 assertClaim(t100 === 2009 && gdp / v('gdp', 2009)! > 4.5 && gdp / v('gdp', 2009)! < 5.5, 'passed one hundred billion dollars in 2009, about five times bigger now');
 assertClaim(ahead.join() === `1987,${L}`, 'GDP per person above Indonesia for the first time since 1987');
 assertClaim(s.gdpGrowthPct[0][0] === 1985 && s.gdpGrowthPct.every(([, x]) => x > 0), 'no year of decline since 1985');

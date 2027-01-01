@@ -23,10 +23,10 @@ const lit = st('education', 'literacy'), debt = st('economy', 'extDebtPct'), ara
 const ht23 = valueIn(s.hiTechExportsPct, 2023)!;
 
 assertClaim(fromTop(gdpG) === 11 && gdpG.year === 2025 && highestSince(s.gdpGrowthPct, 2025) === 1990, 'growth 11th, fastest since 1990');
-assertClaim(fromTop(hitech) === 14 && hitech.year === 2024 && ht23 < 5 && Number(hitech.value) > 30, 'high-tech share 14th, above 30% in 2024 from under 5% in 2023');
+assertClaim(fromTop(hitech) === 18 && hitech.year === 2024 && ht23 < 5 && Number(hitech.value) > 30, 'high-tech share 18th, above 30% in 2024 from under 5% in 2023');
 assertClaim(fromTop(lfpF) === 10 && fromBottom(unemp) === 13, 'women in labour force 10th; unemployment 13th lowest');
 assertClaim(fromBottom(water) === 9 && fromBottom(san) === 9 && Number(water.value) < 20 && fromTop(pm) === 24, 'safely managed water 9th lowest, under a fifth; basic sanitation 9th lowest; PM2.5 24th');
-assertClaim(fromBottom(lit) === 11 && Number(lit.value) > 50 && Number(lit.value) < 52 && fromTop(debt) === 25 && fromTop(arable) === 24 && fromBottom(sec) === 16, 'literacy 11th lowest, just over half; external debt 25th; arable 24th; secondary enrolment 16th lowest');
+assertClaim(fromBottom(lit) === 11 && Number(lit.value) > 50 && Number(lit.value) < 52 && fromTop(debt) === 25 && fromTop(arable) === 24 && fromBottom(sec) === 18, 'literacy 11th lowest, just over half; external debt 25th; arable 24th; secondary enrolment 18th lowest');
 
 const title = `Benin in Figures ${Y}: Fastest Growth Since 1990, Clean Water | AtlasFigures`;
 const description = `Beninese output grew ${gdpG.text} during ${gdpG.year}, a pace unmatched there since 1990. Only ${water.text} of Beninese drink from a safely managed water source.`;

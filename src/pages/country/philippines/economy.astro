@@ -26,7 +26,7 @@ const remRank = rankBy('remittances', rem!.year).find((r) => r.iso3 === c.iso3)!
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const inflLowSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y));
 
-assertClaim(B.gdpRank === 32 && s.gdp.every(([y, x]) => y === L || x < gdp), '32nd, record dollar GDP');
+assertClaim(B.gdpRank === 33 && s.gdp.every(([y, x]) => y === L || x < gdp), '33rd, record dollar GDP');
 assertClaim(remRank === 4 && rem!.year === L && s.remittances.every(([y, x]) => y === L || x < rem!.value), 'fourth-largest remittance receiver, a record');
 assertClaim([2022, 2023, 2024, L].every((y) => v('remittances', y)! > v('remittances', y - 1)!), 'remittances up every year since 2021');
 assertClaim(remPct!.value > 8 && remPct!.value < 9, 'remittances about 8.5% of GDP');

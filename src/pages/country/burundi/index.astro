@@ -28,15 +28,15 @@ const younger = all.filter((c) => yr(c.iso3).medianAge < yr('BDI').medianAge).le
 assertClaim(fromBottom(gdpPc) === 1 && fromBottom(ppp) === 1 && fromBottom(gniPc) === 1, 'GDP per head, PPP and GNI per head all lowest');
 assertClaim(fromTop(agriJobs) === 1 && fromBottom(srvJobs) === 1 && fromBottom(indJobs) === 2 && Number(agriJobs.value) > 85, 'farm jobs highest above 85%; services lowest; industry second lowest');
 assertClaim(fromBottom(elec) === 5 && fromBottom(net) === 2 && fromBottom(co2pc) === 2 && Number(elec.value) > 20 && Number(elec.value) < 21, 'electricity 5th lowest, about a fifth; internet 2nd lowest; CO2 per head 2nd lowest');
-assertClaim(fromTop(infl) === 7 && infl.year === 2025 && highestSince(s.inflationPct, 2025) === 1979 && fromTop(pov) === 5 && Number(pov.value) > 74 && Number(pov.value) < 75, 'inflation 7th, highest since 1979; $3 poverty 5th, about three in four');
-assertClaim(moreTfr === 7 && younger === 7 && fromTop(sav) === 6 && fromBottom(res) === 3, 'seven places with higher fertility, seven younger; savings 6th; reserves 3rd lowest');
+assertClaim(fromTop(infl) === 8 && infl.year === 2025 && highestSince(s.inflationPct, 2025) === 1979 && fromTop(pov) === 5 && Number(pov.value) > 74 && Number(pov.value) < 75, 'inflation 8th, highest since 1979; $3 poverty 5th, about three in four');
+assertClaim(moreTfr === 7 && younger === 7 && fromTop(sav) === 4 && fromBottom(res) === 3, 'seven places with higher fertility, seven younger; savings 4th; reserves 3rd lowest');
 
 const title = `Burundi in Figures ${Y}: Lowest Incomes, Farm Jobs, Dark Homes | AtlasFigures`;
 const description = `At ${gdpPc.text} a head (${gdpPc.year}), Burundi's GDP is the smallest per person in World Bank data. ${agriJobs.text} of workers farm and ${elec.text} of people have electricity.`;
 
 const faq = [
   { q: 'Are Burundians among the youngest people anywhere?', a: `They are. The UN's ${Y} projection puts the median Burundian at ${age.text} years old, with only ${younger} countries or areas younger, and ${tfr.text} births per woman, a level just ${moreTfr} exceed.` },
-  { q: 'How much does Burundi save?', a: `Gross domestic savings were ${sav.text} of GDP in ${sav.year}, a ratio sixth highest of ${sav.of} economies.` },
+  { q: 'How much does Burundi save?', a: `Gross domestic savings were ${sav.text} of GDP in ${sav.year}, a ratio fourth highest of ${sav.of} economies.` },
   { q: 'How large are Burundi\'s foreign-exchange reserves?', a: `The latest figure is ${res.text} for ${res.year}; just two of ${res.of} economies held less.` },
   { q: 'Is extreme poverty the norm in Burundi?', a: `For around three in four, yes: ${pov.text} of Burundians fell under $3 a day when last surveyed (${pov.year}), a rate topped by only four of ${pov.of} countries.` },
 ];
@@ -76,6 +76,6 @@ const headline = `Burundi in figures ${Y}: the world's lowest income per person,
   </div>
   <div class="story-block prose">
     <h2>Did prices in Burundi rise sharply in {infl.year}?</h2>
-    <p>Yes: consumer inflation reached {infl.text}, seventh highest of {infl.of} economies and Burundi's steepest since 1979. The <a href={path('/country/burundi/population/')}>Burundi population page</a> follows births, deaths and the age structure.</p>
+    <p>Yes: consumer inflation reached {infl.text}, eighth highest of {infl.of} economies and Burundi's steepest since 1979. The <a href={path('/country/burundi/population/')}>Burundi population page</a> follows births, deaths and the age structure.</p>
   </div>
 </CountryHub>

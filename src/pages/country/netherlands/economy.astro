@@ -25,7 +25,7 @@ const u = (y: number) => v('unemploymentPct', y)!;
 const hi22 = Math.max(...s.inflationPct.filter(([y, x]) => y < 2022 && x > i(2022)).map(([y]) => y));
 const netRank = rankBy('internetPct', net!.year).find((r) => r.iso3 === c.iso3)!.rank;
 
-assertClaim(B.gdpRank === 18 && B.pcRank === 10 && s.gdp.every(([y, x]) => y === L || x < gdp), '18th by GDP, 10th per person, record GDP');
+assertClaim(B.gdpRank === 18 && B.pcRank === 15 && s.gdp.every(([y, x]) => y === L || x < gdp), '18th by GDP, 15th per person (fourteen ahead), record GDP');
 assertClaim(hi22 === 1975 && i(2022) > 9.95, '2022 inflation 10.0%, highest since 1975');
 assertClaim(infl.year === L && infl.value > 3 && infl.value < i(2024) && Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y)) === 2021, 'inflation above 3%, lowest since 2021');
 assertClaim(g(2023) < 0 && g(2024) > 0 && growth > g(2024) && Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x > growth).map(([y]) => y)) === 2022, '2023 contraction, recovery since; fastest since 2022');
@@ -33,10 +33,10 @@ assertClaim(unemp! < 4 && u(2024) < unemp! && u(2023) < u(2024), 'unemployment u
 assertClaim(net!.value > 96, 'internet use above 96%');
 
 const title = `Dutch Economy ${L}: GDP, Income per Head, Inflation | AtlasFigures`;
-const description = `With ${usd(gdp)} produced in ${L}, the Netherlands ranks 18th, and its ${usdWhole(perHead)} per person ranks 10th. Growth picked up to ${pct(growth)} after a 2023 dip, while inflation was ${pct(infl.value)}.`;
+const description = `With ${usd(gdp)} produced in ${L}, the Netherlands ranks 18th, and its ${usdWhole(perHead)} per person ranks ${ord(B.pcRank!)}. Growth picked up to ${pct(growth)} after a 2023 dip, while inflation was ${pct(infl.value)}.`;
 
 const faq = [
-  { q: 'How rich is the Netherlands per person?', a: `${usdWhole(perHead)} of output per head in ${L}; only nine economies had more. The PPP version: ${intDollars(ppp!)}.` },
+  { q: 'How rich is the Netherlands per person?', a: `${usdWhole(perHead)} of output per head in ${L}; fourteen economies had more. The PPP version: ${intDollars(ppp!)}.` },
   { q: 'Did the Dutch economy shrink in 2023?', a: `Slightly: real GDP fell ${pct(Math.abs(g(2023)))} that year, then grew ${pct(g(2024))} in 2024 and ${pct(growth)} in ${L}.` },
   { q: 'What was the peak of Dutch inflation?', a: `${pct(i(2022))}, reached in 2022 and unmatched since 1975. By ${L} it had eased to ${pct(infl.value)}.` },
   { q: 'Is unemployment rising in the Netherlands?', a: `A little, from a low base: ${pct(u(2023))} in 2023, ${pct(u(2024))} in 2024 and ${pct(unemp!)} in ${L} (ILO model).` },
@@ -44,7 +44,7 @@ const faq = [
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `The Netherlands' economy ${L}: tenth-richest per person, growth back after a 2023 dip`,
+  headline: `The Netherlands' economy ${L}: ${ord(B.pcRank!)}-richest per person, growth back after a 2023 dip`,
 });
 ---
 <Base

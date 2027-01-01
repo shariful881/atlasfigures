@@ -90,7 +90,7 @@ claim(s, 'unemployment lowest since 2001; inflation lowest since 2020, about hal
 # ---------- Philippines ----------
 s, c = 'philippines', 'PHL'; t = common(s, c, None)
 expect(t, s, {'g2024': p1(GR[c][2024]), 'g2022': p1(GR[c][2022]), 'g2021': p1(GR[c][2021]), 'g2020': p1(abs(GR[c][2020])), 'infl 2023': p1(INF[c][2023]), 'rem %': p1(REMP[c][L]), 'pc rank': ordn(rank(PC, c))})
-claim(s, '32nd, GDP record', rank(G, c) == 32 and max(G[c], key=G[c].get) == L)
+claim(s, '33rd, GDP record', rank(G, c) == 33 and max(G[c], key=G[c].get) == L)
 claim(s, 'remittances 4th after IND MEX FRA, record, up since 2021', order(REM, L)[:4] == ['IND', 'MEX', 'FRA', c] and max(REM[c], key=REM[c].get) == L and all(REM[c][y] > REM[c][y - 1] for y in range(2022, L + 1)))
 claim(s, 'growth slowest since 2020; 2020 worst since 1961', below_since(GR, c, L) == 2020 and min(GR[c], key=GR[c].get) == 2020 and min(GR[c]) == 1961)
 claim(s, 'inflation lowest since 2016', below_since(INF, c, L) == 2016)
@@ -112,8 +112,8 @@ claim(s, 'remittances 5th, record, >2x 2023', rank(REM, c) == 5 and max(REM[c], 
 # ---------- Vietnam ----------
 s, c = 'vietnam', 'VNM'; t = common(s, c, None)
 expect(t, s, {'IDN pc': whole(PC['IDN'][L]), 'g2024': p1(GR[c][2024]), 'g2022': p1(GR[c][2022]), 'g2020': p1(GR[c][2020]), 'g2021': p1(GR[c][2021]), 'infl peak': p1(INF[c][2008]),
-              'rem 2004': usd(REM[c][2004]), 'net': p1(NET[c][2024])})
-claim(s, '31st, record GDP', rank(G, c) == 31 and max(G[c], key=G[c].get) == L)
+              'rem 2004': usd(REM[c][2004]), 'net': p1(last(NET, c)[1]), 'net year': f"online in {last(NET, c)[0]}"})
+claim(s, '32nd, record GDP', rank(G, c) == 32 and max(G[c], key=G[c].get) == L)
 claim(s, 'no decline since 1985', min(GR[c]) == 1985 and not neg(c))
 claim(s, 'growth highest since 2022', above_since(GR, c, L) == 2022)
 claim(s, 'per person ahead of Indonesia only in 1987 and 2025', [y for y in PC[c] if y in PC['IDN'] and PC[c][y] > PC['IDN'][y]] == [1987, L])
