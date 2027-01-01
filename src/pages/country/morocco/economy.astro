@@ -35,15 +35,15 @@ const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 const remUp = s.remittances.filter(([y]) => y >= 2017 && y <= L).every(([y, x]) => x > v('remittances', y - 1)!);
 const gdpX = (gdp / v('gdp', 2000)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && mPos === 8 && B.gdpRank === 57, 'record GDP and per person; ninth in MENA; 57th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && mPos === 9 && B.gdpRank === 58, 'record GDP and per person; tenth in MENA; 58th');
 assertClaim(hiGrowSince === 2021 && growth > 4.5, 'growth fastest since 2021');
 assertClaim(lowInflSince === 2019 && infl.year === L && i(2022) > 6 && i(2023) > 6 && iMax[0] === 1974 && iMax[1] > 17, 'inflation lowest since 2019 after 6%+ in 2022-23; peak 1974');
 const hi22 = Math.max(...s.inflationPct.filter(([y, x]) => y < 2022 && x > i(2022)).map(([y]) => y));
 assertClaim(hi22 === 1991 && i(2023) < i(2022), '2022 inflation highest since 1991');
 assertClaim(worst[0] === 2020 && worst[1] < -7, '2020 deepest contraction on record');
 assertClaim(uMax[0] === 1995 && uMax[1] > 14 && unemp! < 9.1, 'unemployment peak 1995');
-assertClaim(isMax(s.remittances) && remUp && v('remittances', 2016)! < v('remittances', 2015)! && remRank === 16 && Number(remX) === 2.0 && remPct!.value > 7, 'record remittances, rising every year from 2017; 16th; doubled since 2015');
-assertClaim(Number(gdpX) === 4.2, 'GDP 4.2 times 2000');
+assertClaim(isMax(s.remittances) && remUp && v('remittances', 2016)! < v('remittances', 2015)! && remRank === 17 && Number(remX) === 2.0 && remPct!.value > 7, 'record remittances, rising every year from 2017; 17th; doubled since 2015');
+assertClaim(Number(gdpX) === 4.3, 'GDP 4.3 times 2000');
 
 const title = `Morocco Economy ${L}: ${usd(gdp)} GDP, Inflation Down to ${pct(infl.value)} | AtlasFigures`;
 const description = `Morocco\'s ${pct(growth)} growth in ${L} beat every year since 2021, and inflation eased to ${pct(infl.value)}. Money from Moroccans abroad reached a record ${usd(rem!.value)}, ${pct(remPct!.value)} of GDP.`;

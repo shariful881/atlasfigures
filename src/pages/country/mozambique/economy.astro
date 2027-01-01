@@ -31,8 +31,8 @@ const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const best = s.gdpGrowthPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 
 assertClaim(growth < 0 && prevNeg === 2020 && run, 'shrank in 2025, first since 2020; grew every year 1993-2019');
-assertClaim(gPeak[0] === L - 1 && gdp < gPeak[1] && pPeak[0] === 2014 && B.e.incomeGroup === 'Low income', 'GDP peak 2024; per head peak 2014; low income');
-assertClaim(B.pcRank === 183 && pcBelow === 3, 'fourth-lowest GDP per person');
+assertClaim(gPeak[0] === L && v('gdp', L - 1)! < gdp && pPeak[0] === 2014 && B.e.incomeGroup === 'Low income', 'dollar GDP record in 2025, up from 2024; per head peak 2014; low income');
+assertClaim(B.pcRank === 195 && pcBelow === 3, 'fourth-lowest GDP per person');
 assertClaim(iMax[0] === 2016 && iMax[1] > 17 && s.inflationPct[0][0] === 2005 && i(2022) > 10, 'inflation peak 2016 in series from 2005; 10% in 2022');
 assertClaim(best[0] === 1987 && s.gdp[0][0] === 1991 && net!.value < 21, 'best growth 1987; GDP dollars from 1991; about one in five online');
 
@@ -40,7 +40,7 @@ const title = `Mozambique Economy ${L}: First Contraction Since 2020 | AtlasFigu
 const description = `Real output in Mozambique dipped ${pct(Math.abs(growth))} in ${L}, the first fall since 2020, leaving output at ${usd(gdp)}. Income per person is just ${usdWhole(perHead)}: among the four lowest.`;
 
 const faq = [
-  { q: `Was ${L} a recession year for Mozambique?`, a: `Slightly: real output fell ${pct(Math.abs(growth))}, only the second decline since 1993 (the other was 2020), and dollar GDP edged down to ${usd(gdp)} from the previous year\'s record.` },
+  { q: `Was ${L} a recession year for Mozambique?`, a: `Slightly: real output fell ${pct(Math.abs(growth))}, only the second decline since 1993 (the other was 2020), while current-dollar GDP still climbed past every earlier year, reaching ${usd(gdp)} (${L - 1}: ${usd(v('gdp', L - 1)!)}).` },
   { q: 'Is Mozambique one of the poorest countries?', a: `Measured by output per head, it is: ${usdWhole(perHead)} in ${L}, ${ord(B.pcRank!)} of ${rankBy('gdpPerCapita', L).length} economies. The World Bank classes it as low income.` },
   { q: 'Is Mozambican inflation under control?', a: `${pct(infl.value)} in ${L}. Records begin in 2005; the worst year so far was 2016 (${pct(iMax[1])}), and 2022 came to ${pct(i(2022))}.` },
   { q: 'What share of Mozambicans are online?', a: `About one in five — ${pct(net!.value)} of the population in ${net!.year}, according to the ITU.` },
@@ -79,7 +79,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Why is Mozambique's {L} result unusual?</h2>
-          <p>Because the economy contracted. Real GDP fell {pct(Math.abs(growth))}, only the second negative year since 1993; before 2020, Mozambique had grown in every year from 1993 to 2019. Output in dollars was {usd(gdp)}, a little below {L - 1}'s record {usd(gPeak[1])}.</p>
+          <p>Because the economy contracted. Real GDP fell {pct(Math.abs(growth))}, only the second negative year since 1993; before 2020, Mozambique had grown in every year from 1993 to 2019. Counted in current dollars, though, output kept inching higher: {usd(gdp)}, a new peak, against {usd(v('gdp', L - 1)!)} for {L - 1}.</p>
         </div>
         <LineChart
           title={`Year-by-year change in Mozambique's output, ${s.gdpGrowthPct[0][0]}–${L}`}

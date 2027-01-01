@@ -30,7 +30,7 @@ const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < 
 
 assertClaim(g(2024) < 0 && growth > 0 && growth < 1, 'contraction in 2024, under 1% growth in 2025');
 assertClaim(hiUSince === 2016 && uMin[0] === 2022 && unemp! > 5, 'unemployment highest since 2016, from 2022 low');
-assertClaim(isMax(s.gdp) && pcPeak[0] === 2021 && perHead < pcPeak[1] && B.pcRank === 23, 'record GDP; per person below 2021; 23rd');
+assertClaim(isMax(s.gdp) && pcPeak[0] === 2021 && perHead < pcPeak[1] && B.pcRank === 28, 'record GDP; per person below 2021; 28th');
 assertClaim(infl.year === L && lowInflSince === 2020 && i(2022) > 7, 'inflation lowest since 2020');
 assertClaim(rem!.year === 2022, 'remittances end 2022');
 

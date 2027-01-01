@@ -32,7 +32,7 @@ const remDrop = Math.round((1 - rem!.value / remPeak[1]) * 100);
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 94 && gdp > 5e10, 'record GDP above $50bn; 94th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 95 && gdp > 5e10, 'record GDP above $50bn; 95th');
 assertClaim(onlyNeg.join() === '2020' && avg > 7.1 && avg < 7.2 && growth > 5.3 && g(L - 1) > 5.9, 'only 2020 negative since 1995; average 7.2% since 2000');
 assertClaim(g(2018) > growth && g(2019) > growth, 'below pre-2020 pace');
 assertClaim(uPos === 2 && uAsc[0].iso3 === 'QAT' && unemp! < 0.3, 'second-lowest unemployment after Qatar');

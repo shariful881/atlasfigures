@@ -32,7 +32,7 @@ const lastNeg = Math.max(...s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) =>
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 const remX = Math.round(rem!.value / v('remittances', 2020)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 6 && ssa[sPos - 1].iso3 === 'GHA' && B.gdpRank === 76 && gdp < 1e11 && gdp > 99.5e9, 'record GDP just under $100bn; 7th in SSA after Ghana; 76th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 6 && ssa[sPos - 1].iso3 === 'GHA' && B.gdpRank === 77 && gdp < 1e11 && gdp > 99.5e9, 'record GDP just under $100bn; 7th in SSA after Ghana; 77th');
 assertClaim(sixPlus && Math.abs(growth - 6.5) < 0.01, 'growth at least 6% every year since 2021');
 assertClaim(lowInflSince === 1990 && infl.value < 0.2, 'inflation lowest since 1990');
 assertClaim(worst[0] === 1980 && worst[1] < -10.9 && lastNeg === 2011, 'worst 1980; last contraction 2011');

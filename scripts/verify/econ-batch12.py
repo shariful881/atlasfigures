@@ -87,31 +87,32 @@ s, c = 'morocco', 'MAR'; t = common(s, c, None)
 # ---------- Uzbekistan ----------
 s, c = 'uzbekistan', 'UZB'; t = common(s, c, None)
 expect(t, s, {'jump': f"{round((G[c][L] / G[c][L - 1] - 1) * 100)}%", 'rem': usd(REM[c][L]), 'rem%': p1(REMP[c][L]), 'rem x': f"{REM[c][L] / REM[c][2015]:.1f}-fold",
-              'infl2024': p1(INF[c][2024]), 'infl2018': p1(INF[c][2018]), 'g2024': p1(GR[c][2024]), 'g1992': f"{GR[c][1992]:.1f}%", 'x2000': f"roughly {round(G[c][L] / G[c][2000])} times", 'rem rank': ordn(rank(REM, c))})
-claim(s, 'record GDP/per head; 60th; second in Central Asia; under half of KAZ', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 60 and sorted(['KAZ', 'UZB', 'TKM', 'KGZ', 'TJK'], key=lambda k: -G[k][L])[:2] == ['KAZ', 'UZB'] and G[c][L] < G['KAZ'][L] / 2)
+              'infl2024': p1(INF[c][2024]), 'infl2018': p1(INF[c][2018]), 'g2024': p1(GR[c][2024]), 'g1992': f"{GR[c][1992]:.1f}%", 'x2000': f"roughly {round(G[c][L] / G[c][2000])} times", 'rem rank': ordn(rank(REM, c)), 'eighth': 'more than an eighth of GDP', 'half KAZ': 'a little over half of Kazakhstan'})
+claim(s, 'record GDP/per head; 59th; second in Central Asia; a little over half of KAZ', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 59 and sorted(['KAZ', 'UZB', 'TKM', 'KGZ', 'TJK'], key=lambda k: -G[k][L])[:2] == ['KAZ', 'UZB'] and G['KAZ'][L] / 2 < G[c][L] < 0.6 * G['KAZ'][L])
 claim(s, 'growth fastest since 2021, >6% since 2021; inflation lowest since 2016, series from 2011, peak 2018', above_since(GR, c, L) == 2021 and all(GR[c][y] > 6 for y in range(2021, L + 1)) and below_since(INF, c, L) == 2016 and min(INF[c]) == 2011 and peak(INF, c) == 2018)
-claim(s, 'record remittances, 12th, over a seventh of GDP; worst 1992; GDP from 1987; shrank 1991-95', peak(REM, c) == L and rank(REM, c) == 12 and REMP[c][L] > 100 / 7 and peak_low(GR, c) == 1992 and min(G[c]) == 1987 and all(GR[c][y] < 0 for y in range(1991, 1996)))
+claim(s, 'record remittances, 12th, over an eighth of GDP, over four times 2015; worst 1992; GDP from 1987; shrank 1991-95', peak(REM, c) == L and rank(REM, c) == 12 and REMP[c][L] > 100 / 8 and REM[c][L] > 4 * REM[c][2015] and peak_low(GR, c) == 1992 and min(G[c]) == 1987 and all(GR[c][y] < 0 for y in range(1991, 1996)))
 
 # ---------- Mozambique ----------
 s, c = 'mozambique', 'MOZ'; t = common(s, c, None)
-expect(t, s, {'peak24': usd(G[c][2024]), 'pc2014': whole(PC[c][2014]), 'infl2016': p1(INF[c][2016]), 'infl2022': p1(INF[c][2022]), 'best': p1(GR[c][1987]),
+expect(t, s, {'gdp2024': usd(G[c][2024]), 'record': f'output kept inching higher: {usd(G[c][L])}, a new peak', 'faq record': f'still climbed past every earlier year, reaching {usd(G[c][L])}', 'pc2014': whole(PC[c][2014]), 'infl2016': p1(INF[c][2016]), 'infl2022': p1(INF[c][2022]), 'best': p1(GR[c][1987]),
               'pc rank': f"{ordn(rank(PC, c))} of {len([k for k in PC if k in econ and L in PC[k]])}", 'starts': 'remittances from 1980'})
 claim(s, 'shrank 2025, only 2020 since 1993; grew 1993-2019', GR[c][L] < 0 and [y for y in GR[c] if 1993 <= y < L and GR[c][y] < 0] == [2020] and min(GR[c]) == 1981)
-claim(s, 'GDP peak 2024, per head 2014; low income; 4th lowest per head; best 1987; inflation 2005, peak 2016', peak(G, c) == 2024 and peak(PC, c) == 2014 and econ[c]['IncomeGroup'] == 'Low income' and rank(PC, c) == len([k for k in PC if k in econ and L in PC[k]]) - 3 and peak(GR, c) == 1987 and min(INF[c]) == 2005 and peak(INF, c) == 2016 and min(G[c]) == 1991 and min(REM[c]) == 1980)
+claim(s, 'dollar GDP record 2025, above 2024; per head peak 2014; low income; 4th lowest per head (195th); best 1987; inflation 2005, peak 2016', peak(G, c) == L and G[c][L - 1] < G[c][L] and rank(PC, c) == 195 and peak(PC, c) == 2014 and econ[c]['IncomeGroup'] == 'Low income' and rank(PC, c) == len([k for k in PC if k in econ and L in PC[k]]) - 3 and peak(GR, c) == 1987 and min(INF[c]) == 2005 and peak(INF, c) == 2016 and min(G[c]) == 1991 and min(REM[c]) == 1980)
 
 # ---------- Madagascar ----------
 s, c = 'madagascar', 'MDG'; t = common(s, c, None)
 nN = len([k for k in NET if k in econ and 2024 in NET[k]])
 expect(t, s, {'g2024': p1(GR[c][2024]), 'g2002': p1(abs(GR[c][2002])), 'g2009': p1(abs(GR[c][2009])), 'g2020': p1(abs(GR[c][2020])), 'infl1995': p1(INF[c][1995]), 'infl2024': p1(INF[c][2024]),
               'rem jump': f"{round((REM[c][L] / REM[c][L - 1] - 1) * 100)}%", 'rem': usd(REM[c][L]), 'net': f"{ordn(rank(NET, c, 2024))} of {nN}", 'x2000': f"{G[c][L] / G[c][2000]:.1f} times"})
-claim(s, 'record GDP and per head; third-lowest per head; low income', peak(G, c) == L and peak(PC, c) == L and rank(PC, c) == len([k for k in PC if k in econ and L in PC[k]]) - 2 and econ[c]['IncomeGroup'] == 'Low income')
+claim(s, 'record GDP and per head; second-lowest per head, above only Burundi; low income', peak(G, c) == L and peak(PC, c) == L and rank(PC, c) == len([k for k in PC if k in econ and L in PC[k]]) - 1 and order(PC, L)[-1] == 'BDI' and econ[c]['IncomeGroup'] == 'Low income')
+expect(t, s, {'Burundi': 'only Burundi sat further down the list', 'one below': 'with just one economy, Burundi, below it'})
 claim(s, 'slowest growth since 2020; 3-5% since 2021; worst 2002; inflation peak 1995; record remittances', below_since(GR, c, L) == 2020 and all(3 <= GR[c][y] < 5 for y in range(2021, L + 1)) and peak_low(GR, c) == 2002 and peak(INF, c) == 1995 and peak(REM, c) == L)
 
 # ---------- Côte d'Ivoire ----------
 s, c = 'cote-divoire', 'CIV'; t = common(s, c, None)
 expect(t, s, {'g2011': p1(abs(GR[c][2011])), 'g1980': p1(abs(GR[c][1980])), 'infl2022': p1(INF[c][2022]), 'infl2024': p1(INF[c][2024]), 'rem': usd(REM[c][2024]),
               'rem x': f"roughly {round(REM[c][2024] / REM[c][2020])}-fold", 'x2000': f"roughly {round(G[c][L] / G[c][2000])}-fold", 'gs': ', '.join(p1(GR[c][y]) for y in range(2021, 2025))})
-claim(s, 'record GDP under 100bn; 7th SSA after Ghana; 76th', peak(G, c) == L and peak(PC, c) == L and 99.5e9 < G[c][L] < 1e11 and order(G, L, SSA)[5:7] == ['GHA', 'CIV'] and rank(G, c) == 76)
+claim(s, 'record GDP under 100bn; 7th SSA after Ghana; 77th', peak(G, c) == L and peak(PC, c) == L and 99.5e9 < G[c][L] < 1e11 and order(G, L, SSA)[5:7] == ['GHA', 'CIV'] and rank(G, c) == 77)
 claim(s, '>=6% growth 2021-25; last contraction 2011; worst 1980; inflation lowest since 1990 (negative)', all(GR[c][y] >= 6 for y in range(2021, L + 1)) and max(y for y in GR[c] if GR[c][y] < 0) == 2011 and peak_low(GR, c) == 1980 and below_since(INF, c, L) == 1990 and INF[c][1990] < 0)
 claim(s, 'remittances end 2024 at record', max(REM[c]) == 2024 and peak(REM, c) == 2024)
 
@@ -119,7 +120,7 @@ claim(s, 'remittances end 2024 at record', max(REM[c]) == 2024 and peak(REM, c) 
 s, c = 'cameroon', 'CMR'; t = common(s, c, None)
 expect(t, s, {'g1988': p1(abs(GR[c][1988])), 'g1993': p1(abs(GR[c][1993])), 'infl1994': p1(INF[c][1994]), 'infl2023': p1(INF[c][2023]), 'infl2024': p1(INF[c][2024]),
               'band': f"between {p1(min(GR[c][y] for y in range(2021, L + 1)))} and {p1(max(GR[c][y] for y in range(2021, L + 1)))}", 'rem': usd(REM[c][2024]), 'x2000': f"{G[c][L] / G[c][2000]:.1f} times"})
-claim(s, 'record GDP and per head; 12th SSA; 91st; lower middle income', peak(G, c) == L and peak(PC, c) == L and order(G, L, SSA).index(c) == 11 and rank(G, c) == 91 and econ[c]['IncomeGroup'] == 'Lower middle income')
+claim(s, 'record GDP and per head; 12th SSA; 92nd; lower middle income', peak(G, c) == L and peak(PC, c) == L and order(G, L, SSA).index(c) == 11 and rank(G, c) == 92 and econ[c]['IncomeGroup'] == 'Lower middle income')
 claim(s, 'contracted 1987-93 only those 7 in a row; recovery 1994; inflation peak 1994, 2023 highest since 1995, now lowest since 2021', all(GR[c][y] < 0 for y in range(1987, 1994)) and GR[c][1986] > 0 and GR[c][1994] > 0 and peak(INF, c) == 1994 and above_since(INF, c, 2023) == 1995 and below_since(INF, c, L) == 2021)
 
 print(f'{ok} checks matched the original World Bank files.')

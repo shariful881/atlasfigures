@@ -31,7 +31,7 @@ const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < 
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const drop = Math.round((1 - gdp / peak[1]) * 100);
 
-assertClaim(B.pcRank === 6 && pcTop.slice(0, 5).map((r) => r.iso3).join() === 'LUX,IRL,CHE,SGP,ISL', 'sixth per person');
+assertClaim(B.pcRank === 9 && pcTop.slice(0, 8).map((r) => r.iso3).join() === 'MCO,LUX,BMU,IRL,CHE,CYM,SGP,ISL', 'ninth per person');
 assertClaim(peak[0] === 2022 && pcPeak[0] === 2022 && drop >= 13 && drop <= 15, 'dollar GDP about 14% below 2022');
 assertClaim(negs.join() === '1988,2009,2020', 'three declines since 1961');
 assertClaim(hiUSince === 2016 && [2022, 2023, 2024, L].every((y, k, a) => k === 0 || u(y) > u(a[k - 1])), 'unemployment up three years, highest since 2016');
@@ -39,11 +39,11 @@ assertClaim(infl.year === L && lowInflSince === 2020 && i(2022) > 5 && iMax[0] =
 assertClaim([2023, 2024, L].every((y) => g(y) > 0) && negs.every((y) => g(y) > -2), 'real growth positive since 2023; each decline under 2%');
 assertClaim(net!.value >= 99 && ppp! > 100000, 'nearly everyone online; PPP above 100k');
 
-const title = `Norway Economy ${L}: Sixth-Richest per Person | AtlasFigures`;
-const description = `At ${usdWhole(perHead)} per resident in ${L}, Norway ranks sixth in the world, yet total output, ${usd(gdp)}, is ${drop}% below its 2022 high in dollars. Unemployment rose to ${pct(unemp!)}.`;
+const title = `Norway Economy ${L}: Ninth-Richest per Person | AtlasFigures`;
+const description = `At ${usdWhole(perHead)} per resident in ${L}, Norway ranks ninth in the world, yet total output, ${usd(gdp)}, is ${drop}% below its 2022 high in dollars. Unemployment rose to ${pct(unemp!)}.`;
 
 const faq = [
-  { q: 'Is Norway one of the richest countries per person?', a: `Yes — ${usdWhole(perHead)} per inhabitant in ${L}, sixth of all economies, behind Luxembourg, Ireland, Switzerland, Singapore and Iceland. At purchasing power parity it tops ${intDollars(ppp!)}.` },
+  { q: 'Is Norway one of the richest countries per person?', a: `Yes — ${usdWhole(perHead)} per inhabitant in ${L}, ninth of all economies, behind Monaco, Luxembourg, Bermuda, Ireland, Switzerland, the Cayman Islands, Singapore and Iceland. At purchasing power parity it tops ${intDollars(ppp!)}.` },
   { q: 'Why is Norway\'s GDP lower than in 2022?', a: `Measured in dollars, ${L}\'s ${usd(gdp)} trails the 2022 high of ${usd(peak[1])}. Real output kept growing, so the drop comes from prices and the krone-dollar exchange rate rather than lower production.` },
   { q: 'Are more Norwegians out of work?', a: `Yes: ${pct(u(2022))} in 2022, then ${pct(u(2023))}, ${pct(u(2024))} and ${pct(unemp!)} in ${L} — the highest ILO-modelled rate since 2016.` },
   { q: 'When has Norwegian output fallen?', a: `In 1988, 2009 and 2020 — each time by less than 2% — and in no other year since 1961.` },
@@ -51,7 +51,7 @@ const faq = [
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Norway's economy ${L}: sixth-highest income per person, a smaller dollar total than 2022 and rising unemployment`,
+  headline: `Norway's economy ${L}: ninth-highest income per person, a smaller dollar total than 2022 and rising unemployment`,
 });
 ---
 <Base
@@ -64,7 +64,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Norway's economy: rich per person, smaller in dollars</h1>
         <p class="answer">
-          Output per Norwegian, <strong>{usdWhole(perHead)}</strong> in {L}, is the sixth-highest anywhere. Total output of <strong>{usd(gdp)}</strong> is below its 2022 peak in dollars, and unemployment rose to {pct(unemp!)}.
+          Output per Norwegian, <strong>{usdWhole(perHead)}</strong> in {L}, is the ninth-highest anywhere. Total output of <strong>{usd(gdp)}</strong> is below its 2022 peak in dollars, and unemployment rose to {pct(unemp!)}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Norway economy, ${L}`} cards={B.cards} />
@@ -82,7 +82,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Where does Norway rank for income per person?</h2>
-          <p>Sixth. Norway produced {usdWhole(perHead)} for every resident in {L}, behind Luxembourg, Ireland, Switzerland, Singapore and Iceland; measured at purchasing power parity it exceeds {intDollars(ppp!)}.</p>
+          <p>Ninth. Norway produced {usdWhole(perHead)} for every resident in {L}, behind Monaco, Luxembourg, Bermuda, Ireland, Switzerland, the Cayman Islands, Singapore and Iceland; measured at purchasing power parity it exceeds {intDollars(ppp!)}.</p>
         </div>
         <LineChart
           title={`Norwegian GDP per head, 1960–${L}`}
