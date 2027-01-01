@@ -57,7 +57,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>The Dutch economy: rich per head, growing again</h1>
         <p class="answer">
-          In {L} the Netherlands generated <strong>{usd(gdp)}</strong>: <strong>{usdWhole(perHead)}</strong> for every resident, 10th in the world. Growth recovered to {pct(growth)} after a small contraction in 2023.
+          In {L} the Netherlands generated <strong>{usd(gdp)}</strong>: <strong>{usdWhole(perHead)}</strong> for every resident, {ord(B.pcRank!)} in the world. Growth recovered to {pct(growth)} after a small contraction in 2023.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Netherlands economy, ${L}`} cards={B.cards} />

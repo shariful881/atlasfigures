@@ -92,7 +92,7 @@ wa = PC['WLD'][L]
 above = [c for c, v in R if v > wa]
 below_pop = sum(pop.get(c, 0) for c, v in R if v < wa); all_pop = sum(pop.get(c, 0) for c, _ in R)
 for k, v in {'Monaco': whole(R[0][1]), 'Luxembourg': whole(R[1][1]), 'Bermuda': whole(R[2][1]), 'Burundi': whole(R[-1][1]), 'Madagascar': whole(R[-2][1]), 'Malawi': whole(R[-3][1]),
-             'world average': whole(wa), 'above average': f"only {len(above)} of the {N}", 'gap times': f"{round(R[0][1]/R[-1][1])} times", 'share of people below': p1(below_pop / all_pop * 100),
+             'world average': whole(wa), 'above average': f"only {len(above)} of the {N}", 'gap times': f"{round(R[0][1]/R[-1][1]):,} times", 'share of people below': p1(below_pop / all_pop * 100),
              'US': f"{ordn(rk['USA'])} overall at {whole(PC['USA'][L])}", 'China 2025': whole(PC['CHN'][L]), 'China 2000': whole(PC['CHN'][2000]), 'Singapore PPP': f"Int${round(P[0][1]):,}",
              'Bangladesh ranks': f"from {ordn(rk['BGD'])} at market exchange rates to {ordn(prk['BGD'])} at PPP", 'India ranks': f"India ranks {ordn(rk['IND'])} in US dollars and {ordn(prk['IND'])} at PPP"}.items():
     expect(text, k, v)

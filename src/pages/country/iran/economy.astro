@@ -38,7 +38,7 @@ assertClaim(perHead < 0.62 * pcPeak[1] && perHead > 0.57 * pcPeak[1], 'per perso
 assertClaim(rem!.year === 2004, 'remittance data end in 2004');
 
 const title = `Iran Economy ${L}: Inflation Second Only to Venezuela | AtlasFigures`;
-const description = `Only Venezuela saw faster price rises in ${L} than Iran, at ${pct(infl.value)}, and real GDP shrank ${pct(Math.abs(growth))}. In dollars the economy, at ${usd(gdp)}, is nearly a third smaller than in 2012.`;
+const description = `Only Venezuela saw faster price rises in ${L} than Iran (${pct(infl.value)}); real GDP shrank ${pct(Math.abs(growth))}. At ${usd(gdp)}, Iranian output in dollars sits nearly a third below 2012.`;
 
 const faq = [
   { q: 'Which country has the worst inflation, and is it Iran?', a: `On ${L} World Bank figures, Venezuela (${pct(inflTop[0].value)}); Iran came second at ${pct(infl.value)}, ahead of Turkey (${pct(inflTop[2].value)}). For seven years in a row, 2019 to ${L}, the Iranian rate has stayed over 30%.` },

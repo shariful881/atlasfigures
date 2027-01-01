@@ -77,7 +77,7 @@ const regions = [...new Set(ranked.map((r) => r.region))].sort();
 const faq = [
   { q: 'Which country exports the most?', a: `China, whose sales abroad totalled ${bn(ranked[0].value)} in ${L}. Germany, at ${bn(ranked[1].value)}, is second, with Britain third at ${bn(ranked[2].value)}. US exports for ${L} are not yet published; it exported ${bn(ex('USA', L - 1)!)} in ${L - 1}.` },
   { q: 'How much does the world export in a year?', a: `About ${bn(world)} in ${L} on the World Bank\'s total, which fills gaps for economies without data. That equals ${pct(worldShare)} of world GDP, against ${pct(share1970)} in 1970.` },
-  { q: 'Which countries depend most on exports?', a: `Measured against GDP, Luxembourg (${pct(byShare[0].value)}), Hong Kong SAR (China) (${pct(byShare[1].value)}) and Singapore (${pct(byShare[2].value)}). Shares above 100% are possible because exports are counted at full value while GDP counts only value added.` },
+  { q: 'Which countries depend most on exports?', a: `Measured against GDP, Hong Kong SAR (China) (${pct(byShare[0].value)}), Luxembourg (${pct(byShare[1].value)}) and Singapore (${pct(byShare[2].value)}). Shares above 100% are possible because exports are counted at full value while GDP counts only value added.` },
   { q: 'How much does Bangladesh export?', a: `Its ${L} exports came to ${bn(ex('BGD')!)}, ${ord(byIso('BGD').rank)} in the ranking and ${pct(exP('BGD')!)} of GDP; three years earlier, in 2022, they were ${bn(ex('BGD', 2022)!)}.` },
   { q: `Where are the United States and Japan in the ${L} exports list?`, a: `Not in it yet: the World Bank file has no ${L} export figure for either, as both latest figures are for ${L - 1}. Qatar\'s newest is for 2022, and Nigeria\'s series holds only a 1960 value. We rank one year only rather than mixing years.` },
 ];
@@ -157,7 +157,7 @@ const schema = [
 
       <div class="story-block prose">
         <h2>How much of the world economy is trade?</h2>
-        <p>Exports were worth {pct(worldShare)} of world GDP in {L}, more than double the {pct(share1970)} of 1970. The share is far higher in small, open economies: Luxembourg's exports equal {pct(byShare[0].value)} of its GDP, while in China, the biggest exporter, the figure is {pct(exP('CHN')!)}.</p>
+        <p>Exports were worth {pct(worldShare)} of world GDP in {L}, more than double the {pct(share1970)} of 1970. The share is far higher in small, open economies: Hong Kong's exports equal {pct(byShare[0].value)} of its GDP, while in China, the biggest exporter, the figure is {pct(exP('CHN')!)}.</p>
       </div>
       <LineChart
         title={`World exports as a share of GDP, ${wYears[0][0]}–${L}`}

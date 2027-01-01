@@ -52,10 +52,10 @@ const headline = `Iran statistics ${Y}: inflation, energy, emissions, women's wo
     { href: '/country/', label: 'All countries and areas' },
   ]}
 >
-  <Fragment slot="answer">By UN projection, {Y} finds <strong>{people(Number(pop.value))}</strong> people in Iran. In {infl.year} consumer prices climbed <strong>{infl.text}</strong>, sixth fastest anywhere, while real GDP fell {growth.text.replace('-', '')}; fossil fuels generate nearly all of its power.</Fragment>
+  <Fragment slot="answer">By UN projection, {Y} finds <strong>{people(Number(pop.value))}</strong> people in Iran. In {infl.year} consumer prices climbed <strong>{infl.text}</strong>, sixth fastest when each country's newest figure is compared, while real GDP fell {growth.text.replace('-', '')}; fossil fuels generate nearly all of its power.</Fragment>
   <div class="story-block prose">
     <h2>How bad is inflation in Iran?</h2>
-    <p>Severe. At {infl.text} in {infl.year}, Iranian inflation ranked {ordinal(fromTop(infl))} of {infl.of}, and the economy contracted by {growth.text.replace('-', '')}; just eight economies did worse. The <a href={path('/country/iran/economy/')}>Iran economy page</a> has the yearly series.</p>
+    <p>Severe. At {infl.text} in {infl.year}, Iranian inflation ranked {ordinal(fromTop(infl))} of {infl.of} latest national readings, and the economy contracted by {growth.text.replace('-', '')}; on their own latest figures, just eight economies did worse. The <a href={path('/country/iran/economy/')}>Iran economy page</a> has the yearly series.</p>
   </div>
   <div class="story-block prose">
     <h2>Does Iran generate any renewable power?</h2>

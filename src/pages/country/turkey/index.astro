@@ -24,7 +24,7 @@ assertClaim(Number(lfpF.value) < 40, 'fewer than two in five women in the labour
 assertClaim(Number(netMig.value) < 0 && fromTop(lfpF) > 155, 'net emigration this year; women\'s participation outside the top 155');
 
 const title = `Turkey Data ${Y}: Inflation, Migrants, Air Travel, Universities | AtlasFigures`;
-const description = `Inflation in Turkey hit ${infl.text} in ${infl.year}, sixth fastest anywhere. It hosts ${people(Number(mig.value))} people born abroad, its airlines fly the fifth most passengers, and university enrolment tops 100%.`;
+const description = `Inflation in Turkey hit ${infl.text} in ${infl.year}, the ${ordinal(fromTop(infl))} highest of all countries' latest readings. It hosts ${people(Number(mig.value))} people born abroad, its airlines fly the fifth most passengers, and university enrolment tops 100%.`;
 
 const faq = [
   { q: 'How many lira to a dollar?', a: `${fx.text} Turkish lira, the ${fx.year} average of the official rate per World Bank data.` },

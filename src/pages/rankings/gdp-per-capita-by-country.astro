@@ -85,7 +85,7 @@ const wYears = W.filter(([y]) => y >= 1960 && y <= L);
 
 const faq = [
   { q: 'Which country has the highest GDP per capita?', a: `Monaco, at ${usdWhole(first.value)} per person in ${L}. Luxembourg (${usdWhole(ranked[1].value)}) and Bermuda (${usdWhole(ranked[2].value)}) come next.` },
-  { q: 'Which country has the lowest GDP per capita?', a: `Burundi, at ${usdWhole(last.value)} per person in ${L}, about ${Math.round(first.value / last.value)} times less than Monaco.` },
+  { q: 'Which country has the lowest GDP per capita?', a: `Burundi, at ${usdWhole(last.value)} per person in ${L}, while Monaco's figure is about ${Math.round(first.value / last.value).toLocaleString('en-US')} times larger.` },
   { q: 'What is the world average GDP per capita?', a: `${usdWhole(worldAvg)} in ${L}. Only ${above.length} of the ${N} economies ranked are above it, and they are home to less than a fifth of the people in those economies.` },
   { q: 'What does GDP per capita PPP mean?', a: `It divides GDP by population after adjusting for what money buys in each country (purchasing power parity), in international dollars. On that basis Singapore leads at ${intDollars(ppp[0].value)}.` },
   { q: 'What is the GDP per capita of Bangladesh?', a: `${usdWhole(byIso('BGD').value)} in ${L}, ${ord(byIso('BGD').rank)} of ${N}; at purchasing power parity it ranks ${ord(pppRank('BGD')!)}.` },
@@ -169,7 +169,7 @@ const schema = [
 
       <div class="story-block prose">
         <h2>Which countries are the poorest by GDP per capita?</h2>
-        <p>Burundi, at {usdWhole(last.value)} a person, is last, after Madagascar ({usdWhole(ranked[N - 2].value)}) and Malawi ({usdWhole(ranked[N - 3].value)}). Output per person in Monaco is about {Math.round(first.value / last.value)} times Burundi's. Most of the bottom twenty are in Sub-Saharan Africa.</p>
+        <p>Burundi, at {usdWhole(last.value)} a person, is last, after Madagascar ({usdWhole(ranked[N - 2].value)}) and Malawi ({usdWhole(ranked[N - 3].value)}). Output per person in Monaco is about {Math.round(first.value / last.value).toLocaleString('en-US')} times Burundi's. Most of the bottom twenty are in Sub-Saharan Africa.</p>
       </div>
 
       <div class="story-block prose">

@@ -39,7 +39,7 @@ assertClaim(negRun.every((y) => g(y) < 0) && g(1995) > 0 && g(2002) > 0, 'output
 assertClaim(pcLow === 7 && B.pcRank === 192, 'seventh-lowest GDP per person');
 assertClaim([2022, 2023, 2024, L].every((y) => g(y) > 5) && avg4 > 7, 'growth above 5% each year since 2022');
 assertClaim(infl.year === 2016 && s.inflationPct.at(-1)![0] === 2016 && iMax[0] === 1994 && iMax[1] > 23000 && iMax[1] < 24000 && hyper.join() === '1991,1992,1993,1994', 'CPI ends 2016; 1994 peak above 20,000%');
-assertClaim(rem!.year === L && ssaRem.slice(0, 4).map((r) => r.iso3).join() === 'NGA,KEN,ZWE,COD' && isMax(s.remittances), 'record remittances, fourth in SSA after Nigeria, Kenya, Zimbabwe');
+assertClaim(rem!.year === L && ssaRem.slice(0, 4).map((r) => r.iso3).join() === 'NGA,KEN,ZWE,COD' && isMax(s.remittances) && valueIn(s.remittances, L - 1)! < valueIn(s.remittances, L - 2)!, 'record remittances after a 2024 dip, fourth in SSA after Nigeria, Kenya, Zimbabwe');
 assertClaim(net!.value < 20, 'fewer than one in five online');
 
 const title = `DR Congo Economy ${L}: Record GDP, Among the Poorest | AtlasFigures`;
@@ -50,7 +50,7 @@ const faq = [
   { q: 'Does DR Congo have recent inflation data?', a: `The World Bank series stops in 2016, when consumer prices rose ${pct(infl.value)}; no later year is published there. In 1994 the rate passed 23,000%.` },
   { q: 'How long did DR Congo\'s economic collapse last?', a: `Real output shrank in every year from 1989 to 2001 except 1995, with the deepest fall, ${pct(Math.abs(g(1993)))}, in 1993.` },
   { q: 'Is DR Congo one of Africa\'s bigger economies?', a: `Yes, ${ord(aPos + 1)} on the continent in ${L} with ${usd(gdp)}, just behind Tanzania.` },
-  { q: 'Do remittances to DR Congo keep rising?', a: `They do: ${L} brought ${usd(rem!.value)}, more than ever before; across Sub-Saharan Africa only three economies received more.` },
+  { q: 'Did money sent home to DR Congo hit a new high?', a: `Yes, after a dip: ${L - 1} brought ${usd(valueIn(s.remittances, L - 1)!)}, then ${L} reached ${usd(rem!.value)}, more than ever before; across Sub-Saharan Africa only three economies received more.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,

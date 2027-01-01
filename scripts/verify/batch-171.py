@@ -197,7 +197,7 @@ o = S('outOfPocketPct', 'VNM'); C('vietnam/health', 'stunting < half 2000; oop p
 
 # Iran
 C('iran', '17th population', rank_pop[16] == 'IRN')
-C('iran', 'inflation 6th >40%, growth 9th weakest <0; words on page', top('inflationPct', 'IRN') == 6 and L('inflationPct', 'IRN') > 40 and bottom('gdpGrowthPct', 'IRN') == 9 and L('gdpGrowthPct', 'IRN') < 0 and 'sixth fastest anywhere' in H('iran') and 'just eight economies did worse' in H('iran') and max(S('inflationPct', 'IRN')) == max(S('gdpGrowthPct', 'IRN')))
+C('iran', 'inflation 6th >40%, growth 9th weakest <0; words on page', top('inflationPct', 'IRN') == 6 and L('inflationPct', 'IRN') > 40 and bottom('gdpGrowthPct', 'IRN') == 9 and L('gdpGrowthPct', 'IRN') < 0 and "sixth fastest when each country&#39;s newest figure is compared" in H('iran').replace("'", '&#39;') and 'on their own latest figures, just eight economies did worse' in H('iran') and max(S('inflationPct', 'IRN')) == max(S('gdpGrowthPct', 'IRN')))
 C('iran', "women's participation 5th lowest; women MPs 11th lowest <5%", bottom('lfpFemale', 'IRN') == 5 and bottom('womenParliamentPct', 'IRN') == 11 and L('womenParliamentPct', 'IRN') < 5)
 C('iran', 'migrants 17th, external debt ratio 3rd lowest, articles 14th', top('migrantStock', 'IRN') == 17 and bottom('externalDebtPctGni', 'IRN') == 3 and top('journalArticles', 'IRN') == 14)
 mv = S('measlesVaccPct', 'IRN'); since = max(y for y, v in mv.items() if v < 99) + 1
