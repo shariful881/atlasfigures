@@ -23,9 +23,9 @@ const big = all.filter((c) => c.pop > 50e6).sort((a, b) => a.f - b.f);
 assertClaim(big[0].iso3 === 'KOR' && Number(deaths.value) > 1.5 * Number(births.value), 'lowest fertility of any country over 50 million; deaths over 1.5 times births');
 const e0 = countryIndex.countries.filter((c) => c.population > 50e6).map((c) => ({ iso3: c.iso3, e: Number(stat(profile(c.iso3), 'population', 'lifeExp').value) })).sort((a, b) => b.e - a.e);
 assertClaim(e0[0].iso3 === 'JPN' && e0[1].iso3 === 'KOR', 'second-longest life expectancy above 50 million, after Japan');
-assertClaim(fromTop(rd) === 3 && fromTop(pat) === 4 && fromTop(ter) === 5 && Number(ter.value) > 100, 'R&D 3rd, resident patents 4th, tertiary enrolment 5th above 100%');
+assertClaim(fromTop(rd) === 3 && fromTop(pat) === 4 && fromTop(ter) === 6 && Number(ter.value) > 100, 'R&D 3rd, resident patents 4th, tertiary enrolment 6th above 100%');
 assertClaim(fromTop(manuf) === 7 && fromTop(ports) === 4 && fromTop(co2) === 9, 'manufacturing share 7th, container ports 4th, CO2 9th');
-assertClaim(fromBottom(hom) === 10 && fromTop(bb) === 8 && fromTop(res) === 9 && fromTop(hitech) === 13, 'homicide 10th lowest, broadband 8th, reserves 9th, high-tech exports 13th');
+assertClaim(fromBottom(hom) === 10 && fromTop(bb) === 8 && fromTop(res) === 9 && fromTop(hitech) === 12, 'homicide 10th lowest, broadband 8th, reserves 9th, high-tech exports 12th');
 
 const title = `South Korea in Figures ${Y}: Lowest Fertility, Research, Factories | AtlasFigures`;
 const description = `South Korean women average ${tfr.text} children, a rate beaten for lowness only by Hong Kong and Macao, and deaths outnumber births. Korea spends ${rd.text}% of GDP on research, third most worldwide.`;

@@ -5,6 +5,7 @@ import CountryHub from '../../../components/CountryHub.astro';
 import pg from '../../../data/country-pages/argentina.json';
 import { profile, stat, ordinal, fromTop, fromBottom } from '../../../lib/profile';
 import { countryIndex, assertClaim, people } from '../../../lib/figures';
+import { rankBy } from '../../../lib/econ';
 import { path } from '../../../site';
 
 const p = profile(pg.iso3);
@@ -19,13 +20,14 @@ const ter = st('education', 'enrTer'), doc = st('health', 'doctors'), cook = st(
 
 const big = countryIndex.countries.filter((c) => c.population > 30e6).map((c) => ({ iso3: c.iso3, u: (() => { try { return Number(stat(profile(c.iso3), 'population', 'urban').value); } catch { return 0; } })() })).sort((a, b) => b.u - a.u);
 assertClaim(big[0].iso3 === 'ARG' && Number(urban.value) > 90, 'most urban country above 30 million, over 90%');
-assertClaim(fromTop(infl) === 1 && infl.year === 2024 && Number(infl.value) > 200 && Number(growth.value) > 4, 'highest inflation (2024), over 200%; growth above 4%');
+const ven = stat(profile('VEN'), 'economy', 'inflation');
+assertClaim(infl.year === 2024 && rankBy('inflationPct', 2024)[0].iso3 === 'ARG' && fromTop(infl) === 2 && fromTop(ven) === 1 && Number(ven.year) > 2024 && Number(infl.value) > 200 && Number(growth.value) > 4, 'highest inflation of 2024, over 200%; on latest readings second only to Venezuela (2025); growth above 4%');
 assertClaim(fromTop(land) === 8 && fromTop(arablePc) === 3 && Number(arablePc.value) > 1, 'eighth-largest land area; third for arable land per person, over a hectare');
 assertClaim(fromTop(ext) === 8 && fromBottom(impPct) === 7, 'external debt eighth; imports seventh-lowest share of GDP');
-assertClaim(fromTop(ter) === 9 && fromTop(doc) === 9 && Number(cook.value) === 100 && fromTop(gini) === 18, 'tertiary ninth, doctors ninth, clean cooking 100%, Gini 18th');
+assertClaim(fromTop(ter) === 8 && fromTop(doc) === 9 && Number(cook.value) === 100 && fromTop(gini) === 18, 'tertiary eighth, doctors ninth, clean cooking 100%, Gini 18th');
 
 const title = `Argentina in Figures ${Y}: Inflation, Cities, Farmland, Foreign Debt | AtlasFigures`;
-const description = `Prices in Argentina rose ${infl.text} during ${infl.year}, more than anywhere else. Some ${urban.text} of Argentines are urban, yet each has ${arablePc.text} hectares of arable land to their name.`;
+const description = `Prices in Argentina rose ${infl.text} during ${infl.year}, a world high that year. Some ${urban.text} of Argentines are urban, yet each has ${arablePc.text} hectares of arable land to their name.`;
 
 const faq = [
   { q: 'How many Argentines go to university?', a: `Enrolment in tertiary education equalled ${ter.text} of the relevant age group in ${ter.year} (a gross ratio that counts older students too), ${ordinal(fromTop(ter))} highest of ${ter.of}.` },
@@ -33,7 +35,7 @@ const faq = [
   { q: 'Do Argentine homes cook with clean fuels?', a: `All of them, on WHO's ${cook.year} estimate of ${cook.text}.` },
   { q: 'Is income inequality high in Argentina?', a: `Moderately: a Gini coefficient of ${gini.text} from the ${gini.year} survey, ${ordinal(fromTop(gini))} on a list of ${gini.of}.` },
 ];
-const headline = `Argentina in figures ${Y}: record inflation, the most urban large country and vast farmland`;
+const headline = `Argentina in figures ${Y}: the steepest inflation of ${infl.year}, the most urban large country and vast farmland`;
 ---
 <CountryHub
   pg={pg}
@@ -54,10 +56,10 @@ const headline = `Argentina in figures ${Y}: record inflation, the most urban la
     { href: '/country/', label: 'All countries and areas' },
   ]}
 >
-  <Fragment slot="answer">Argentina's {Y} headcount is <strong>{people(Number(pop.value))}</strong>, and the country counts an extraordinary <strong>{urban.text}</strong> of its people as urban. Its {infl.year} inflation rate, {infl.text}, topped every other country reporting.</Fragment>
+  <Fragment slot="answer">Argentina's {Y} headcount is <strong>{people(Number(pop.value))}</strong>, and the country counts an extraordinary <strong>{urban.text}</strong> of its people as urban. Its {infl.year} inflation rate, {infl.text}, topped every other country reporting for that year.</Fragment>
   <div class="story-block prose">
     <h2>Did Argentina have the world's highest inflation?</h2>
-    <p>Yes, in {infl.year}: prices jumped {infl.text}, first among {infl.of} reporting economies. The following year real output expanded {growth.text}, to {gdp.text}; <a href={path('/country/argentina/economy/')}>our Argentine economy page</a> charts both.</p>
+    <p>Yes, in {infl.year}: prices jumped {infl.text}, the steepest rise any country posted that year. Set against every nation's newest rate, only Venezuela's, {ven.text} in {ven.year}, is higher. The following year real output expanded {growth.text}, to {gdp.text}; <a href={path('/country/argentina/economy/')}>our Argentine economy page</a> charts both.</p>
   </div>
   <div class="story-block prose">
     <h2>Is Argentina the most urbanised large country?</h2>

@@ -20,7 +20,7 @@ assertClaim(fromTop(unemp) === 2 && fromTop(youth) === 2 && Number(unemp.value) 
 assertClaim(fromTop(gini) === 2 && Number(gini.value) > 54, 'second-highest Gini index, above 54');
 assertClaim(fromTop(hom) === 6 && Number(hom.value) > 40, 'sixth-highest homicide rate, over 40 per 100,000');
 assertClaim(Number(fossil.value) > 80 && fromTop(co2) === 15, 'fossil fuels over 80% of power; 15th-largest CO2 emitter');
-assertClaim(fromTop(parl) === 16 && fromTop(tax) === 10 && fromTop(mobile) === 11 && Number(fdi.value) < 0 && fromBottom(fdi) === 7 && fromTop(agri) === 8, 'women MPs 16th; tax 10th; mobile 11th; net FDI outflow, 7th lowest; farmland 8th');
+assertClaim(fromTop(parl) === 16 && fromTop(tax) === 16 && fromTop(mobile) === 14 && Number(fdi.value) < 0 && fromBottom(fdi) === 7 && fromTop(agri) === 8, 'women MPs 16th; tax 16th; mobile 14th; net FDI outflow, 7th lowest; farmland 8th');
 
 const title = `South Africa in Figures ${Y}: Jobs, Inequality, Crime, Coal Power | AtlasFigures`;
 const description = `Nearly a third of South Africa's workforce is jobless (${unemp.text}, second highest anywhere) and only one country records a higher Gini index. Population ${people(Number(pop.value))} (UN, ${Y}).`;
@@ -28,7 +28,7 @@ const description = `Nearly a third of South Africa's workforce is jobless (${un
 const faq = [
   { q: 'Are many South African legislators women?', a: `Yes: women filled ${parl.text} of National Assembly seats in ${parl.year}, putting South Africa ${ordinal(fromTop(parl))} in the Inter-Parliamentary Union's table of ${parl.of}.` },
   { q: 'Do South Africans own more than one mobile line?', a: `On average, yes. ITU counted ${mobile.text} active mobile lines for each 100 South Africans in ${mobile.year}, a density only ${fromTop(mobile) - 1} countries exceed.` },
-  { q: 'How much tax does the South African state collect?', a: `A comparatively large share. Revenue from taxes equalled ${tax.text} of output during ${tax.year}, the tenth-heaviest burden on the World Bank's list.` },
+  { q: 'How much tax does the South African state collect?', a: `A comparatively large share. Revenue from taxes equalled ${tax.text} of output during ${tax.year}, the ${ordinal(fromTop(tax))}-heaviest burden on the World Bank's list.` },
   { q: 'Did foreign investment flow into South Africa last year?', a: `No. Net foreign direct investment was ${fdi.text} in ${fdi.year}, meaning more was withdrawn than invested, ${ordinal(fromBottom(fdi))} lowest of ${fdi.of}.` },
 ];
 const headline = `South Africa in figures ${Y}: unemployment, inequality, violent crime and fossil power`;

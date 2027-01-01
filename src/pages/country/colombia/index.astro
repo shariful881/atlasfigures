@@ -21,7 +21,7 @@ assertClaim(fromTop(gini) === 1 && Number(gini.value) > 54, 'highest Gini index 
 assertClaim(Number(births.value) > 2 * Number(deaths.value) && Number(net.value) > 100000 && Number(tfr.value) < 2.1 && fromTop(mig) === 22, 'births over twice deaths, net migration over 100,000, fertility below replacement, migrants 22nd');
 assertClaim(Number(forest.value) > 50 && fromTop(forestA) === 13 && fromTop(sea) === 12, 'forest over half the land, 13th by area; marine protection 12th');
 assertClaim(fromTop(hydro) === 11 && Number(hydro.value) > 65 && fromTop(ren) === 21, 'hydropower 11th share over 65%, renewables 21st');
-assertClaim(fromTop(ext) === 9 && fromTop(hom) === 15 && fromTop(mobile) === 15 && fromTop(fert) === 12 && fromTop(remit) === 17, 'external debt 9th, homicide 15th, mobile 15th, fertiliser 12th, remittances 17th');
+assertClaim(fromTop(ext) === 9 && fromTop(hom) === 15 && fromTop(mobile) === 16 && fromTop(fert) === 12 && fromTop(remit) === 18, 'external debt 9th, homicide 15th, mobile 16th, fertiliser 12th, remittances 18th');
 
 const title = `Colombia in Figures ${Y}: Inequality, Forests, Hydropower, Migration | AtlasFigures`;
 const description = `Colombia has the highest Gini index among ${gini.of} countries with recent surveys (${gini.text}). Forest covers ${forest.text} of the land and dams supply ${hydro.text} of its power; ${people(Number(pop.value))} people (UN, ${Y}).`;
@@ -29,7 +29,7 @@ const description = `Colombia has the highest Gini index among ${gini.of} countr
 const faq = [
   { q: 'How much does Colombia owe abroad?', a: `Its foreign debts totalled ${ext.text} at the end of ${ext.year}; only ${fromTop(ext) - 1} borrowers listed in International Debt Statistics owe more.` },
   { q: 'What is the homicide rate in Colombia?', a: `UNODC logged ${hom.text} killings for every 100,000 Colombians during ${hom.year}, ${ordinal(fromTop(hom))} on a list of ${hom.of}.` },
-  { q: 'What do Colombians overseas send back?', a: `Personal transfers into Colombia hit ${remit.text} in ${remit.year}; sixteen recipient countries got more.` },
+  { q: 'What do Colombians overseas send back?', a: `Personal transfers into Colombia hit ${remit.text} in ${remit.year}; seventeen recipient countries got more.` },
   { q: 'Do Colombian farmers use a lot of fertiliser?', a: `Fertiliser use averaged ${fert.text} kg on each hectare of cropland in ${fert.year}, FAO says, which puts Colombia ${ordinal(fromTop(fert))} among ${fert.of}.` },
 ];
 const headline = `Colombia in figures ${Y}: income inequality, forests, hydropower and newcomers`;

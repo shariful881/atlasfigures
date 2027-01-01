@@ -20,8 +20,8 @@ const big = countryIndex.countries.filter((c) => c.population > 30e6).map((c) =>
 const byGrow = [...big].sort((a, b) => a.g - b.g), byTfr = [...big].sort((a, b) => a.f - b.f);
 const ratio = Number(deaths.value) / Number(births.value);
 assertClaim(byGrow[0].iso3 === 'UKR' && byTfr[0].iso3 === 'KOR' && byTfr[1].iso3 === 'UKR' && ratio > 2, 'fastest-shrinking above 30 million; second-lowest fertility after South Korea; deaths more than twice births');
-assertClaim(fromBottom(budget) === 1 && budget.year === 2024 && fromTop(expense) === 3, 'deepest budget deficit (2024); spending share third');
-assertClaim(fromTop(ext) === 10 && fromTop(extPct) === 7 && Number(extPct.value) > 100 && fromTop(infl) === 18, 'external debt tenth, seventh as share of GNI, over 100%; inflation 18th');
+assertClaim(fromBottom(budget) === 1 && budget.year === 2024 && fromTop(expense) === 4, 'deepest budget deficit (2024); spending share fourth');
+assertClaim(fromTop(ext) === 10 && fromTop(extPct) === 7 && Number(extPct.value) > 100 && fromTop(infl) === 19, 'external debt tenth, seventh as share of GNI, over 100%; inflation 19th');
 assertClaim(fromTop(arable) === 4 && Number(arable.value) > 50 && fromTop(arablePc) === 5, 'arable share of land fourth, over half; arable per person fifth');
 assertClaim(fromBottom(gini) === 6 && fromTop(mig) === 14, 'Gini sixth lowest; migrant stock 14th');
 
@@ -62,7 +62,7 @@ const headline = `Ukraine in figures ${Y}: the fastest population decline among 
   </div>
   <div class="story-block prose">
     <h2>How large is Ukraine's budget deficit?</h2>
-    <p>The largest in the World Bank data: {budget.text.replace('-', '')} of GDP in {budget.year}, last of {budget.of}. Public spending had reached {expense.text} of output in {expense.year}, behind only two countries. Ukraine's {gdp.year} GDP, {gdp.text}, along with the hryvnia and prices, is charted on <a href={path('/country/ukraine/economy/')}>the Ukraine economy page</a>.</p>
+    <p>The largest in the World Bank data: {budget.text.replace('-', '')} of GDP in {budget.year}, last of {budget.of}. Public spending had reached {expense.text} of output in {expense.year}, behind only three countries. Ukraine's {gdp.year} GDP, {gdp.text}, along with the hryvnia and prices, is charted on <a href={path('/country/ukraine/economy/')}>the Ukraine economy page</a>.</p>
   </div>
   <div class="story-block prose">
     <h2>What is Ukraine's foreign debt?</h2>
