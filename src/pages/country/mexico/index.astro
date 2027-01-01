@@ -18,8 +18,8 @@ const exp = st('trade', 'exports'), expPct = st('trade', 'exportsPct'), hitech =
 const acc = st('internet', 'account'), accF = st('internet', 'accountF'), accM = st('internet', 'accountM'), unemp = st('jobs', 'unemp');
 
 assertClaim(fromTop(remit) === 2 && fromTop(tour) === 3 && fromTop(parl) === 5 && Number(parl.value) > 50, 'second for remittances, third for tourists, fifth for women in parliament (over half)');
-assertClaim(fromTop(gdp) === 14 && fromBottom(growth) === 25 && Number(growth.value) < 1, '14th GDP, growth under 1%, 25th slowest');
-assertClaim(fromTop(exp) === 16 && Number(expPct.value) > 39, '16th-largest exporter, exports near two fifths of GDP');
+assertClaim(fromTop(gdp) === 14 && fromBottom(growth) === 20 && Number(growth.value) < 1, '14th GDP, growth under 1%, 20th slowest');
+assertClaim(fromTop(exp) === 17 && Number(expPct.value) > 39, '17th-largest exporter, exports near two fifths of GDP');
 assertClaim(Number(acc.value) < 55 && Number(accM.value) - Number(accF.value) > 10, 'about half with an account, men over ten points ahead');
 assertClaim(fromTop(pop) === 11 && Number(urban.value) > 78 && Number(urban.value) < 82, 'eleventh by population; four in five urban');
 

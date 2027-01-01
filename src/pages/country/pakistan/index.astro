@@ -20,7 +20,7 @@ const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), fx = st('econo
 
 assertClaim(fromTop(pop) === 5 && Number(age.value) < 21 && Number(tfr.value) > 3.4, 'fifth by population, median age under 21, fertility above 3.4');
 assertClaim(Number(netMig.value) < -1e6, 'more than a million more people leaving than arriving');
-assertClaim(fromTop(out) === 2 && Number(lit.value) < 60, 'second-most children out of primary school, literacy under 60%');
+assertClaim(fromTop(out) === 3 && Number(lit.value) > 60, 'third-most children out of primary school, literacy above 60%');
 assertClaim(Number(accF.value) > 11 && Number(accF.value) < 13 && Number(diab.value) < 33.4, 'about one woman in eight with an account; diabetes under a third');
 assertClaim(fromBottom(accF) === 2 && Number(accM.value) > 3 * Number(accF.value), 'second-lowest account ownership for women, men over three times as likely');
 assertClaim(fromTop(water) === 10 && Number(water.value) > 300, 'withdrawals above three times internal resources, tenth highest');
@@ -63,7 +63,7 @@ const headline = `Pakistan facts and figures ${Y}: a young population, schooling
   </div>
   <div class="story-block prose">
     <h2>How many Pakistani children are not in school?</h2>
-    <p>{people(Number(out.value))} children of primary-school age were out of school in {out.year} (UNESCO), more than in any country except one. Gross primary enrolment stood at {enr.text}; adult literacy, at the {lit.year} count, at {lit.text}.</p>
+    <p>{people(Number(out.value))} children of primary-school age were out of school in {out.year} (UNESCO), more than in any country except two. Gross primary enrolment stood at {enr.text}; adult literacy, at the {lit.year} count, at {lit.text}.</p>
   </div>
   <div class="story-block prose">
     <h2>How many Pakistani women own a bank or mobile-money account?</h2>

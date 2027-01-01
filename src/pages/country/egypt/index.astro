@@ -22,7 +22,7 @@ assertClaim(fromTop(water) === 1 && Number(water.value) > 7000, 'highest freshwa
 assertClaim(Number(agri.value) < 5 && fromBottom(forest) === 5 && fromTop(fert) === 8 && fromTop(cereal) === 11, 'under 5% farmland, fifth-lowest forest share, eighth fertiliser use, 11th cereal yield');
 assertClaim(fromTop(remit) === 5 && Number(remitPct.value) > 11, 'fifth-largest remittances, over 11% of GDP');
 assertClaim(fromBottom(lfpF) === 9 && Number(lfpF.value) < 20, "ninth-lowest women's participation, under a fifth");
-assertClaim(fromTop(infl) === 15, '15th-highest inflation');
+assertClaim(fromTop(infl) === 16, '16th-highest inflation');
 const times = Math.floor(Number(water.value) / 100);
 
 const title = `Egypt by the Numbers ${Y}: Nile Water, Farmland, Remittances | AtlasFigures`;

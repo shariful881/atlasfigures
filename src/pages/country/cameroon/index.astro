@@ -19,7 +19,7 @@ const lang = st('facts', 'languages'), parl = st('governance', 'womenParl'), fAr
 
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(ratio > 4.6 && ratio < 4.9, 'almost five births per death');
-assertClaim(fromTop(tariff) === 6 && fromTop(pm) === 10 && fromBottom(expPct) === 16 && fromBottom(lpi) === 9, 'tariff sixth highest; exports/GDP 16th lowest; logistics ninth lowest');
+assertClaim(fromTop(tariff) === 6 && fromTop(pm) === 10 && fromBottom(expPct) === 23 && fromBottom(lpi) === 9, 'tariff sixth highest; exports/GDP 23rd lowest; logistics ninth lowest');
 assertClaim(fromTop(hydro) === 24 && Number(ren.value) > 70, 'hydro 24th; renewables over 70%');
 assertClaim(fromTop(pm) === 10, 'PM2.5 tenth highest');
 assertClaim(fromTop(parl) === 52 && fromTop(fArea) === 33 && nb.text.split(', ').length === 6, 'women MPs 52nd; forest 33rd; six neighbours');

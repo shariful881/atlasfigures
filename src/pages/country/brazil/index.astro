@@ -21,7 +21,7 @@ assertClaim(fromTop(pop) === 7 && fromTop(land) === 5, 'seventh by population, f
 assertClaim(fromTop(forestA) === 2 && fromTop(rusForest) === 1 && Number(forest.value) > 58, 'second-largest forest after Russia, over 58% forested');
 assertClaim(fromTop(ren) === 15 && Number(hydro.value) > 50 && Number(ren.value) > 85, 'over 85% renewable power, over half hydro, 15th');
 assertClaim(fromTop(gini) === 5 && Number(gini.value) > 50, 'fifth-highest Gini index, above 50');
-assertClaim(fromTop(gdp) === 11 && fromTop(fdi) === 6 && fromTop(debt) === 3, '11th GDP, 6th FDI, 3rd external debt');
+assertClaim(fromTop(gdp) === 11 && fromTop(fdi) === 5 && fromTop(debt) === 3, '11th GDP, 5th FDI, 3rd external debt');
 assertClaim(Number(tfr.value) < 1.6 && Number(urban.value) > 88, 'fertility under 1.6, nearly nine in ten urban');
 
 const title = `Brazil Numbers ${Y}: Forest Area, Renewable Power, Inequality | AtlasFigures`;

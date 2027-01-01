@@ -21,19 +21,19 @@ const out = st('education', 'outSchool');
 assertClaim(fromTop(pop) === 10 && Number(grow.value) > 2.4, 'tenth by population, growing over 2.4% a year');
 assertClaim(fromTop(ren) === 2 && fromTop(hydro) === 2 && ren.text === '100.0%' && Number(st('energy', 'fossilShare').value) === 0, 'all electricity renewable, second-highest hydro share');
 assertClaim(Number(elec.value) < 60 && Number(cook.value) < 10, 'under 60% with electricity, under 10% clean cooking');
-assertClaim(fromTop(growth) === 6 && fromBottom(gdpPc) === 13, 'sixth-fastest growth, thirteenth-lowest GDP per person');
-assertClaim(fromBottom(rev) === 3 && fromBottom(tax) === 5 && fromBottom(expn) === 2, 'third-lowest revenue, fifth-lowest tax, second-lowest spending');
+assertClaim(fromTop(growth) === 5 && fromBottom(gdpPc) === 12, 'fifth-fastest growth, twelfth-lowest GDP per person');
+assertClaim(fromBottom(rev) === 2 && fromBottom(tax) === 4 && fromBottom(expn) === 2, 'second-lowest revenue, fourth-lowest tax, second-lowest spending');
 assertClaim(fromBottom(san) === 1 && Number(san.value) < 11, 'lowest basic sanitation of any country');
-assertClaim(Number(urban.value) < 25 && Number(agri.value) > 60 && fromTop(out) === 3, 'under a quarter urban, over 60% of jobs in farming, third-most children out of school');
+assertClaim(Number(urban.value) < 25 && Number(agri.value) > 60 && fromTop(out) === 2, 'under a quarter urban, over 60% of jobs in farming, second-most children out of school');
 
 const title = `Ethiopia Explained in Data ${Y}: Growth, Hydropower, Toilets | AtlasFigures`;
 const description = `Growth of ${growth.text} (${growth.year}) and a grid running entirely on renewables mark out Ethiopia, yet basic toilets reach fewer people than anywhere. Population: ${people(Number(pop.value))} (UN, ${Y}).`;
 
 const faq = [
   { q: 'How many birr is one US dollar?', a: `In ${fx.year} the official rate averaged ${fx.text} Ethiopian birr per dollar, according to the World Bank.` },
-  { q: 'How poor is Ethiopia per head?', a: `Average output per Ethiopian was ${gdpPc.text} in ${gdpPc.year}, thirteenth lowest among ${gdpPc.of} countries, from a total GDP of ${gdp.text}.` },
+  { q: 'How poor is Ethiopia per head?', a: `Average output per Ethiopian was ${gdpPc.text} in ${gdpPc.year}, twelfth lowest among ${gdpPc.of} countries, from a total GDP of ${gdp.text}.` },
   { q: 'How quickly are Ethiopian prices rising?', a: `Yes: consumer price inflation reached ${infl.text} for ${infl.year}, outpaced in only ${fromTop(infl) - 1} countries.` },
-  { q: 'Are many Ethiopian children missing school?', a: `UNESCO counted ${people(Number(out.value))} out-of-school children of primary age in ${out.year}; just two countries had more.` },
+  { q: 'Are many Ethiopian children missing school?', a: `UNESCO counted ${people(Number(out.value))} out-of-school children of primary age in ${out.year}; just one country had more.` },
 ];
 const headline = `Ethiopia facts and figures ${Y}: population, fast growth, hydropower, public finances and sanitation`;
 ---
@@ -67,7 +67,7 @@ const headline = `Ethiopia facts and figures ${Y}: population, fast growth, hydr
   </div>
   <div class="story-block prose">
     <h2>How small is the Ethiopian state's budget?</h2>
-    <p>Among the smallest relative to the economy. Ethiopia's government collected revenue worth {rev.text} of GDP in {rev.year}, third lowest of {rev.of}, tax revenue alone to {tax.text}, and spending to {expn.text} in {expn.year}, lower than in any country but one.</p>
+    <p>Among the smallest relative to the economy. Ethiopia's government collected revenue worth {rev.text} of GDP in {rev.year} (only one of {rev.of} countries took in less), tax revenue alone came to {tax.text}, and spending to {expn.text} in {expn.year}, lower than in any country but one.</p>
   </div>
   <div class="story-block prose">
     <h2>How many Ethiopians have a toilet?</h2>

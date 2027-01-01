@@ -24,9 +24,9 @@ const asia = countryIndex.countries.filter((c) => (c as any).region === 'Asia' &
 const fa = (iso: string) => Number(profile(iso).sections.find((x) => x.id === 'environment')!.stats.find((x) => x.id === 'forestArea' && x.status === 'live')?.value ?? 0);
 assertClaim(asia.filter((c) => fa(c.iso3) > Number(forestA.value)).map((c) => c.iso3).join() === 'CHN', 'in Asia (UN region) only China has more forest');
 assertClaim(Number(forest.value) > 50 && fromTop(forestA) === 8, 'over half forested, eighth-largest forest area');
-assertClaim(fromBottom(edu) === 8 && Number(lit.value) > 95, 'eighth-lowest education spending share, literacy above 95%');
+assertClaim(fromBottom(edu) === 6 && Number(lit.value) > 95, 'sixth-lowest education spending share, literacy above 95%');
 assertClaim(Number(acct.value) > 50 && Number(acct.value) < 60, 'little more than half have an account');
-assertClaim(fromTop(gdp) === 17 && fromTop(ind) === 19, '17th-largest GDP, 19th-highest industry share');
+assertClaim(fromTop(gdp) === 17 && fromTop(ind) === 20, '17th-largest GDP, 20th-highest industry share');
 
 const title = `Indonesia Data ${Y}: Population, Coal-Heavy Power, Forests | AtlasFigures`;
 const description = `Indonesia is the fourth most populous nation (${people(Number(pop.value))}, UN projection for ${Y}); forest still covers half the islands, yet fossil fuels make ${fossil.text} of the electricity.`;
@@ -73,6 +73,6 @@ const headline = `Indonesia facts and figures ${Y}: the fourth-largest populatio
   </div>
   <div class="story-block prose">
     <h2>Does Indonesia spend little on education?</h2>
-    <p>Among the least of any country: the state put {edu.text} of GDP into education in {edu.year}, eighth lowest of {edu.of}. Adult literacy is nonetheless high, {lit.text} in {lit.year}.</p>
+    <p>Among the least of any country: the state put {edu.text} of GDP into education in {edu.year}; only five of {edu.of} countries spent a smaller share. Adult literacy is nonetheless high, {lit.text} in {lit.year}.</p>
   </div>
 </CountryHub>

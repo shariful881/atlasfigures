@@ -19,7 +19,7 @@ const empInd = st('jobs', 'empInd'), unemp = st('jobs', 'unemp'), lfpF = st('job
 const crossed = countryData('VNM').years.find((y) => y.population > 100e6)!.year;
 assertClaim(fromTop(pop) === 16 && crossed < Y, '16th by population, crossed 100 million before this year');
 assertClaim(Number(empInd.value) > 33 && Number(empInd.value) < 36, 'about a third of workers in industry');
-assertClaim(fromTop(expPct) === 9 && Number(expPct.value) > 95 && fromTop(hitech) === 11 && fromTop(teu) === 6, 'exports near GDP (9th), 11th high-tech share, 6th container traffic');
+assertClaim(fromTop(expPct) === 10 && Number(expPct.value) > 95 && fromTop(hitech) === 10 && fromTop(teu) === 6, 'exports near GDP (10th), 10th high-tech share, 6th container traffic');
 assertClaim(fromTop(growth) === 12 && Number(growth.value) >= 8, '12th-fastest growth, 8% or more');
 assertClaim(fromTop(empInd) === 5 && fromBottom(unemp) === 11 && fromTop(lfpF) === 20, 'fifth-highest industry jobs share, 11th-lowest unemployment, 20th women\'s participation');
 assertClaim(fromBottom(povNat) === 4 && fromTop(fert) === 11, 'fourth-lowest national poverty rate, 11th fertiliser use');

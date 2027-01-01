@@ -22,7 +22,7 @@ assertClaim(fromTop(land) === 1 && fromTop(forestA) === 1 && Number(forest.value
 assertClaim(fromTop(pop) === 9 && Number(births.value) < Number(deaths.value) && Number(netMig.value) > 0 && fromTop(mig) === 10, 'ninth by population, deaths exceed births, net migration positive, tenth-largest migrant stock');
 assertClaim(fromTop(gen) === 4 && fromTop(co2) === 4 && fromTop(co2pc) === 17 && fromBottom(ws) === 5, 'fourth for power and CO2, 17th per person, fifth-lowest wind and solar share');
 assertClaim(fromBottom(unemp) === 18 && Number(budget.value) > 0, 'eighteenth-lowest unemployment, budget surplus');
-assertClaim(fromTop(lit) === 3 && fromTop(gdp) === 8, 'third-highest literacy, eighth-largest GDP');
+assertClaim(fromTop(lit) === 2 && fromTop(gdp) === 8, 'second-highest literacy, eighth-largest GDP');
 
 const title = `Russia Statistics ${Y}: Vast Land, Falling Population, Energy | AtlasFigures`;
 const description = `Russia in ${Y}: the largest country by land and forest, ${people(Number(pop.value))} people and shrinking (UN projection), and the fourth-largest emitter of fossil CO₂.`;

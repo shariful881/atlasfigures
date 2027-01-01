@@ -19,7 +19,7 @@ const parl = st('governance', 'womenParl'), nb = st('facts', 'neighbours'), cur 
 
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(ratio > 3.5 && ratio < 3.7, 'about three and a half births per death');
-assertClaim(fromTop(infl) === 14 && Number(infl.value) > 14, 'inflation above 14%, 14th highest');
+assertClaim(fromTop(infl) === 15 && Number(infl.value) > 14, 'inflation above 14%, 15th highest');
 assertClaim(Number(fossil.value) > 60 && Number(hydro.value) > 30 && Number(ws.value) < 3, 'fossil over 60%, hydro over 30%, wind and solar under 3%');
 assertClaim(Number(urban.value) > 55 && Number(urban.value) < 60, 'close to three in five urban');
 assertClaim(fromTop(parl) === 150 && nb.text.split(', ').length === 3, 'women MPs 150th; three neighbours');
