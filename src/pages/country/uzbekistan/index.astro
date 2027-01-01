@@ -19,8 +19,8 @@ const parl = st('governance', 'womenParl'), tour = st('trade', 'tourists'), gdp 
 
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(ratio > 3.8 && ratio < 4, 'nearly four births per death');
-assertClaim(fromTop(remit) === 21 && Number(remit.value) > 14, 'remittances over 14% of GDP, 21st');
-assertClaim(fromTop(lit) === 2 && fromTop(pri) === 10 && Number(pri.value) > 100, 'literacy second; gross primary enrolment above 100%, tenth');
+assertClaim(fromTop(remit) === 21 && Number(remit.value) > 12, 'remittances over 12% of GDP, 21st');
+assertClaim(fromTop(lit) === 1 && Number(pri.value) > 98 && Number(pri.value) < 100, 'literacy highest; gross primary enrolment just under 100%');
 assertClaim(fromTop(fossil) === 19 && Number(fossil.value) > 80, 'fossil share above 80%, 19th');
 assertClaim(fromTop(parl) === 38 && fromTop(tour) === 30 && tour.year === 2019 && nb.text.split(', ').length === 5, 'women MPs 38th; arrivals 30th; five neighbours');
 
@@ -65,7 +65,7 @@ const headline = `Uzbekistan in figures ${Y}: a fast-growing Central Asian popul
   </div>
   <div class="story-block prose">
     <h2>Can nearly every adult in Uzbekistan read?</h2>
-    <p>Yes. Adult literacy was recorded at {lit.text} in {lit.year}, second among the {lit.of} nations that published a reading lately. Gross primary enrolment reached {pri.text}; a gross ratio can top 100% because pupils outside the official age band are counted too.</p>
+    <p>Yes. Adult literacy was recorded at {lit.text} in {lit.year}, highest among the {lit.of} nations that published a reading lately. Gross primary enrolment reached {pri.text} in {pri.year}, just under 100%.</p>
   </div>
   <div class="story-block prose">
     <h2>What generates Uzbekistan's electricity?</h2>

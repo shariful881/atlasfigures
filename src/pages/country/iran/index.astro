@@ -17,7 +17,7 @@ const fossil = st('energy', 'fossilShare'), ren = st('energy', 'renShare'), co2 
 const lfpF = st('jobs', 'lfpF'), lfpM = st('jobs', 'lfpM'), parl = st('governance', 'womenParl'), art = st('education', 'articles'), youth = st('jobs', 'youthUnemp');
 
 assertClaim(fromTop(pop) === 17, '17th by population');
-assertClaim(fromTop(infl) === 5 && Number(infl.value) > 40 && fromBottom(growth) === 4 && Number(growth.value) < 0, 'fifth-highest inflation above 40%, fourth-weakest growth, a contraction');
+assertClaim(fromTop(infl) === 6 && Number(infl.value) > 40 && fromBottom(growth) === 9 && Number(growth.value) < 0, 'sixth-highest inflation above 40%, ninth-weakest growth, a contraction');
 assertClaim(fromTop(fossil) === 4 && fromBottom(ren) === 4 && fromTop(co2) === 6 && fromTop(co2pc) === 26, 'fourth-highest fossil share, fourth-lowest renewables, sixth CO2, 26th per person');
 assertClaim(fromBottom(lfpF) === 5 && fromBottom(parl) === 11 && Number(parl.value) < 5, "fifth-lowest women's participation, 11th-lowest share of women MPs (under 5%)");
 assertClaim(fromTop(mig) === 17 && fromBottom(debt) === 3 && fromTop(art) === 14, '17th migrant stock, third-lowest external debt ratio, 14th for science articles');
@@ -52,10 +52,10 @@ const headline = `Iran statistics ${Y}: inflation, energy, emissions, women's wo
     { href: '/country/', label: 'All countries and areas' },
   ]}
 >
-  <Fragment slot="answer">By UN projection, {Y} finds <strong>{people(Number(pop.value))}</strong> people in Iran. In {infl.year} consumer prices climbed <strong>{infl.text}</strong>, fifth fastest anywhere, while real GDP fell {growth.text.replace('-', '')}; fossil fuels generate nearly all of its power.</Fragment>
+  <Fragment slot="answer">By UN projection, {Y} finds <strong>{people(Number(pop.value))}</strong> people in Iran. In {infl.year} consumer prices climbed <strong>{infl.text}</strong>, sixth fastest anywhere, while real GDP fell {growth.text.replace('-', '')}; fossil fuels generate nearly all of its power.</Fragment>
   <div class="story-block prose">
     <h2>How bad is inflation in Iran?</h2>
-    <p>Severe. At {infl.text} in {infl.year}, Iranian inflation ranked {ordinal(fromTop(infl))} of {infl.of}, and the economy contracted by {growth.text.replace('-', '')}; just three economies did worse. The <a href={path('/country/iran/economy/')}>Iran economy page</a> has the yearly series.</p>
+    <p>Severe. At {infl.text} in {infl.year}, Iranian inflation ranked {ordinal(fromTop(infl))} of {infl.of}, and the economy contracted by {growth.text.replace('-', '')}; just eight economies did worse. The <a href={path('/country/iran/economy/')}>Iran economy page</a> has the yearly series.</p>
   </div>
   <div class="story-block prose">
     <h2>Does Iran generate any renewable power?</h2>

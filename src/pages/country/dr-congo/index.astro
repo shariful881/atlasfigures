@@ -23,14 +23,14 @@ assertClaim(fromTop(pop) === 15 && Number(tfr.value) > 5.5, '15th by population,
 assertClaim(fromTop(pov) === 1 && Number(pov.value) > 85, 'highest extreme poverty share, over 85%');
 assertClaim(fromBottom(water) === 1 && fromBottom(elec) === 7 && Number(elec.value) < 25, 'lowest basic water access; seventh-lowest electricity, under a quarter');
 assertClaim(fromTop(forestA) === 6 && Number(forest.value) > 60 && fromBottom(co2pc) === 1, 'sixth-largest forest, over 60%; lowest CO2 per person');
-assertClaim(fromBottom(gdpPc) === 9, 'ninth-lowest GDP per person');
+assertClaim(fromBottom(gdpPc) === 8, 'eighth-lowest GDP per person');
 
 const title = `DR Congo Data ${Y}: Fastest Growth, Poverty, Water, Forests | AtlasFigures`;
 const description = `Among the world's 100-million-plus nations, DR Congo is both the youngest and the quickest to grow. ${pov.text} live below the $3.00-a-day line, the world's highest share, and basic drinking water reaches just ${water.text}.`;
 
 const faq = [
   { q: 'How many Congolese francs equal a dollar?', a: `Around ${fx.text} francs over ${fx.year}, the official yearly average in World Bank data.` },
-  { q: 'How large is DR Congo\'s economy in dollars?', a: `${gdp.text} for ${gdp.year} after real growth of ${growth.text}; spread across the population that is ${gdpPc.text} each, ninth lowest of ${gdpPc.of}.` },
+  { q: 'How large is DR Congo\'s economy in dollars?', a: `${gdp.text} for ${gdp.year} after real growth of ${growth.text}; spread across the population that is ${gdpPc.text} each, eighth lowest of ${gdpPc.of}.` },
   { q: 'How high is the birth rate in DR Congo?', a: `The UN projects ${people(Number(births.value))} births for ${Y}, with women averaging ${tfr.text} children over their lives.` },
   { q: 'Does DR Congo get its power from hydro?', a: `Almost entirely: Ember's ${hydro.year} data credit dams with ${hydro.text} of Congolese generation, ${ordinal(fromTop(hydro))} highest share.` },
 ];

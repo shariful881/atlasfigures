@@ -18,7 +18,7 @@ const san = st('environment', 'sanBasic'), water = st('environment', 'waterBasic
 const nb = st('facts', 'neighbours'), cur = st('facts', 'currency'), tour = st('trade', 'tourists'), ws = st('energy', 'wsShare');
 
 assertClaim(fromTop(lfpF) === 1 && fromTop(lfpM) === 5, 'women\'s labour force participation highest; men fifth');
-assertClaim(Number(povN.value) > 72 && Number(povN.value) < 78 && fromTop(povN) === 2 && fromBottom(gdpPc) === 4, 'national poverty second highest; GDP per head fourth lowest');
+assertClaim(Number(povN.value) > 72 && Number(povN.value) < 78 && fromTop(povN) === 2 && fromBottom(gdpPc) === 3, 'national poverty second highest; GDP per head third lowest');
 assertClaim(fromBottom(san) === 5 && fromBottom(water) === 8 && Number(cook.value) < 3, 'basic sanitation fifth lowest; water eighth lowest; clean cooking under 3%');
 assertClaim(fromBottom(migPct) === 5 && nb.text.startsWith('None') && tour.year === 2020, 'migrant share fifth lowest; no land borders; arrivals for 2020');
 
