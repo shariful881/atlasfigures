@@ -34,7 +34,7 @@ const jump = Math.round((gdp / v('gdp', L - 1)! - 1) * 100);
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 const remPeak = s.remittances.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 5 && ssa[sPos - 1].iso3 === 'AGO' && ssa[sPos + 1].iso3 === 'CIV' && B.gdpRank === 69, 'record GDP; sixth in SSA between Angola and Cote dIvoire; 69th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 5 && ssa[sPos - 1].iso3 === 'AGO' && ssa[sPos + 1].iso3 === 'CIV' && B.gdpRank === 70, 'record GDP; sixth in SSA between Angola and Cote dIvoire; 70th');
 assertClaim(jump === 37 && growth < 6.1, 'dollar GDP up 37% while real growth 6%');
 assertClaim(hiGrowSince === 2019, 'growth fastest since 2019');
 assertClaim(lowInflSince === 2021 && hi23Since === 2001 && i(2023) > 38 && i(2022) > 31, 'inflation lowest since 2021; 2023 highest since 2001');

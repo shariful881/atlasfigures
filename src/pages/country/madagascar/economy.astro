@@ -32,19 +32,19 @@ const netN = rankBy('internetPct', net!.year).length;
 const remJump = Math.round((rem!.value / v('remittances', L - 1)! - 1) * 100);
 const gdpX = (gdp / v('gdp', 2000)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.pcRank === 184 && pcBelow === 2 && B.e.incomeGroup === 'Low income', 'record GDP and per head, yet third-lowest per head; low income');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.pcRank === 197 && pcBelow === 1 && rankBy('gdpPerCapita', L).at(-1)!.iso3 === 'BDI' && B.e.incomeGroup === 'Low income', 'record GDP and per head, yet second-lowest per head, above only Burundi; low income');
 assertClaim(loGrowSince === 2020 && growth < 3.1, 'slowest growth since 2020');
 assertClaim(worst[0] === 2002 && worst[1] < -12 && g(2020) < -7 && g(2009) < -3.9, 'worst 2002; 2020 and 2009 falls');
 assertClaim(iMax[0] === 1995 && iMax[1] > 49 && infl.value > 8, 'inflation peak 1995');
-assertClaim(netRank === 175 && netN === 182 && net!.value < 19, 'internet 175th of 182');
+assertClaim(netRank === 175 && netN === 181 && net!.value < 19, 'internet 175th of 181');
 assertClaim(isMax(s.remittances) && remJump === 52 && Number(gdpX) === 4.2, 'record remittances up 52%; GDP 4.2x 2000');
 assertClaim([2021, 2022, 2023, 2024, L].every((y) => g(y) >= 3 && g(y) < 5), 'growth 3-5% since 2021');
 
 const title = `Madagascar Economy ${L}: Record Output, Yet Among the Poorest | AtlasFigures`;
-const description = `Never before has Madagascar produced as much as in ${L} — ${usd(gdp)} — but at ${usdWhole(perHead)} a head only two economies rank lower. Growth eased to ${pct(growth)}; inflation was ${pct(infl.value)}.`;
+const description = `Never before has Madagascar produced as much as in ${L} — ${usd(gdp)} — but at ${usdWhole(perHead)} a head only one economy ranks lower. Growth eased to ${pct(growth)}; inflation was ${pct(infl.value)}.`;
 
 const faq = [
-  { q: 'Is Madagascar among the poorest economies?', a: `Third from the bottom. At ${usdWhole(perHead)} a head in ${L} — Madagascar\'s best figure so far — just ${pcBelow} economies sat further down the list. It is classed as low income.` },
+  { q: 'Is Madagascar among the poorest economies?', a: `Second from the bottom. At ${usdWhole(perHead)} a head in ${L} — Madagascar\'s best figure so far — only Burundi sat further down the list. It is classed as low income.` },
   { q: `Did Madagascar\'s growth slow in ${L}?`, a: `Yes, to ${pct(growth)} from ${pct(g(L - 1))} — Madagascar\'s softest year since 2020.` },
   { q: 'What was Madagascar\'s worst recession?', a: `2002, when output dropped ${pct(Math.abs(worst[1]))}. Other deep falls came in 2009 (${signedPct(g(2009))}) and 2020 (${signedPct(g(2020))}).` },
   { q: 'Is inflation high in Madagascar?', a: `Moderate: ${pct(infl.value)} in ${L}. The 1995 spike reached ${pct(iMax[1])}.` },
@@ -52,7 +52,7 @@ const faq = [
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Madagascar's economy in ${L}: a record total, but third-lowest income per head`,
+  headline: `Madagascar's economy in ${L}: a record total, but second-lowest income per head`,
 });
 ---
 <Base
@@ -65,7 +65,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Madagascar's economy: bigger than ever, still near the bottom</h1>
         <p class="answer">
-          Madagascar produced more than ever in {L} — <strong>{usd(gdp)}</strong> — yet per person that is only <strong>{usdWhole(perHead)}</strong>, with just two economies below it.
+          Madagascar produced more than ever in {L} — <strong>{usd(gdp)}</strong> — yet per person that is only <strong>{usdWhole(perHead)}</strong>, with just one economy, Burundi, below it.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Madagascar economy, ${L}`} cards={B.cards} />
@@ -83,7 +83,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>How can Madagascar set a record and still be so poor?</h2>
-          <p>Both are true. Total output of {usd(gdp)} and output per head of {usdWhole(perHead)} in {L} were the highest yet in current dollars — but only {pcBelow} economies in the World Bank list recorded less per head. Price-adjusted, the figure is {intDollars(ppp!)}.</p>
+          <p>Both are true. Total output of {usd(gdp)} and output per head of {usdWhole(perHead)} in {L} were the highest yet in current dollars — but only one economy in the World Bank list, Burundi, recorded less per head. Price-adjusted, the figure is {intDollars(ppp!)}.</p>
         </div>
         <LineChart
           title={`GDP per Malagasy, ${s.gdpPerCapita[0][0]}–${L}`}

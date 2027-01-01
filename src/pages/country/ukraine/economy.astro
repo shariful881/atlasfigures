@@ -32,7 +32,7 @@ const decade = [1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999];
 const lowGrowSince = Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x < growth).map(([y]) => y));
 
 assertClaim(worst[0] === 2022 && worst[1] < -28 && s.gdpGrowthPct[0][0] === 1988, '2022 worst year since 1988');
-assertClaim(isMax(s.gdp) && gdp > v('gdp', 2021)! && B.gdpRank === 56, 'record dollar GDP, above 2021; 56th');
+assertClaim(isMax(s.gdp) && gdp > v('gdp', 2021)! && B.gdpRank === 57, 'record dollar GDP, above 2021; 57th');
 assertClaim([2023, 2024, L].every((y) => g(y) > 0) && lowGrowSince === 2022, 'growth since 2023, slowest since 2022');
 assertClaim(infl.year === L && i(2024) < infl.value && i(2022) > 20 && iMax[0] === 1993 && iMax[1] > 4000, 'inflation up again; 2022 above 20%; 1993 peak');
 assertClaim(remPeak[0] === 2021 && rem!.value < 0.6 * remPeak[1] && remRank === 25, 'remittances well below 2021; 25th');

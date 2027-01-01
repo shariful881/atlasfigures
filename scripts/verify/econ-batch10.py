@@ -97,7 +97,7 @@ def common_nou(slug, c):
 # ---------- Norway ----------
 s, c = 'norway', 'NOR'; t = common(s, c, None)
 expect(t, s, {'peak': usd(G[c][2022]), 'drop': f"{round((1 - G[c][L] / G[c][2022]) * 100)}%", 'u2022': p1(UN[c][2022]), 'u2023': p1(UN[c][2023]), 'u2024': p1(UN[c][2024]), 'infl2022': p1(INF[c][2022])})
-claim(s, 'sixth per person after LUX IRL CHE SGP ISL', order(PC, L)[:6] == ['LUX', 'IRL', 'CHE', 'SGP', 'ISL', c])
+claim(s, 'ninth per person after MCO LUX BMU IRL CHE CYM SGP ISL', order(PC, L)[:9] == ['MCO', 'LUX', 'BMU', 'IRL', 'CHE', 'CYM', 'SGP', 'ISL', c])
 claim(s, 'GDP and per person peak 2022; three declines', peak(G, c) == 2022 and peak(PC, c) == 2022 and neg(c) == [1988, 2009, 2020])
 claim(s, 'unemployment up 3 years, highest since 2016; inflation lowest since 2020', all(UN[c][y] > UN[c][y - 1] for y in (2023, 2024, L)) and above_since(UN, c, L) == 2016 and below_since(INF, c, L) == 2020)
 
@@ -111,7 +111,7 @@ claim(s, 'unemployment peak 2002, low 2023; CPI from 1971', peak(UN, c) == 2002 
 # ---------- Ukraine ----------
 s, c = 'ukraine', 'UKR'; t = common_nou(s, c)
 expect(t, s, {'g2022': p1(abs(GR[c][2022])), 'g2023': p1(GR[c][2023]), 'g2024': p1(GR[c][2024]), 'gdp2021': usd(G[c][2021]), 'infl2024': p1(INF[c][2024]), 'infl2022': p1(INF[c][2022]), 'rem peak': usd(REM[c][2021])})
-claim(s, '2022 worst since 1988; record dollar GDP; 56th', min(GR[c], key=GR[c].get) == 2022 and min(GR[c]) == 1988 and peak(G, c) == L and rank(G, c) == 56)
+claim(s, '2022 worst since 1988; record dollar GDP; 57th', min(GR[c], key=GR[c].get) == 2022 and min(GR[c]) == 1988 and peak(G, c) == L and rank(G, c) == 57)
 claim(s, 'growth since 2023 smaller than 2022 loss', (1 + GR[c][2023] / 100) * (1 + GR[c][2024] / 100) * (1 + GR[c][L] / 100) * (1 + GR[c][2022] / 100) < 1 and below_since(GR, c, L) == 2022)
 claim(s, 'falls every year 1990-99; 1993 CPI peak >4000%; unemployment ends 2021', all(GR[c][y] < 0 for y in range(1990, 2000)) and peak(INF, c) == 1993 and INF[c][1993] > 4000 and max(UN[c]) == 2021)
 claim(s, 'remittances peak 2021, 25th', peak(REM, c) == 2021 and rank(REM, c) == 25 and REM[c][L] < 0.6 * REM[c][2021])
@@ -120,14 +120,14 @@ claim(s, 'remittances peak 2021, 25th', peak(REM, c) == 2021 and rank(REM, c) ==
 s, c = 'new-zealand', 'NZL'; t = common(s, c, None)
 expect(t, s, {'g2024': p1(abs(GR[c][2024])), 'u2022': p1(UN[c][2022]), 'pc2021': whole(PC[c][2021]), 'infl2022': p1(INF[c][2022]), 'pc rank': ordn(rank(PC, c))})
 claim(s, '2024 contraction, <1% 2025; unemployment highest since 2016 from 2022 low', GR[c][2024] < 0 and 0 < GR[c][L] < 1 and above_since(UN, c, L) == 2016 and min(UN[c], key=UN[c].get) == 2022)
-claim(s, 'record GDP, per person peak 2021; inflation lowest since 2020; remittances end 2022', peak(G, c) == L and peak(PC, c) == 2021 and below_since(INF, c, L) == 2020 and max(REM[c]) == 2022)
+claim(s, 'record GDP, per person peak 2021, 28th; inflation lowest since 2020; remittances end 2022', peak(G, c) == L and peak(PC, c) == 2021 and rank(PC, c) == 28 and below_since(INF, c, L) == 2020 and max(REM[c]) == 2022)
 
 # ---------- Peru ----------
 s, c = 'peru', 'PER'; t = common(s, c, None)
 expect(t, s, {'g2020': sp(GR[c][2020]), 'g2021': sp(GR[c][2021]), 'infl2022': p1(INF[c][2022]), 'rem rank': ordn(rank(REM, c)), 'times': f"{REM[c][L] / REM[c][2015]:.1f}"})
-claim(s, 'record GDP and per person; 6th in LAC; 46th', peak(G, c) == L and peak(PC, c) == L and order(G, L, LAC).index(c) == 5 and rank(G, c) == 46)
+claim(s, 'record GDP and per person; 6th in LAC; 47th', peak(G, c) == L and peak(PC, c) == L and order(G, L, LAC).index(c) == 5 and rank(G, c) == 47)
 claim(s, '2021 best growth; hyperinflation 1989-90; inflation lowest since 2018', peak(GR, c) == 2021 and INF[c][1989] > 1000 and INF[c][1990] > 7000 and below_since(INF, c, L) == 2018)
-claim(s, 'record remittances, 38th', peak(REM, c) == L and rank(REM, c) == 38)
+claim(s, 'record remittances, 39th', peak(REM, c) == L and rank(REM, c) == 39)
 
 print(f'{ok} checks matched the original World Bank files.')
 if bad:

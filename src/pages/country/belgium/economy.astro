@@ -32,7 +32,7 @@ const negYears = s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y);
 const remRank = rankBy('remittances', L).find((r) => r.iso3 === c.iso3)!.rank;
 const nld = valueIn(econData('NLD').series.gdp, L)!;
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 22 && B.pcRank === 15 && gdp < nld && gdp > nld / 2, 'record GDP and per head; 22nd and 15th; smaller than Netherlands');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 22 && B.pcRank === 21 && gdp < nld && gdp > nld / 2, 'record GDP and per head; 22nd and 21st; smaller than Netherlands');
 assertClaim(loGrowSince === 2020 && [2022, 2023, 2024, L].every((y) => g(y) < g(y - 1)), 'growth slowest since 2020, slowing each year since 2021');
 assertClaim(lowInflSince === 2021 && hi22Since === 1975 && iMax[0] === 1975 && i(2022) > 9.5, 'inflation lowest since 2021; 2022 highest since 1975 peak');
 assertClaim(negYears.join() === '1975,1981,1993,2009,2020', 'five contractions since 1961');

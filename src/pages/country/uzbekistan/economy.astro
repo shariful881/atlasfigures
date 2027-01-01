@@ -34,19 +34,19 @@ const remRank = rankBy('remittances', L).find((r) => r.iso3 === c.iso3)!.rank;
 const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 60 && caOrder[0] === 'KAZ' && caOrder[1] === 'UZB', 'record GDP and per person; 60th; second in Central Asia');
-assertClaim(jump === 21 && hiGrowSince === 2021 && growth > 7.6, 'dollar GDP up 21%; growth fastest since 2021');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 59 && caOrder[0] === 'KAZ' && caOrder[1] === 'UZB', 'record GDP and per person; 59th; second in Central Asia');
+assertClaim(jump === 22 && hiGrowSince === 2021 && growth > 7.6, 'dollar GDP up 22%; growth fastest since 2021');
 assertClaim(lowInflSince === 2016 && iMax[0] === 2018 && iMax[1] > 17 && s.inflationPct[0][0] === 2011, 'inflation lowest since 2016; peak 2018 in a series from 2011');
-assertClaim(isMax(s.remittances) && remRank === 12 && Number(remX) === 4.4 && remPct!.value > 14, 'record remittances, 12th, 4.4x 2015, over 14% of GDP');
-assertClaim(worst[0] === 1992 && worst[1] < -11 && s.gdp[0][0] === 1987 && gdpX === 11, 'worst 1992; GDP from 1987; 11x 2000');
-assertClaim([2021, 2022, 2023, 2024, L].every((y) => g(y) > 6) && remPct!.value > 100 / 7 && gdp < valueIn(econData('KAZ').series.gdp, L)! / 2, 'over 6% since 2021; over a seventh; under half Kazakhstan');
+assertClaim(isMax(s.remittances) && remRank === 12 && Number(remX) === 4.5 && remPct!.value > 12.5, 'record remittances, 12th, 4.5x 2015, over an eighth of GDP');
+assertClaim(worst[0] === 1992 && worst[1] < -11 && s.gdp[0][0] === 1987 && gdpX === 12, 'worst 1992; GDP from 1987; 12x 2000');
+assertClaim([2021, 2022, 2023, 2024, L].every((y) => g(y) > 6) && remPct!.value > 100 / 8 && gdp > valueIn(econData('KAZ').series.gdp, L)! / 2 && gdp < 0.6 * valueIn(econData('KAZ').series.gdp, L)!, 'over 6% since 2021; over an eighth; a little over half Kazakhstan');
 
 const title = `Uzbekistan Economy ${L}: ${pct(growth)} Growth, ${usd(rem!.value)} From Abroad | AtlasFigures`;
 const description = `Real growth of ${pct(growth)} took Uzbekistan\'s GDP to ${usd(gdp)} in ${L}. Remittances of ${usd(rem!.value)} equalled ${pct(remPct!.value)} of GDP, and inflation dipped to ${pct(infl.value)}.`;
 
 const faq = [
   { q: 'Is Uzbekistan growing faster than before?', a: `It is — ${pct(growth)} in ${L}, up from ${pct(g(L - 1))}, and the quickest pace since 2021. In current-dollar terms output leapt ${jump}% in a single year to ${usd(gdp)}.` },
-  { q: 'Is Uzbekistan bigger than Kazakhstan?', a: `No. Uzbekistan is Central Asia\'s second-largest economy; its ${usd(gdp)} is less than half of Kazakhstan\'s total. Worldwide it ranks ${ord(B.gdpRank!)}.` },
+  { q: 'Is Uzbekistan bigger than Kazakhstan?', a: `No. Uzbekistan is Central Asia\'s second-largest economy; its ${usd(gdp)} is a little over half of Kazakhstan\'s total. Worldwide it ranks ${ord(B.gdpRank!)}.` },
   { q: 'How much do Uzbek migrants send home?', a: `${usd(rem!.value)} in ${L}, ${remX}-fold the 2015 inflow. That is ${pct(remPct!.value)} of GDP and puts Uzbekistan ${ord(remRank)} among the world\'s recipients.` },
   { q: 'Is Uzbekistan bringing inflation down?', a: `It is easing: ${pct(infl.value)} in ${L}, below every year back to 2016. Uzbek inflation figures from the World Bank go back only to 2011, and 2018 was the worst year at ${pct(iMax[1])}.` },
   { q: 'What happened after Uzbekistan became independent?', a: `Output fell in 1991–1995, most steeply in 1992 (${signedPct(worst[1])}). Dollar GDP is now roughly ${gdpX} times its 2000 level.` },
@@ -80,7 +80,7 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">Growth has topped 6% each year from 2021, and remittances are worth more than a seventh of GDP.</p>
+        <p class="answer lead">Growth has topped 6% each year from 2021, and remittances are worth more than an eighth of GDP.</p>
 
         <div class="story-block prose">
           <h2>Why did Uzbekistan's GDP jump in {L}?</h2>

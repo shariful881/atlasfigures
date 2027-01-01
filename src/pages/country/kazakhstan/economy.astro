@@ -35,7 +35,7 @@ const shrank = [1991, 1992, 1993, 1994, 1995].every((y) => g(y) < 0);
 const rest3 = ['TKM', 'KGZ', 'TJK'].reduce((a, k) => a + valueIn(econData(k).series.gdp, L)!, 0);
 const pcX = Math.round(perHead / v('gdpPerCapita', 2000)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 48 && B.pcRank === 68 && biggerCA && Number(uzbX) === 2.1 && gdp > 3 * rest3, 'record GDP and per person; 48th/68th; about twice Uzbekistan');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 49 && B.pcRank === 79 && biggerCA && Number(uzbX) === 1.8 && gdp > 3 * rest3, 'record GDP and per person; 49th/79th; about 1.8 times Uzbekistan');
 assertClaim(hiGrowSince === 2011 && Math.abs(growth - 6.5) < 0.01, 'growth fastest since 2011');
 assertClaim(shrank && worst[0] === 1994 && worst[1] < -12, 'shrank every year 1991-95, worst 1994');
 assertClaim(iMax[0] === 1994 && iMax[1] > 1800 && s.inflationPct[0][0] === 1994, 'inflation peak 1994, series start');
@@ -86,7 +86,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Was {L} a strong year for Kazakhstan?</h2>
-          <p>The strongest since 2011: growth of {pct(growth)} followed {pct(g(L - 1))} a year earlier. Output peaked at {usd(gdp)}, ranking {ord(B.gdpRank!)} worldwide and dwarfing Uzbekistan's, Central Asia's second economy, by a factor of about {uzbX}.</p>
+          <p>The strongest since 2011: growth of {pct(growth)} followed {pct(g(L - 1))} a year earlier. Output peaked at {usd(gdp)}, ranking {ord(B.gdpRank!)} worldwide and well ahead of Uzbekistan's, Central Asia's second economy, by a factor of about {uzbX}.</p>
         </div>
         <div class="story-block prose">
           <h2>How deep was the slump after independence?</h2>

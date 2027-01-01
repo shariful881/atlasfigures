@@ -34,12 +34,12 @@ const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 const cze = valueIn(econData('CZE').series.gdp, L)!, pol = valueIn(econData('POL').series.gdp, L)!;
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 37 && B.e.incomeGroup === 'High income' && gdp > cze && gdp < pol / 2, 'record GDP; 37th; high income; between Czechia and Poland');
-assertClaim(slowing && loGrowSince === 2020 && growth < 0.7, 'growth slowed four years running to the weakest since 2020');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 40 && B.e.incomeGroup === 'High income' && gdp > cze && gdp < pol / 2, 'record GDP; 40th; high income; between Czechia and Poland');
+assertClaim(slowing && loGrowSince === 2020 && growth < 0.8, 'growth slowed four years running to the weakest since 2020');
 assertClaim(infl.value > i(L - 1) && hi22Since === 2003 && i(2022) > 13.7 && iMax[0] === 1993 && iMax[1] > 255, 'inflation back up; 2022 highest since 2003; peak 1993');
 assertClaim(hiUSince === 2015 && unemp! > 5.9, 'unemployment highest since 2015');
 assertClaim(worst[0] === 1991 && worst[1] < -12.9 && s.gdp[0][0] === 1987, 'worst 1991; GDP from 1987');
-assertClaim(isMax(s.remittances) && remRank === 22 && Number(remX) === 2.0 && gdpX === 12, 'record remittances 22nd, twice 2015; GDP about 12x 2000');
+assertClaim(isMax(s.remittances) && remRank === 22 && Number(remX) === 2.1 && gdpX === 12, 'record remittances 22nd, just over twice 2015; GDP about 12x 2000');
 
 const title = `Romania Economy ${L}: Growth Slows to ${pct(growth)}, Inflation ${pct(infl.value)} | AtlasFigures`;
 const description = `After a fourth consecutive slowdown Romania grew only ${pct(growth)} in ${L}, even as dollar GDP climbed to ${usd(gdp)}; consumer prices rose ${pct(infl.value)}.`;
@@ -49,7 +49,7 @@ const faq = [
   { q: 'Does the World Bank count Romania as high income?', a: `It does. Each Romanian accounted for ${usdWhole(perHead)} of ${L} GDP (rank: ${ord(B.pcRank!)}), which converts to ${intDollars(ppp!)} in PPP terms.` },
   { q: 'How does Romania\'s economy compare with Poland and Czechia?', a: `Romanian GDP of ${usd(gdp)} exceeds Czechia\'s but is well under half of Poland\'s; worldwide it ranks ${ord(B.gdpRank!)}.` },
   { q: 'Is inflation in Romania rising again?', a: `Yes, modestly: ${pct(i(L - 1))} in ${L - 1}, then ${pct(infl.value)} in ${L}. Romania has not seen a rate above 2022\'s ${pct(i(2022))} since 2003, and 1993 holds the record at ${pct(iMax[1])}.` },
-  { q: 'Are remittances into Romania at a record?', a: `Yes: ${usd(rem!.value)} for ${L}, double the 2015 figure, which ranks Romania ${ord(remRank)} among recipient countries.` },
+  { q: 'Are remittances into Romania at a record?', a: `Yes: ${usd(rem!.value)} for ${L}, just over double the 2015 figure, which ranks Romania ${ord(remRank)} among recipient countries.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,

@@ -33,7 +33,7 @@ const remRank = rankBy('remittances', L).find((r) => r.iso3 === c.iso3)!.rank;
 const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 const uLow = Math.max(...s.unemploymentPct.filter(([y, x]) => y < L && x < unemp!).map(([y]) => y));
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 6 && B.gdpRank === 63, 'record GDP and per head; 7th in LAC; 63rd');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 6 && B.gdpRank === 64, 'record GDP and per head; 7th in LAC; 64th');
 assertClaim(g(L - 1) < 0 && growth > 3.7 && worst[0] === 2020 && worst[1] < -9.2, 'back to growth after 2024 dip; 2020 worst');
 assertClaim(lowInflSince === 2021 && negInfl.join() === '2018,2020' && iMax[0] === 2000 && iMax[1] > 96, 'inflation lowest since 2021; prices fell 2018 and 2020; peak 2000');
 assertClaim(isMax(s.remittances) && remRank === 30 && Number(remX) === 3.2 && remPct!.value > 5.9, 'record remittances 30th, 3.2x 2015');
