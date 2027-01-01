@@ -18,7 +18,7 @@ INF, _ = wdi('FP.CPI.TOTL.ZG'); UN, _ = wdi('SL.UEM.TOTL.ZS'); REM, _ = wdi('BX.
 pop = {}
 with gzip.open('data/raw/un-wpp-2024/WPP2024_Demographic_Indicators_Medium.csv.gz', 'rt', encoding='utf-8-sig') as f:
     for r in csv.DictReader(f):
-        if r['Variant'] == 'Medium' and r['Time'] == '2025' and (r['ISO3_code'] in ('USA',) or r['Location'] == 'World'):
+        if r['Variant'] == 'Medium' and r['Time'] == '2025' and (r['ISO3_code'] or r['Location'] == 'World'):
             pop[r['ISO3_code'] or 'WORLD'] = float(r['TPopulation1July'])
 
 usd = lambda v: f"${v/1e12:.2f} trillion" if v >= 1e12 else f"${v/1e9:.1f} billion" if v >= 1e9 else f"${v/1e6:.1f} million"
@@ -74,6 +74,8 @@ expect(t, s, {'gap with China': usd(G[c][L] - G['CHN'][L]), 'gap with three': us
               'pc 1960': whole(PC[c][1960]), 'times 1960': f"roughly {round(PC[c][L] / PC[c][1960])} times", 'growth 2024': p1(GR[c][2024]), 'g2009': sp(GR[c][2009]), 'g2020': sp(GR[c][2020]), 'g2021': p1(GR[c][2021]),
               'infl 2022': p1(INF[c][2022]), 'infl 2023': p1(INF[c][2023]), 'infl 2024': p1(INF[c][2024]), 'unemp 2020': p1(UN[c][2020]), 'unemp 2010': p1(UN[c][2010])})
 claim(s, 'bigger than China+Germany+Japan', G[c][L] > three)
+pc_ahead = [k for k, _ in sorted([(k, v[L]) for k, v in PC.items() if k in econ and L in v], key=lambda x: -x[1])][:rank(PC, c) - 1]
+claim(s, '10th per person; all economies ahead under 10 million people (largest-population claim)', rank(PC, c) == 10 and all(pop[k] * 1000 < 1e7 for k in pc_ahead))  # WPP counts are in thousands
 claim(s, 'no 2025 CPI', L not in INF[c])
 claim(s, 'only 2009, 2020 negative since 2000', [y for y in GR[c] if y > 2000 and GR[c][y] < 0] == [2009, 2020])
 claim(s, '2021 fastest since 1984', [y for y in GR[c] if y > 1984 and GR[c][y] >= GR[c][2021]] == [2021] and GR[c][1984] > GR[c][2021])

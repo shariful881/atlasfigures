@@ -28,11 +28,11 @@ const uHiSince = Math.max(...s.unemploymentPct.filter(([y, x]) => y < L && x > u
 const uPeak = s.unemploymentPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 
-assertClaim(B.gdpRank === 25 && B.pcRank === 13, '25th by GDP, 13th per person');
+assertClaim(B.gdpRank === 25 && B.pcRank === 17, '25th by GDP, 17th per person');
 assertClaim(hi23 === 1991 && i(2022) > 8 && i(2023) > 8, 'inflation above 8% in 2022 and 2023, 2023 highest since 1991');
 assertClaim(infl.year === L && infl.value < 1 && loInfl === 2020, 'inflation under 1%, lowest since 2020');
 assertClaim(uHiSince === 2021 && u(2023) < u(2024) && u(2024) < unemp! && uPeak[0] === 1997, 'unemployment highest since 2021, rising two years; peak 1997');
-assertClaim(g(2023) < 0 && growth > g(2024) && g(2024) > 0 && worst[0] === 2009, '2023 contraction, growth picking up; 2009 worst');
+assertClaim(g(2023) < 0 && g(2024) > 0 && growth > 0 && worst[0] === 2009, '2023 contraction, growth in 2024 and the latest year; 2009 worst');
 assertClaim([1991, 1992, 1993].every((y) => g(y) < 0), 'three-year downturn 1991-93');
 
 const title = `Sweden Economy ${L}: Inflation Down, Unemployment Up | AtlasFigures`;

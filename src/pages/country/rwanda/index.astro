@@ -23,9 +23,9 @@ const co2pc = st('environment', 'co2pc'), debt = st('economy', 'extDebtPct'), ne
 
 assertClaim(fromTop(women) === 1 && women.year === 2025 && aboveSince(s.womenParliamentPct, 60) === 2013 && aboveSince(s.womenParliamentPct, 50) === 2008, 'women MPs highest; above 60% since 2013, above half since 2008');
 assertClaim(fromTop(dens) === 20 && fromTop(arable) === 7 && fromTop(farm) === 13 && Number(arable.value) > 48 && Number(arable.value) < 50, 'density 20th; arable 7th, just under half; farmland 13th');
-assertClaim(fromTop(gdpG) === 7 && fromBottom(gdpPc) === 17, 'growth 7th; GDP per head 17th lowest');
-assertClaim(fromTop(ptr) === 2 && fromTop(enr) === 2 && Number(enr.value) > 140, 'pupils per teacher 2nd; gross enrolment 2nd, above 140%');
-assertClaim(fromBottom(co2pc) === 12 && fromTop(debt) === 13 && fromBottom(net) === 23 && fromTop(pov) === 17 && Number(pov.value) > 85, 'CO2 per head 12th lowest; debt 13th; internet 23rd lowest; $8.30 poverty 17th, above 85%');
+assertClaim(fromTop(gdpG) === 6 && fromBottom(gdpPc) === 18, 'growth 6th; GDP per head 18th lowest');
+assertClaim(fromTop(ptr) === 20 && fromTop(enr) === 2 && Number(enr.value) > 140, 'pupils per teacher 20th; gross enrolment 2nd, above 140%');
+assertClaim(fromBottom(co2pc) === 12 && fromTop(debt) === 13 && fromBottom(net) === 22 && fromTop(pov) === 17 && Number(pov.value) > 85, 'CO2 per head 12th lowest; debt 13th; internet 22nd lowest; $8.30 poverty 17th, above 85%');
 
 const title = `Rwanda in Figures ${Y}: Women Lawmakers, Crowded Farmland, Growth | AtlasFigures`;
 const description = `Women hold ${women.text} of seats in Rwanda's lower house (${women.year}), more than in any other parliament. Nearly half the land is arable and GDP grew ${gdpG.text}.`;
@@ -68,10 +68,10 @@ const headline = `Rwanda in figures ${Y}: a women-majority parliament, crowded f
   </div>
   <div class="story-block prose">
     <h2>Does Rwanda's GDP grow faster than most?</h2>
-    <p>Much faster: real GDP went up {gdpG.text} in {gdpG.year}, seventh fastest of {gdpG.of}. Incomes remain low, though, with GDP per person of {gdpPc.text} ranking {ordinal(fromBottom(gdpPc))} from the bottom of {gdpPc.of}.</p>
+    <p>Much faster: real GDP went up {gdpG.text} in {gdpG.year}, sixth fastest of {gdpG.of}. Incomes remain low, though, with GDP per person of {gdpPc.text} ranking {ordinal(fromBottom(gdpPc))} from the bottom of {gdpPc.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>Are Rwanda's primary classrooms overcrowded?</h2>
-    <p>Almost nowhere are classes bigger. Rwanda's {ptr.year} ratio of {ptr.text} children for every primary teacher is beaten by just one of {ptr.of} school systems. Gross enrolment of {enr.text} ({enr.year}), likewise second highest, passes 100% because over-age and repeating pupils count too. Births and age groups: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
+    <p>Fairly crowded. Rwanda's {ptr.year} ratio of {ptr.text} children for every primary teacher is exceeded in nineteen of {ptr.of} school systems. Gross enrolment of {enr.text} ({enr.year}), second highest of {enr.of}, passes 100% because over-age and repeating pupils count too. Births and age groups: <a href={path('/country/rwanda/population/')}>Rwanda population page</a>.</p>
   </div>
 </CountryHub>

@@ -36,7 +36,7 @@ assertClaim(s.gdpGrowthPct.filter(([y]) => y > 2020 && y < L).every(([, x]) => x
 assertClaim(g(1998) < -4 && g(1998) < g(1980) && g(1998) < g(2020), '1998 the largest of the three falls');
 assertClaim(jpRatio > 2 && jpRatio < 3, 'Japan more than twice as large');
 assertClaim(first20k >= 2000 && first20k < 2010, 'passed $20,000 in the 2000s');
-assertClaim(net!.value > 97, 'nearly everyone online');
+assertClaim(net!.value > 95, 'more than nineteen in twenty online');
 assertClaim(unemp! < 3, 'unemployment under 3%');
 
 const title = `South Korea Economy ${L}: GDP and Income | AtlasFigures`;
@@ -104,7 +104,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>How connected and employed are Koreans?</h2>
-          <p>Almost everyone is online: {pct(net!.value)} of people used the internet in {net!.year}. The jobless rate was {pct(unemp!)}, an ILO model estimate, and the cost of living went up {pct(infl.value)} in {L}, down from {pct(v('inflationPct', 2022)!)} in 2022.</p>
+          <p>More than nineteen in twenty are online: {pct(net!.value)} of people used the internet in {net!.year}. The jobless rate was {pct(unemp!)}, an ILO model estimate, and the cost of living went up {pct(infl.value)} in {L}, down from {pct(v('inflationPct', 2022)!)} in 2022.</p>
         </div>
 
         <nav class="related" aria-label="Related pages">

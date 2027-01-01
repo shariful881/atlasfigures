@@ -28,7 +28,7 @@ const deflation = s.inflationPct.filter(([y, x]) => y >= 2010 && x < 0).map(([y]
 const uHiSince = Math.max(...s.unemploymentPct.filter(([y, x]) => y < L && x > unemp!).map(([y]) => y));
 const uLow = s.unemploymentPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 
-assertClaim(B.pcRank === 3 && top[0].iso3 === 'LUX' && top[1].iso3 === 'IRL', 'third per person after Luxembourg and Ireland');
+assertClaim(B.pcRank === 5 && top.slice(0, 4).map((r) => r.iso3).join() === 'MCO,LUX,BMU,IRL', 'fifth per person after Monaco, Luxembourg, Bermuda and Ireland');
 assertClaim(gdp >= 1e12 && s.gdp.every(([y, x]) => y === L || x < 1e12) && B.gdpRank === 20, 'GDP above $1 trillion for the first time; 20th');
 assertClaim(infl.year === L && infl.value < 0.5 && eca[0].iso3 === 'CYP' && eca[1].iso3 === c.iso3, 'inflation 0.2%, second-lowest in Europe & Central Asia after Cyprus');
 assertClaim(deflation.join() === '2012,2013,2014,2015,2016,2020', 'prices fell in six years since 2010');
@@ -37,10 +37,10 @@ assertClaim(uHiSince === 2021 && unemp! < 5 && uLow[0] === 1991 && unemp! > u(20
 assertClaim(ppp! < perHead, 'PPP figure below the dollar figure');
 
 const title = `Switzerland Economy ${L}: $1 Trillion GDP, Prices Nearly Flat | AtlasFigures`;
-const description = `Swiss GDP crossed one trillion dollars in ${L}, a first, reaching ${usd(gdp)}. At ${usdWhole(perHead)} per person it ranks third in the world, and consumer prices rose only ${pct(infl.value)}.`;
+const description = `Swiss GDP crossed one trillion dollars in ${L}, a first, reaching ${usd(gdp)}. At ${usdWhole(perHead)} per person it ranks fifth in the world, and consumer prices rose only ${pct(infl.value)}.`;
 
 const faq = [
-  { q: 'Is Switzerland the richest country per person?', a: `Third on ${L} World Bank figures, at ${usdWhole(perHead)} per person, behind Luxembourg (${usdWhole(top[0].value)}) and Ireland (${usdWhole(top[1].value)}).` },
+  { q: 'Is Switzerland the richest country per person?', a: `Fifth on ${L} World Bank figures, at ${usdWhole(perHead)} per person, behind Monaco (${usdWhole(top[0].value)}), Luxembourg (${usdWhole(top[1].value)}), Bermuda (${usdWhole(top[2].value)}) and Ireland (${usdWhole(top[3].value)}).` },
   { q: 'Why is Swiss inflation so low?', a: `The World Bank figures do not explain it; they show ${pct(infl.value)} in ${L}, the second-lowest rate in its Europe & Central Asia region after Cyprus. Even the 2022 peak was only ${pct(i(2022))}.` },
   { q: 'When did Switzerland\'s GDP pass $1 trillion?', a: `In ${L}, at ${usd(gdp)}, ranking ${ord(B.gdpRank!)} in the world.` },
   { q: 'Have prices in Switzerland ever fallen?', a: `Yes. Consumer prices were lower than a year earlier in six years since 2010: 2012 to 2016 and 2020.` },
@@ -48,7 +48,7 @@ const faq = [
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Switzerland's economy ${L}: a trillion-dollar GDP, third-highest income per head, inflation near zero`,
+  headline: `Switzerland's economy ${L}: a trillion-dollar GDP, fifth-highest income per head, inflation near zero`,
 });
 ---
 <Base
@@ -61,7 +61,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Switzerland's economy: a trillion dollars, near-zero inflation</h1>
         <p class="answer">
-          In {L} the Swiss economy topped a trillion dollars for the first time, at <strong>{usd(gdp)}</strong>. Output per person, <strong>{usdWhole(perHead)}</strong>, is the third highest in the world, and inflation was just {pct(infl.value)}.
+          In {L} the Swiss economy topped a trillion dollars for the first time, at <strong>{usd(gdp)}</strong>. Output per person, <strong>{usdWhole(perHead)}</strong>, is the fifth highest in the world, and inflation was just {pct(infl.value)}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Switzerland economy, ${L}`} cards={B.cards} />
@@ -79,7 +79,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is Switzerland among the richest countries?</h2>
-          <p>Yes: {usdWhole(perHead)} per resident in {L}, behind only Luxembourg ({usdWhole(top[0].value)}) and Ireland ({usdWhole(top[1].value)}). Adjusted for purchasing power it drops to {intDollars(ppp!)}, below the dollar number, because Swiss prices are high.</p>
+          <p>Yes: {usdWhole(perHead)} per resident in {L}, behind only Monaco ({usdWhole(top[0].value)}), Luxembourg ({usdWhole(top[1].value)}), Bermuda ({usdWhole(top[2].value)}) and Ireland ({usdWhole(top[3].value)}). Adjusted for purchasing power it drops to {intDollars(ppp!)}, below the dollar number, because Swiss prices are high.</p>
         </div>
         <LineChart
           title={`Switzerland's income per head in dollars since 1960`}
