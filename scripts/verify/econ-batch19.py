@@ -107,19 +107,19 @@ gapsL = sorted([(k, LM[k][L] - LF[k][L]) for k in LM if k in econ and L in LM[k]
 s, c = 'ireland', 'IRL'; t = common(s, c, None)
 expect(t, s, {'pcrank': ordn(ordr(PC, L).index(c) + 1), 'grank': ordn(rank(GR, c)), 'gmax': p1(GR[c][2015]), 'g2016': p1(GR[c][2016]), 'g2021': p1(GR[c][2021]), 'g2023': p1(abs(GR[c][2023])), 'g2024': p1(GR[c][2024]),
               'exp': usd(EXP[c][L]), 'exp%': f"{round(EXP[c][L] / G[c][L] * 100)}%", 'exprank': ordn(ordr(EXP, L).index(c) + 1), 'x2000': f"{G[c][L] / G[c][2000]:.1f} times", 'umax': p1(UN[c][1991]), 'u2012': p1(UN[c][2012]),
-              'i2022': p1(INF[c][2022]), 'imax': p1(INF[c][1975]), 'ppp': intd(PPP[c][L])})
-claim(s, 'records; 2nd after LUX; 3rd growth, best since 2021; record 2015; fall 2023; exports 7th; unemployment peak 1991; inflation peak 1975',
-      peak(G, c) == L and peak(PC, c) == L and ordr(PC, L)[:2] == ['LUX', c] and rank(GR, c) == 3 and hi_since(GR, c) == 2021 and peak(GR, c) == 2015 and GR[c][2023] < 0
+              'i2022': p1(INF[c][2022]), 'imax': p1(INF[c][1975]), 'ppp': intd(PPP[c][L]), 'pcn': f"of {len(ordr(PC, L))} economies", 'h1': 'fourth-highest GDP per person' if ordr(PC, L).index(c) == 3 else '?', 'ahead': 'behind only Monaco, Luxembourg and Bermuda', 'since': f"best Irish figure since {hi_since(GR, c)}", 'exp7': f"{usd(EXP[c][L])} — {ordn(ordr(EXP, L).index(c) + 1)} among all economies"})
+claim(s, 'records; 4th after MCO, LUX, BMU; 12th growth, best since 2022; record 2015; fall 2023; exports 7th; unemployment peak 1991; inflation peak 1975',
+      peak(G, c) == L and peak(PC, c) == L and ordr(PC, L)[:4] == ['MCO', 'LUX', 'BMU', c] and rank(GR, c) == 12 and hi_since(GR, c) == 2022 and peak(GR, c) == 2015 and GR[c][2023] < 0
       and ordr(EXP, L).index(c) == 6 and peak(UN, c) == 1991 and peak(INF, c) == 1975)
 
 # ---------- Austria ----------
 s, c = 'austria', 'AUT'; t = common(s, c, None)
 b2b = [y for y in GR[c] if GR[c][y] < 0 and GR[c].get(y - 1, 1) < 0]
 expect(t, s, {'g2023': p1(abs(GR[c][2023])), 'g2024': p1(abs(GR[c][2024])), 'glow': ordn(lowpos(GR, c)), 'i2022': p1(INF[c][2022]), 'i2024': p1(INF[c][2024]), 'umax': p1(UN[c][2021]), 'u2024': p1(UN[c][2024]),
-              'pcrank': ordn(rank(PC, c)), 'forest': p1(FP[c][2024]), 'ppp': intd(PPP[c][L])})
+              'pcrank': ordn(rank(PC, c)), 'forest': p1(FP[c][2024]), 'ppp': intd(PPP[c][L]), 'gn': f"weakest of {len(ordr(GR, L))}"})
 claim(s, 'only back-to-back contraction 2023-24 since 1961; 20th weakest; records; 2022 inflation highest since 1974; unemployment peak 2021, rising',
       b2b == [2024] and min(GR[c]) == 1961 and lowpos(GR, c) == 20 and peak(G, c) == L and peak(PC, c) == L and max(k for k in INF[c] if k < 2022 and INF[c][k] >= INF[c][2022]) == 1974
-      and peak(UN, c) == 2021 and UN[c][2024] < UN[c][L])
+      and peak(UN, c) == 2021 and UN[c][2024] < UN[c][L] and rank(PC, c) == 18)
 
 # ---------- Czechia ----------
 s, c = 'czechia', 'CZE'; t = common(s, c, None)
@@ -139,10 +139,10 @@ claim(s, 'dollar peaks 2008; PPP record; falls 2009-13 and 2015-16; worst 2011; 
 
 # ---------- Laos ----------
 s, c = 'laos', 'LAO'; t = common(s, c, None)
-expect(t, s, {'i2022': p1(INF[c][2022]), 'i2023': p1(INF[c][2023]), 'i2024': p1(INF[c][2024]), 'imax': p1(INF[c][1999]), 'irank': ordn(ordr(INF, 2023).index(c) + 1), 'g2020': p1(GR[c][2020]),
+expect(t, s, {'i2022': p1(INF[c][2022]), 'i2023': p1(INF[c][2023]), 'i2024': p1(INF[c][2024]), 'imax': p1(INF[c][1999]), 'irank': ordn(ordr(INF, 2023).index(c) + 1), 'iten': 'with only ten countries higher', 'g2020': p1(GR[c][2020]),
               'gdppeak': usd(G[c][2020]), 'agri': p1(EMP[c][L]), 'agrirank': ordn(ordr(EMP, L).index(c) + 1), 'lit': p1(LIT[c][2023]), 'rem': usd(REM[c][L]), 'rem%': p1(REMP[c][L]), 'ppp': intd(PPP[c][L])})
-claim(s, 'GDP peak 2020, per head 2019; 2023 inflation highest since 1999 (peak), 10th; best since 2019; faster each year since 2020; agriculture 6th; literacy 2023; record remittances; GDP from 1984, inflation from 1989',
-      peak(G, c) == 2020 and peak(PC, c) == 2019 and max(k for k in INF[c] if k < 2023 and INF[c][k] >= INF[c][2023]) == 1999 and peak(INF, c) == 1999 and ordr(INF, 2023).index(c) == 9
+claim(s, 'GDP peak 2020, per head 2019; 2023 inflation highest since 1999 (peak), 11th; best since 2019; faster each year since 2020; agriculture 6th; literacy 2023; record remittances; GDP from 1984, inflation from 1989',
+      peak(G, c) == 2020 and peak(PC, c) == 2019 and max(k for k in INF[c] if k < 2023 and INF[c][k] >= INF[c][2023]) == 1999 and peak(INF, c) == 1999 and ordr(INF, 2023).index(c) == 10
       and hi_since(GR, c) == 2019 and all(GR[c][y] > GR[c][y - 1] for y in range(2021, L + 1)) and ordr(EMP, L).index(c) == 5 and max(LIT[c]) == 2023 and peak(REM, c) == L and min(G[c]) == 1984 and min(INF[c]) == 1989)
 
 if bad:

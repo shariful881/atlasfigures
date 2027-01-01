@@ -32,14 +32,14 @@ const remRank = rankBy('remittancesPctGdp', rem!.year).find((r) => r.iso3 === c.
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(g(2022).toFixed(1) === g(2023).toFixed(1) && gRank === 4 && hi24 === 1988 && g(2022) > 8.9 && g(2023) > 8.9 && g(2024) > 11.5, '11.1% 4th; 2024 11.5% fastest since 1988; ~9.0% in 2022 and 2023');
+assertClaim(g(2022).toFixed(1) === g(2023).toFixed(1) && gRank === 3 && hi24 === 1988 && g(2022) > 8.9 && g(2023) > 8.9 && g(2024) > 11.5, '11.1% 3rd; 2024 11.5% fastest since 1988; ~9.0% in 2022 and 2023');
 assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && x21 === '2.4', 'record GDP, 2.4 times 2021');
-assertClaim(rem!.year === 2024 && remRank === 14 && remPeakShare[0] === 2021 && remPeakShare[1] > 32.5 && remPeak[0] === 2022, 'remittances 17.6% (14th), share peak 32.6% in 2021, dollar peak 2022');
+assertClaim(rem!.year === L && remRank === 15 && remPeakShare[0] === 2021 && remPeakShare[1] > 32.5 && [2022, 2023, 2024, L].every((y) => v('remittancesPctGdp', y)! < v('remittancesPctGdp', y - 1)!) && remPeak[0] === L, 'remittances 16.6% (15th) in 2025, share peak 32.6% in 2021 and lower every year since, dollar record 2025');
 assertClaim(worst[0] === 1994 && s.gdpGrowthPct[0][0] === 1987 && s.gdp[0][0] === 1990 && g(2020) < -7, 'worst 1994; growth from 1987, GDP from 1990; 2020 -7.1%');
 assertClaim(iMax[0] === 1999 && s.inflationPct[0][0] === 1996 && i(2022) > 13.8 && i(2024) < 5.1, 'inflation peak 1999; series from 1996; 13.9% in 2022; 5.0% in 2024');
 
-const title = `Kyrgyzstan Economy ${L}: Fourth-Fastest Growth in the World | AtlasFigures`;
-const description = `The Kyrgyz economy expanded ${pct(growth)} in ${L}, fourth-fastest in the world, after ${pct(g(2024))} in 2024. Dollar GDP reached ${usd(gdp)}, ${x21} times its 2021 size.`;
+const title = `Kyrgyzstan Economy ${L}: Third-Fastest Growth in the World | AtlasFigures`;
+const description = `The Kyrgyz economy expanded ${pct(growth)} in ${L}, third-fastest in the world, after ${pct(g(2024))} in 2024. Dollar GDP reached ${usd(gdp)}, ${x21} times its 2021 size.`;
 
 const faq = [
   { q: 'Does Kyrgyzstan rank among the top growers?', a: `It does: ${pct(growth)} in ${L} (${ord(gRank)} worldwide), on top of 2024's ${pct(g(2024))}, which beat every year back to 1988, after ${pct(g(2022))} in both 2022 and 2023.` },
@@ -63,7 +63,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Kyrgyzstan's economy: one of the world's fastest growers</h1>
         <p class="answer">
-          In {L} the Kyrgyz economy grew <strong>{pct(growth)}</strong> after inflation — fourth among the world's economies, taking dollar output to <strong>{usd(gdp)}</strong>.
+          In {L} the Kyrgyz economy grew <strong>{pct(growth)}</strong> after inflation — third among the world's economies, taking dollar output to <strong>{usd(gdp)}</strong>.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Kyrgyzstan economy, ${L}`} cards={B.cards} />
@@ -81,7 +81,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Where does Kyrgyz growth rank globally?</h2>
-          <p>Near the top. The {L} expansion of {pct(growth)} placed Kyrgyzstan {ord(gRank)} of 186 economies, on the heels of {pct(g(2024))} in 2024 (best since 1988) and {pct(g(2022))} in each of 2022 and 2023. Measured in dollars, output is {usd(gdp)} — {x21} times the 2021 level — and each resident's share, {usdWhole(perHead)}, is a record.</p>
+          <p>Near the top. The {L} expansion of {pct(growth)} placed Kyrgyzstan {ord(gRank)} of {rankBy('gdpGrowthPct', L).length} economies, on the heels of {pct(g(2024))} in 2024 (best since 1988) and {pct(g(2022))} in each of 2022 and 2023. Measured in dollars, output is {usd(gdp)} — {x21} times the 2021 level — and each resident's share, {usdWhole(perHead)}, is a record.</p>
         </div>
         <LineChart
           title={`Kyrgyz economic growth, ${s.gdpGrowthPct[0][0]}–${L}`}
@@ -92,7 +92,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Are remittances still central to the Kyrgyz economy?</h2>
-          <p>Still large, but a smaller slice. The {rem!.year} total from Kyrgyz workers abroad (latest data) was {usd(rem!.value)}; set against GDP, {pct(remPct!.value)}, the {ord(remRank)}-highest ratio in the world. In 2021 the ratio stood at {pct(remPeakShare[1])}; it has fallen since because output outpaced the inflows, whose dollar peak came in 2022.</p>
+          <p>Still large, but a smaller slice. The {rem!.year} total from Kyrgyz workers abroad (latest data) was {usd(rem!.value)}; set against GDP, {pct(remPct!.value)}, the {ord(remRank)}-highest ratio in the world. In 2021 the ratio stood at {pct(remPeakShare[1])}; it has dropped in each year since because output outpaced the inflows, even as these hit a dollar record in {L}.</p>
         </div>
         <LineChart
           title={`Kyrgyz remittance inflows relative to output, ${s.remittancesPctGdp[0][0]}–${rem!.year}`}
