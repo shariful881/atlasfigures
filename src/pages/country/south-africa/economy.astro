@@ -40,7 +40,7 @@ assertClaim(africa[0].iso3 === c.iso3 && africa[1].iso3 === 'EGY' && africa[2].i
 assertClaim(peak[0] === 2011 && pcPeak[0] === 2011 && gdp < peak[1] && perHead < pcPeak[1], 'GDP and GDP per person below 2011 peaks');
 assertClaim(uPos === 2 && uDesc[0].iso3 === 'SWZ', 'second-highest unemployment, after Eswatini');
 assertClaim(uMax[0] === 2021 && uMin[0] === 2007 && s.unemploymentPct[0][0] === 1991, 'unemployment peak 2021, low 2007, series from 1991');
-assertClaim(g(2023) < 1 && g(2024) < 1 && growth > 1 && hiGrowSince === 2022, 'growth under 1% in 2023 and 2024, latest highest since 2022');
+assertClaim(g(2023) < 1 && g(2024) < 1 && growth < 1 && growth > g(2023) && hiGrowSince === 2022, 'growth under 1% each year 2023 to latest, latest highest since 2022');
 assertClaim(worst[0] === 2020 && s.gdpGrowthPct[0][0] === 1961, '2020 the worst year since 1961');
 assertClaim(infl.year === L && lowInflSince === 2005, 'inflation lowest since 2005');
 assertClaim(unemp! > 30, 'more than three in ten unemployed');
@@ -110,7 +110,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Why has South African income per person fallen since 2011?</h2>
-          <p>Measured in dollars, output per inhabitant peaked at {usdWhole(pcPeak[1])} in 2011 and had slipped to {usdWhole(perHead)} by {L}, ranking {ord(B.pcRank!)}; corrected for price differences (PPP) it comes to {intDollars(ppp!)}. Real growth was below 1% in both 2023 and 2024 before {pct(growth)} in {L}.</p>
+          <p>Measured in dollars, output per inhabitant peaked at {usdWhole(pcPeak[1])} in 2011 and had slipped to {usdWhole(perHead)} by {L}, ranking {ord(B.pcRank!)}; corrected for price differences (PPP) it comes to {intDollars(ppp!)}. Real growth has stayed below 1% in every year from 2023, with {pct(growth)} in {L}.</p>
         </div>
         <div class="story-block prose">
           <h2>What happened to prices in South Africa?</h2>

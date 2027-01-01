@@ -27,18 +27,18 @@ const remRank = rankBy('remittances', rem!.year).find((r) => r.iso3 === c.iso3)!
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const times = gdp / v('gdp', 2000)!;
 
-assertClaim(B.gdpRank === 33 && s.gdp.every(([y, x]) => y === L || x < gdp), '33rd; record dollar GDP');
-assertClaim(growth > 5 && growth > g(L - 1) && Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x > growth).map(([y]) => y)) === 2022, 'growth above 5%, fastest since 2022');
+assertClaim(B.gdpRank === 34 && s.gdp.every(([y, x]) => y === L || x < gdp), '34th; record dollar GDP');
+assertClaim(growth > 5 && g(L - 1) > 5 && Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L - 1 && x > 5).map(([y]) => y)) === 2022, 'growth above 5% in the last two years, last before that in 2022');
 assertClaim(infl.year === L && infl.value < 1.5 && Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y)) === 2020, 'inflation lowest since 2020');
-assertClaim(net!.value > 97.5 && netRank === 12, 'internet use 98%, 12th');
+assertClaim(net!.value > 97.5 && netRank === 4, 'internet use 98%, 4th');
 assertClaim(worst[0] === 1998 && s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y).join() === '1985,1998,2009,2020', 'four down years; 1998 the worst');
 assertClaim(times > 5 && times < 5.1 && remRank === 28, 'GDP about five times 2000; remittances 28th');
 
 const title = `Malaysia Economy ${L}: GDP Growth Above 5% | AtlasFigures`;
-const description = `Malaysian GDP was ${pct(growth)} higher in real terms in ${L}, the best gain since 2022, reaching ${usd(gdp)}. Inflation slowed to ${pct(infl.value)}, and ${pct(net!.value)} of Malaysians use the internet.`;
+const description = `Malaysian GDP was ${pct(growth)} higher in real terms in ${L}, a second year above 5%, reaching ${usd(gdp)}. Inflation slowed to ${pct(infl.value)}, and ${pct(net!.value)} of Malaysians use the internet.`;
 
 const faq = [
-  { q: 'What was Malaysia\'s growth rate in ' + L + '?', a: `${pct(growth)} in ${L}, up from ${pct(g(L - 1))} and the best since 2022 (${pct(g(2022))}).` },
+  { q: 'What was Malaysia\'s growth rate in ' + L + '?', a: `${pct(growth)} in ${L}, after ${pct(g(L - 1))} the year before; growth had last passed 5% in 2022 (${pct(g(2022))}).` },
   { q: 'What is Malaysia\'s GDP in dollars?', a: `${usd(gdp)} for ${L} (${ord(B.gdpRank!)} globally), roughly quintuple its 2000 level.` },
   { q: 'What is GDP per capita in Malaysia?', a: `${usdWhole(perHead)} in ${L}, ranking ${ord(B.pcRank!)}; with prices equalised (PPP), ${intDollars(ppp!)}. This averages total output over the population and is not a household-income measure.` },
   { q: 'Did the 1997–98 Asian crisis hit Malaysia?', a: `Yes: output fell ${pct(Math.abs(worst[1]))} in 1998, Malaysia's worst year in World Bank data. The other declines were 1985, 2009 and 2020.` },
@@ -46,7 +46,7 @@ const faq = [
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Malaysia's economy ${L}: ${pct(growth)} growth, the fastest since 2022`,
+  headline: `Malaysia's economy ${L}: ${pct(growth)} growth, a second year above 5%`,
 });
 ---
 <Base
@@ -59,7 +59,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Malaysia's economy: growth picks up</h1>
         <p class="answer">
-          Malaysia's real growth reached <strong>{pct(growth)}</strong> in {L}, the best since 2022, taking GDP to <strong>{usd(gdp)}</strong>, while inflation eased to {pct(infl.value)}.
+          Malaysia's real growth reached <strong>{pct(growth)}</strong> in {L}, above 5% for a second year, taking GDP to <strong>{usd(gdp)}</strong>, while inflation eased to {pct(infl.value)}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Malaysia economy, ${L}`} cards={B.cards} />
@@ -73,11 +73,11 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">Faster growth, slower inflation and near-universal internet use mark Malaysia's latest figures.</p>
+        <p class="answer lead">Two years of growth above 5%, slower inflation and near-universal internet use mark Malaysia's latest figures.</p>
 
         <div class="story-block prose">
-          <h2>Is Malaysia's economy accelerating?</h2>
-          <p>Yes. Output was up {pct(growth)} in {L}, after {pct(g(L - 1))} in {L - 1} and {pct(g(2023))} in 2023, the quickest since 2022. Malaysia's output has fallen in just four years in the World Bank series: 1985, 1998 ({signedPct(g(1998))}), 2009 and 2020.</p>
+          <h2>Is Malaysia's growth holding above 5%?</h2>
+          <p>Yes, for a second year. Output was up {pct(growth)} in {L}, after {pct(g(L - 1))} in {L - 1} and {pct(g(2023))} in 2023; before that, growth last topped 5% in 2022. Malaysia's output has fallen in just four years in the World Bank series: 1985, 1998 ({signedPct(g(1998))}), 2009 and 2020.</p>
         </div>
         <div class="story-block prose">
           <h2>Has Malaysia's GDP reached a new high?</h2>
@@ -96,7 +96,7 @@ const schema = econSchema({
         </div>
         <div class="story-block prose">
           <h2>Is Malaysia one of the most connected countries?</h2>
-          <p>Yes. The ITU counts {pct(net!.value)} of Malaysians as internet users in {net!.year}, {ord(netRank)} highest among the economies with data for that year.</p>
+          <p>Yes. The ITU counts {pct(net!.value)} of Malaysians as internet users in {net!.year}, {ord(netRank)} highest among the {rankBy('internetPct', net!.year).length} economies with data for that year.</p>
         </div>
         <LineChart
           title={`Internet users in Malaysia, 1995–${net!.year}`}

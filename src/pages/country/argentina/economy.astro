@@ -30,7 +30,7 @@ const uMax = s.unemploymentPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const hiGrowSince = Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x > growth).map(([y]) => y));
 const inflYears = s.inflationPct.map(([y]) => y);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 24, 'record GDP and GDP per person; 24th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 23, 'record GDP and GDP per person; 23rd');
 assertClaim(lac[0].iso3 === 'BRA' && lac[1].iso3 === 'MEX' && lac[2].iso3 === c.iso3, 'third in Latin America after Brazil and Mexico');
 assertClaim(g(2023) < 0 && g(2024) < 0 && growth > 0 && hiGrowSince === 2022, 'growth after two declines, fastest since 2022');
 assertClaim(negs.length * 3 > L - 1960 && negs.length === 26 && s.gdpGrowthPct[0][0] === 1961, '26 years of decline since 1961');

@@ -84,7 +84,7 @@ claim(s, 'largest in Africa, EGY, NGA next', af[:3] == [c, 'EGY', 'NGA'])
 claim(s, 'GDP and per person below 2011 peaks', peak(G, c) == 2011 and peak(PC, c) == 2011)
 claim(s, 'second-highest unemployment after Eswatini; >30%', ud[:2] == ['SWZ', c] and UN[c][L] > 30)
 claim(s, 'unemployment peak 2021, low 2007, from 1991', um == 2021 and un_ == 2007 and min(UN[c]) == 1991)
-claim(s, 'growth <1% 2023-24; latest best since 2022; 2020 worst since 1961', GR[c][2023] < 1 and GR[c][2024] < 1 and above_since(GR, c, L) == 2022 and min(GR[c], key=GR[c].get) == 2020 and min(GR[c]) == 1961)
+claim(s, 'growth <1% every year 2023-25; latest best since 2022; 2020 worst since 1961', all(GR[c][y] < 1 for y in range(2023, L + 1)) and above_since(GR, c, L) == 2022 and min(GR[c], key=GR[c].get) == 2020 and min(GR[c]) == 1961)
 claim(s, 'inflation lowest since 2005', below_since(INF, c, L) == 2005)
 
 # ---------- Kenya ----------
@@ -95,7 +95,7 @@ claim(s, 'record GDP and per person; sixth in Africa', peak(G, c) == L and peak(
 claim(s, 'ahead of Ethiopia again after 2022-24', G[c][L] > G['ETH'][L] and all(G[c][y] < G['ETH'][y] for y in (2022, 2023, 2024)) and G[c][2021] > G['ETH'][2021])
 claim(s, 'declines only 1961, 1970, 1992, 2020', neg(c) == [1961, 1970, 1992, 2020])
 claim(s, 'inflation lowest since 2010', below_since(INF, c, L) == 2010)
-claim(s, 'record remittances, >3x 2015, 2nd in SSA after NGA, 40th', peak(REM, c) == L and REM[c][L] > 3 * REM[c][2015] and ssa[:2] == ['NGA', c] and rank(REM, c) == 40)
+claim(s, 'record remittances, >3x 2015, 2nd in SSA after NGA, 41st', peak(REM, c) == L and REM[c][L] > 3 * REM[c][2015] and ssa[:2] == ['NGA', c] and rank(REM, c) == 41)
 
 # ---------- Ethiopia ----------
 s, c = 'ethiopia', 'ETH'; t = common(s, c, None)
@@ -104,13 +104,13 @@ expect(t, s, {'peak 2024': usd(G[c][2024]), 'infl max': p1(INF[c][im]), 'rem ran
 claim(s, 'growth best since 2015; series from 1962; no decline since 2003', above_since(GR, c, L) == 2015 and min(GR[c]) == 1962 and neg(c)[-1] == 2003)
 claim(s, 'dollar GDP peak 2024', peak(G, c) == 2024 and G[c][L] < G[c][2024])
 claim(s, 'inflation lowest since 2017, >20% 2020-24, peak 2008', below_since(INF, c, L) == 2017 and all(INF[c][y] > 20 for y in range(2020, 2025)) and im == 2008)
-claim(s, 'remittances latest 2024, 29th; 175th per person', ry == 2024 and rank(REM, c, ry) == 29 and rank(PC, c) == 175)
+claim(s, 'remittances latest 2024, 29th; 188th per person', ry == 2024 and rank(REM, c, ry) == 29 and rank(PC, c) == 188)
 
 # ---------- Argentina ----------
 s, c = 'argentina', 'ARG'; t = common(s, c, None)
 lac = order(G, L, LAC)
 expect(t, s, {'g2023': p1(abs(GR[c][2023])), 'g2024': p1(abs(GR[c][2024])), 'declines': f"{len(neg(c))} ", 'BRA pc': whole(PC['BRA'][L]), 'u 2002': p1(UN[c][2002]), 'pc rank': ordn(rank(PC, c))})
-claim(s, 'record GDP and per person; 24th; third in LAC', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 24 and lac[:3] == ['BRA', 'MEX', c])
+claim(s, 'record GDP and per person; 23rd; third in LAC', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 23 and lac[:3] == ['BRA', 'MEX', c])
 claim(s, 'growth after 2023-24 declines; best since 2022; 26 declines since 1961', GR[c][2023] < 0 and GR[c][2024] < 0 and above_since(GR, c, L) == 2022 and len(neg(c)) == 26)
 claim(s, 'CPI only 2018-2024; 2024 highest in world', sorted(INF[c]) == list(range(2018, 2025)) and order(INF, 2024)[0] == c)
 claim(s, 'unemployment peak 2002; richer than Brazil', peak(UN, c) == 2002 and PC[c][L] > PC['BRA'][L])
@@ -118,11 +118,11 @@ claim(s, 'unemployment peak 2002; richer than Brazil', peak(UN, c) == 2002 and P
 # ---------- Colombia ----------
 s, c = 'colombia', 'COL'; t = common(s, c, None)
 expect(t, s, {'g2020': p1(abs(GR[c][2020])), 'u 2000': p1(UN[c][2000]), 'infl 2023': p1(INF[c][2023]), 'rem %': p1(REMP[c][L]), 'rem rank': ordn(rank(REM, c)), 'times': f"{REM[c][L] / REM[c][2015]:.1f}-fold"})
-claim(s, 'record GDP; 35th; fourth in LAC', peak(G, c) == L and rank(G, c) == 35 and order(G, L, LAC).index(c) == 3)
+claim(s, 'record GDP; 36th; fourth in LAC', peak(G, c) == L and rank(G, c) == 36 and order(G, L, LAC).index(c) == 3)
 claim(s, 'declines only 1999 and 2020', neg(c) == [1999, 2020] and min(GR[c]) == 1961)
 claim(s, 'unemployment lowest since 1994, peak 2000', below_since(UN, c, L) == 1994 and peak(UN, c) == 2000 and min(UN[c]) == 1991)
 claim(s, '2023 inflation highest since 1998; latest lowest since 2021; growth best since 2022', above_since(INF, c, 2023) == 1998 and below_since(INF, c, L) == 2021 and above_since(GR, c, L) == 2022)
-claim(s, 'record remittances, 17th', peak(REM, c) == L and rank(REM, c) == 17)
+claim(s, 'record remittances, >2.5x 2015, 18th', peak(REM, c) == L and REM[c][L] > 2.5 * REM[c][2015] and rank(REM, c) == 18)
 
 print(f'{ok} checks matched the original World Bank files.')
 if bad:

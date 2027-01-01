@@ -33,29 +33,29 @@ const lastNeg = Math.max(...s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) =>
 const mult = (gdp / v('gdp', 2000)!).toFixed(1);
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 82, 'record GDP and per person; 82nd');
-assertClaim(aPos === 11 && africa[aPos - 1].iso3 === 'COD' && africa[aPos + 1].iso3 === 'UGA', 'twelfth in Africa, just behind DR Congo, ahead of Uganda');
-assertClaim(hiGrowSince === 2017 && [2021, 2022, 2023, 2024, L].every((y, k, a) => k === 0 || g(y) > g(a[k - 1])), 'growth faster each year since 2021, fastest since 2017');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 80, 'record GDP and per person; 80th');
+assertClaim(aPos === 10 && africa[aPos + 1].iso3 === 'COD' && gdp < 1.05 * africa[aPos + 1].value, 'eleventh in Africa, just ahead of DR Congo');
+assertClaim(hiGrowSince === 2019 && g(2022) < g(2021) && [2022, 2023, 2024, L].every((y, k, a) => k === 0 || g(y) > g(a[k - 1])), 'growth faster each year since 2022 (third rise), fastest since 2019');
 assertClaim(lastNeg === 1983, 'growth every year since 1984');
 assertClaim(uPos === 12 && unemp! < 2, 'twelfth-lowest unemployment, under 2%');
-assertClaim(Number(mult) > 6.5 && Number(mult) < 7, 'about 6.7 times 2000');
+assertClaim(Number(mult) > 6.4 && Number(mult) < 6.6, 'about 6.5 times 2000');
 assertClaim(infl.year === L && infl.value < 5 && [2018, 2019, 2020, 2021, 2022, 2023, 2024].every((y) => i(y) < 5) && iMax[0] === 1984, 'inflation under 5% since 2018; peak 1984');
-assertClaim(gdp / v('gdp', 2015)! > 1.8 && gdp / v('gdp', 2015)! < 2.05 && gdp < valueIn(econData('KEN').series.gdp, L)!, 'nearly doubled since 2015; smaller than Kenya');
-assertClaim(rem!.year === 2024 && net!.value > 30 && net!.value < 33, 'remittances 2024; about three in ten online');
+assertClaim(gdp / v('gdp', 2015)! > 2 && gdp / v('gdp', 2015)! < 2.1 && gdp < valueIn(econData('KEN').series.gdp, L)!, 'a little more than doubled since 2015; smaller than Kenya');
+assertClaim(rem!.year === L && net!.value > 30 && net!.value < 33, 'remittances to the latest year; about three in ten online');
 
-const title = `Tanzania Economy ${L}: Growth Speeds Up for a Fifth Year | AtlasFigures`;
-const description = `For a fifth year running Tanzania's growth quickened, reaching ${pct(growth)} in ${L}; output of ${usd(gdp)} is nearly level with DR Congo's. Inflation held at ${pct(infl.value)}.`;
+const title = `Tanzania Economy ${L}: Growth Speeds Up for a Third Year | AtlasFigures`;
+const description = `For a third year running Tanzania's growth quickened, reaching ${pct(growth)} in ${L}; output of ${usd(gdp)} is just above DR Congo's. Inflation held at ${pct(infl.value)}.`;
 
 const faq = [
-  { q: 'Is Tanzania\'s economy speeding up?', a: `Yes. The rate has gone up in each year after 2021 — ${pct(g(2021))}, then ${pct(g(2022))}, ${pct(g(2023))}, ${pct(g(2024))} and ${pct(growth)} — the last being the quickest since 2017.` },
-  { q: 'Is Tanzania bigger than Kenya or DR Congo?', a: `Not in dollars. In ${L} Tanzania's ${usd(gdp)} trailed DR Congo's ${usd(africa[aPos - 1].value)} by a small margin and was smaller than Kenya's economy; it ranks ${ord(aPos + 1)} in Africa.` },
+  { q: 'Is Tanzania\'s economy speeding up?', a: `Yes. The rate has gone up in each year after 2022 — ${pct(g(2022))}, then ${pct(g(2023))}, ${pct(g(2024))} and ${pct(growth)} — the last being the quickest since 2019.` },
+  { q: 'Is Tanzania bigger than Kenya or DR Congo?', a: `Bigger than DR Congo, not Kenya. In ${L} Tanzania's ${usd(gdp)} edged past DR Congo's ${usd(africa[aPos + 1].value)} but was smaller than Kenya's economy; it ranks ${ord(aPos + 1)} in Africa.` },
   { q: 'How much has Tanzania\'s GDP grown since 2000?', a: `About ${mult}-fold in current dollars: ${usd(v('gdp', 2000)!)} in 2000, ${usd(gdp)} in ${L}.` },
   { q: 'Does Tanzania really have under 2% unemployment?', a: `Only ${pct(unemp!)} of Tanzanians in the labour force were counted as jobless in ${L} (ILO), the ${ord(uPos)} smallest share globally. Anyone doing some paid or farm work, including informal work, is classed as employed.` },
   { q: 'What is the average output per Tanzanian?', a: `${usdWhole(perHead)} in ${L}, the highest so far, and ${intDollars(ppp!)} when local prices are equalised.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Tanzania's economy ${L}: five years of quickening growth and record output`,
+  headline: `Tanzania's economy ${L}: three years of quickening growth and record output`,
 });
 ---
 <Base
@@ -68,7 +68,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Tanzania's economy: growth that keeps quickening</h1>
         <p class="answer">
-          Tanzania's real growth rose for a fifth straight year to <strong>{pct(growth)}</strong> in {L}, and GDP reached <strong>{usd(gdp)}</strong>, its largest yet. Prices went up {pct(infl.value)}.
+          Tanzania's real growth rose for a third straight year to <strong>{pct(growth)}</strong> in {L}, and GDP reached <strong>{usd(gdp)}</strong>, its largest yet. Prices went up {pct(infl.value)}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Tanzania economy, ${L}`} cards={B.cards} />
@@ -82,11 +82,11 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">Steady, accelerating growth has nearly doubled Tanzania's dollar output since 2015 and brought it level with DR Congo.</p>
+        <p class="answer lead">Steady, accelerating growth has a little more than doubled Tanzania's dollar output since 2015 and lifted it just past DR Congo.</p>
 
         <div class="story-block prose">
           <h2>Is Tanzania's growth getting faster?</h2>
-          <p>Year after year since 2021. Real growth climbed from {pct(g(2021))} that year to {pct(growth)} in {L}, a pace Tanzania had not beaten since 2017, and output has not fallen in any year since 1984.</p>
+          <p>Year after year since 2022. Real growth climbed from {pct(g(2022))} that year to {pct(growth)} in {L}, a pace Tanzania had not beaten since 2019, and output has not fallen in any year since 1984.</p>
         </div>
         <LineChart
           title={`Tanzanian growth rate, 2000–${L}`}
@@ -97,7 +97,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>How big is Tanzania's economy in dollars?</h2>
-          <p>{usd(gdp)} in {L}, a new high and about {mult} times its size in 2000. That places it {ord(B.gdpRank!)} globally and {ord(aPos + 1)} in Africa, a whisker behind DR Congo and ahead of Uganda.</p>
+          <p>{usd(gdp)} in {L}, a new high and about {mult} times its size in 2000. That places it {ord(B.gdpRank!)} globally and {ord(aPos + 1)} in Africa, a whisker ahead of DR Congo.</p>
         </div>
         <LineChart
           title={`Tanzania's GDP since 1960`}
@@ -147,7 +147,7 @@ const schema = econSchema({
           <ul class="sources">
             <li><a href={WDI_URL}>World Bank, World Development Indicators</a> (original bulk files, WDI update of {longDate(econMeta.indicators.gdp.wdiLastUpdated)}): GDP and GDP per person (current US$), GDP per person at PPP, GDP growth, inflation (IMF International Financial Statistics), unemployment (modelled ILO estimate), personal remittances received, internet users (ITU). Licence CC BY 4.0. The World Bank does not endorse this page.</li>
           </ul>
-          <p class="note">"Africa" here means the World Bank's Sub-Saharan Africa region plus Algeria, Egypt, Libya, Morocco and Tunisia. Remittances for Tanzania run to 2024 in the World Bank files. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">"Africa" here means the World Bank's Sub-Saharan Africa region plus Algeria, Egypt, Libya, Morocco and Tunisia. Remittances for Tanzania run to {rem!.year} in the World Bank files. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
           <p class="note">Published <time datetime={c.published}>{longDate(c.published)}</time> · Updated <time datetime={c.updated}>{longDate(c.updated)}</time> · By {PUBLISHER}</p>
           <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Tanzanian economy", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
         </div>
