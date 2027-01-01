@@ -43,7 +43,7 @@ const title = `Norway Economy ${L}: Ninth-Richest per Person | AtlasFigures`;
 const description = `At ${usdWhole(perHead)} per resident in ${L}, Norway ranks ninth in the world, yet total output, ${usd(gdp)}, is ${drop}% below its 2022 high in dollars. Unemployment rose to ${pct(unemp!)}.`;
 
 const faq = [
-  { q: 'Is Norway one of the richest countries per person?', a: `Yes — ${usdWhole(perHead)} per inhabitant in ${L}, ninth of all economies, behind Monaco, Luxembourg, Bermuda, Ireland, Switzerland, the Cayman Islands, Singapore and Iceland. At purchasing power parity it tops ${intDollars(ppp!)}.` },
+  { q: 'Is Norway one of the richest countries per person?', a: `Yes — ${usdWhole(perHead)} per inhabitant in ${L}, ninth of all economies. The eight ahead are Iceland, Singapore, the Cayman Islands, Switzerland, Ireland, Bermuda, Luxembourg and, at the top, Monaco. At purchasing power parity it tops ${intDollars(ppp!)}.` },
   { q: 'Why is Norway\'s GDP lower than in 2022?', a: `Measured in dollars, ${L}\'s ${usd(gdp)} trails the 2022 high of ${usd(peak[1])}. Real output kept growing, so the drop comes from prices and the krone-dollar exchange rate rather than lower production.` },
   { q: 'Are more Norwegians out of work?', a: `Yes: ${pct(u(2022))} in 2022, then ${pct(u(2023))}, ${pct(u(2024))} and ${pct(unemp!)} in ${L} — the highest ILO-modelled rate since 2016.` },
   { q: 'When has Norwegian output fallen?', a: `In 1988, 2009 and 2020 — each time by less than 2% — and in no other year since 1961.` },
@@ -82,7 +82,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Where does Norway rank for income per person?</h2>
-          <p>Ninth. Norway produced {usdWhole(perHead)} for every resident in {L}, behind Monaco, Luxembourg, Bermuda, Ireland, Switzerland, the Cayman Islands, Singapore and Iceland; measured at purchasing power parity it exceeds {intDollars(ppp!)}.</p>
+          <p>Ninth. Norway produced {usdWhole(perHead)} for every resident in {L}; only eight places — Monaco first, then Luxembourg, Bermuda, Ireland, Switzerland, the Caymans, Singapore and Iceland — produced more; measured at purchasing power parity it exceeds {intDollars(ppp!)}.</p>
         </div>
         <LineChart
           title={`Norwegian GDP per head, 1960–${L}`}
