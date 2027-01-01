@@ -20,12 +20,12 @@ const lfpF = st('jobs', 'lfpF'), land = st('facts', 'landArea');
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(fromTop(agri) === 1 && fromTop(farmJobs) === 3, 'agriculture: largest share of GDP; third by share of jobs');
 assertClaim(fromBottom(elec) === 6 && Number(elec.value) < 25, 'electricity access sixth lowest, under a quarter');
-assertClaim(fromBottom(comp) === 1 && fromBottom(lit) === 2, 'primary completion lowest; literacy second lowest');
+assertClaim(fromBottom(comp) === 3 && fromBottom(lit) === 2, 'primary completion third lowest; literacy second lowest');
 assertClaim(ratio > 4.7 && ratio < 4.8, 'almost five births per death');
 const mig = st('population', 'netMigrants');
 assertClaim(Math.abs(Number(mig.value)) < 0.02 * (Number(births.value) - Number(deaths.value)), 'migration barely changes natural increase');
 assertClaim(Number(comp.value) < 50 && Number(farmJobs.value) > 70 && Number(farmJobs.value) < 75, 'completion under half; nearly three in four jobs on the land');
-assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 3 && fromBottom(gdpPc) === 8, 'prices fell, third lowest; GDP per head eighth lowest');
+assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 3 && fromBottom(gdpPc) === 7, 'prices fell, third lowest; GDP per head seventh lowest');
 assertClaim(fromTop(lfpF) === 13 && fromTop(land) === 20, "women's participation 13th; land area 20th");
 
 const title = `Niger in Figures ${Y}: Farming, Electricity, Schooling | AtlasFigures`;
@@ -33,7 +33,7 @@ const description = `Farming made up ${agri.text} of Niger's GDP in ${agri.year}
 
 const faq = [
   { q: `Were Nigerien prices falling in ${infl.year}?`, a: `Yes: Nigerien consumer prices changed by ${infl.text} that year. Just two of ${infl.of} economies saw prices drop further.` },
-  { q: 'Where does Niger stand on income per head?', a: `About ${gdpPc.text} per Nigerien for ${gdpPc.year}; seven of ${gdpPc.of} economies came in lower at current dollar prices.` },
+  { q: 'Where does Niger stand on income per head?', a: `About ${gdpPc.text} per Nigerien for ${gdpPc.year}; six of ${gdpPc.of} economies came in lower at current dollar prices.` },
   { q: 'Are most Nigerien women in the labour force?', a: `Yes. The ILO's modelled rate for women aged 15 and above is ${lfpF.text} (${lfpF.year}), ${ordinal(fromTop(lfpF))} of ${lfpF.of}.` },
   { q: 'Where does Niger rank among countries by land area?', a: `${land.text} km² of land, which puts it ${ordinal(fromTop(land))} of ${land.of} countries and areas by size.` },
 ];
@@ -70,7 +70,7 @@ const headline = `Niger in figures ${Y}: agriculture first, scarce electricity, 
   </div>
   <div class="story-block prose">
     <h2>Do Nigerien children finish primary school?</h2>
-    <p>Fewer than half do. UNESCO's completion indicator stood at {comp.text} for {comp.year}, bottom of all {comp.of} entries. Only {lit.text} of adults could read in {lit.year}, second from the bottom among {lit.of}.</p>
+    <p>Fewer than half do. UNESCO's completion indicator stood at {comp.text} for {comp.year}, third from the bottom of {comp.of} entries. Only {lit.text} of adults could read in {lit.year}, second from the bottom among {lit.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>Why does Niger add so many people each year?</h2>

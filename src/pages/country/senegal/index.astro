@@ -16,10 +16,10 @@ const growth = st('economy', 'growth'), debt = st('economy', 'extDebtPct'), curr
 const edu = st('education', 'eduSpend'), out = st('education', 'outSchool'), lit = st('education', 'literacy');
 const pm = st('environment', 'pm25'), remPct = st('trade', 'remitPct'), rem = st('trade', 'remit'), gdpPc = st('economy', 'gdpPc');
 
-assertClaim(fromTop(growth) === 23 && Number(growth.value) > 6, 'growth 23rd, above 6%');
+assertClaim(fromTop(growth) === 24 && Number(growth.value) > 6, 'growth 24th, above 6%');
 assertClaim(fromTop(debt) === 5 && Number(debt.value) > 125 && fromBottom(curr) === 10 && curr.year === 2023, 'external debt fifth, over 1.25 times GNI; current account tenth lowest');
-assertClaim(fromTop(edu) === 24 && fromTop(out) === 15 && fromBottom(lit) === 10 && Number(lit.value) > 50 && Number(lit.value) < 51, 'education spending 24th; out-of-school 15th; literacy tenth lowest, about half');
-assertClaim(fromTop(pm) === 21 && fromTop(remPct) === 26 && remPct.year === 2023, 'PM2.5 21st; remittances share 26th (2023)');
+assertClaim(fromTop(edu) === 22 && fromTop(out) === 17 && fromBottom(lit) === 10 && Number(lit.value) > 50 && Number(lit.value) < 51, 'education spending 22nd; out-of-school 17th; literacy tenth lowest, about half');
+assertClaim(fromTop(pm) === 21 && fromTop(remPct) === 33 && remPct.year === 2023, 'PM2.5 21st; remittances share 33rd (2023)');
 
 const title = `Senegal in Figures ${Y}: Growth, Foreign Debt, Schools, Air | AtlasFigures`;
 const description = `Real GDP in Senegal rose ${growth.text} in ${growth.year} (${ordinal(fromTop(growth))} fastest of ${growth.of}), and external debt hit ${debt.text} of national income.`;

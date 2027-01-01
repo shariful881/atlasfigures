@@ -18,7 +18,7 @@ const lfpF = st('jobs', 'lfpF'), infl = st('economy', 'inflation');
 
 assertClaim(fromBottom(water) === 4 && Math.abs(Number(water.value) - 50) < 0.5 && fromBottom(san) === 18, 'basic water about half, fourth lowest; sanitation 18th lowest');
 assertClaim(fromBottom(elec) === 8 && Number(elec.value) > 33 && Number(elec.value) < 34.5 && fromTop(ws) === 45, 'electricity about a third, eighth lowest; wind and solar 45th');
-assertClaim(fromTop(out) === 9 && fromBottom(comp) === 7 && Number(comp.value) > 50 && Number(comp.value) < 53, 'out of school ninth; completion seventh lowest, just over half');
+assertClaim(fromTop(out) === 11 && fromBottom(comp) === 2 && Number(comp.value) > 35 && Number(comp.value) < 40, 'out of school 11th; completion second lowest, under two in five');
 assertClaim(fromTop(pov) === 15 && fromBottom(gdpPc) === 19, 'extreme poverty 15th; GDP per head 19th lowest');
 assertClaim(fromTop(lfpF) === 25 && Number(infl.value) < 0 && fromBottom(infl) === 6, "women's participation 25th; prices fell, sixth lowest");
 
@@ -64,7 +64,7 @@ const headline = `Burkina Faso in figures ${Y}: half without basic water, a thir
   </div>
   <div class="story-block prose">
     <h2>How many children in Burkina Faso miss school?</h2>
-    <p>In {out.year} the number of primary-age children out of the classroom reached {people(Number(out.value))}, the {ordinal(fromTop(out))} biggest total among {out.of}. Only just over half, {comp.text}, completed primary school, seventh lowest of {comp.of}.</p>
+    <p>In {out.year} the number of primary-age children out of the classroom reached {people(Number(out.value))}, the {ordinal(fromTop(out))} biggest total among {out.of}. Fewer than two in five, {comp.text}, completed primary school, {ordinal(fromBottom(comp))} lowest of {comp.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>How widespread is extreme poverty in Burkina Faso?</h2>

@@ -32,7 +32,7 @@ assertClaim(saUrban.slice(0, 4).join() === 'URY,ARG,CHL,VEN', 'fourth most urban
 assertClaim(Number(prot.value) > 50 && fromTop(prot) === 3 && Number(fPct.value) > 50 && fromTop(fArea) === 15, 'over half the land protected, third; forest over half, area 15th');
 assertClaim(fromTop(hydro) === 8 && Number(ws.value) < 0.05 && Math.abs(Number(hydro.value) + Number(fossil.value) - 100) < 0.05, 'hydro eighth; remainder fossil; no wind or solar to speak of');
 assertClaim(gdp.year === 2025 && g24 > Number(gdp.value) && Number(growth.value) > 0, 'dollar GDP below 2024 while real growth positive');
-assertClaim(infl.year === 2016 && ppp.year === 2011 && ['budget', 'revenue', 'tax'].every((id) => status('economy', id) === 'no-data'), 'inflation ends 2016, PPP 2011, no budget figures');
+assertClaim(infl.year === 2025 && fromTop(infl) === 1 && ppp.year === 2011 && ['budget', 'revenue', 'tax'].every((id) => status('economy', id) === 'no-data'), 'inflation runs to 2025, highest; PPP ends 2011; no budget figures');
 assertClaim(zeroKeys.every((k) => s[k].at(-1)![0] === 2011 && s[k].filter(([y]) => y >= 1991).length === 21 && s[k].filter(([y]) => y >= 1991).every(([, x]) => x === 0)), 'sector shares and household consumption 0 for 1991–2011, where they end');
 assertClaim(Number(netMig.value) < 0 && natural > 0, 'net emigration; births exceed deaths');
 
@@ -81,6 +81,6 @@ const headline = `Venezuela in figures ${Y}: protected forests, a hydro grid and
   </div>
   <div class="story-block prose">
     <h2>Which Venezuelan economic statistics are missing?</h2>
-    <p>Quite a few. The World Bank's consumer-price inflation series ends with {infl.year} (when it read {infl.text}), income at purchasing-power parity ends with {ppp.year}, and there are no government budget, revenue or tax figures. Shares of GDP by sector and household consumption are entered as 0.0% for every year from 1991 to 2011, where those series stop; the data tab reproduces them as published, but they should not be read as actual shares. Population figures are complete: see <a href={path('/country/venezuela/population/')}>Venezuela's population counter</a>.</p>
+    <p>Quite a few. The World Bank's consumer-price inflation series does reach {infl.year}, when it read {infl.text}, the highest of {infl.of} economies, but income at purchasing-power parity ends with {ppp.year}, and there are no government budget, revenue or tax figures. Shares of GDP by sector and household consumption are entered as 0.0% for every year from 1991 to 2011, where those series stop; the data tab reproduces them as published, but they should not be read as actual shares. Population figures are complete: see <a href={path('/country/venezuela/population/')}>Venezuela's population counter</a>.</p>
   </div>
 </CountryHub>

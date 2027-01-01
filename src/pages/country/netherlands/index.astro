@@ -17,11 +17,11 @@ const exp = st('trade', 'exports'), expPct = st('trade', 'exportsPct'), ws = st(
 const acct = st('internet', 'account'), gdpPc = st('economy', 'gdpPc'), remPaid = st('trade', 'remitPaid'), lpi = st('internet', 'lpi'), parl = st('governance', 'womenParl');
 const natural = Number(births.value) - Number(deaths.value);
 
-assertClaim(fromTop(exp) === 6 && fromTop(expPct) === 16 && Number(expPct.value) > 80, 'exports sixth in dollars, 16th by share, above 80% of GDP');
+assertClaim(fromTop(exp) === 6 && fromTop(expPct) === 15 && Number(expPct.value) > 80, 'exports sixth in dollars, 15th by share, above 80% of GDP');
 assertClaim(natural > 0 && Number(mig.value) > 15 * natural, 'net migration more than fifteen times natural increase');
 assertClaim(fromTop(ws) === 4 && ws.year === 2025 && ws.of === 95 && Number(hydro.value) < 0.5, 'wind and solar fourth of 95 with 2025 data; hydro under 0.5%');
 assertClaim(fromTop(acct) === 6 && Number(acct.value) > 99, 'accounts sixth, above 99%');
-assertClaim(fromTop(gdpPc) === 17 && fromTop(remPaid) === 7 && fromTop(parl) === 20, 'GDP per head 17th; remittances sent seventh; women MPs 20th');
+assertClaim(fromTop(gdpPc) === 18 && fromTop(remPaid) === 7 && fromTop(parl) === 20, 'GDP per head 18th; remittances sent seventh; women MPs 20th');
 
 const title = `Netherlands in Figures ${Y}: Exports, Migration, Wind and Solar | AtlasFigures`;
 const description = `Dutch exports reached ${exp.text} in ${exp.year}: sixth largest in the world. Net migration of ${int(Number(mig.value))} far outstrips the ${int(natural)} surplus of births in ${Y}.`;
