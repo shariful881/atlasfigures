@@ -34,7 +34,7 @@
   "pages": {
     "hub": {
       "published": "2026-11-27",
-      "updated": "2026-11-30",
+      "updated": "2027-01-01",
       "changelog": [
         {
           "date": "2026-11-27",
@@ -45,10 +45,15 @@
           "date": "2026-11-30",
           "type": "correction",
           "note": "Comparison of population density now speaks of \"countries or areas\" above ten million people (it said \"nations\", which included Taiwan)."
+        },
+        {
+          "date": "2027-01-01",
+          "type": "data update",
+          "note": "World Bank WDI update of 16 December 2026 (monthly data update): hub statistics (values and world ranks) revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
         }
       ],
       "verification": {
-        "checkedOn": "2026-11-27",
+        "checkedOn": "2027-01-01",
         "checkedBy": "Claude (task 160)",
         "what": "Every figure, year and world rank in the text, title, description, JSON-LD and the 146 table rows; every claim (most crowded country of over 10 million, Taiwan next; highest arable share; 7th remittances; 12th manufacturing; second-lowest health spending; second-highest out-of-pocket; third-worst PM2.5; 8th population and labour force; 9th mobile subscriptions); driving side and emergency number by hand (factChecks)",
         "against": "Original UN WPP 2024 and World Bank WDI files read by scripts/verify/bangladesh-160.py (independent of the site code); check-country-pages compares page rows and CSV with the profile"

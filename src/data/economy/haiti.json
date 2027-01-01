@@ -8,7 +8,7 @@
   "continent": "Americas",
   "wikipedia": "https://en.wikipedia.org/wiki/Haiti",
   "published": "2026-11-26",
-  "updated": "2026-11-26",
+  "updated": "2027-01-01",
   "tableYears": [
     1960,
     1970,
@@ -31,11 +31,11 @@
     2025
   ],
   "verification": {
-    "checkedOn": "2026-11-26",
+    "checkedOn": "2027-01-01",
     "checkedBy": "AtlasFigures Editorial (Claude, for the owner)",
     "method": "scripts/verify/econ-batch17.py reads the original World Bank zips (data/raw/wdi/), not the site's generated data; then the rendered text was read by hand",
     "what": "Every figure in the direct answer, indicator cards, Key facts, story, table, CSV, FAQ, title, description and JSON-LD, and the claim behind each sentence (records, 'since' years, rank positions and counts, start and end years of each series, and the literacy, child-mortality, internet, employment and labour-force figures quoted from other World Bank series)",
-    "against": "World Bank WDI bulk files and country metadata (update 11 November 2026, CC BY 4.0)",
+    "against": "World Bank WDI bulk files and country metadata (update 16 December 2026, CC BY 4.0)",
     "result": "All 2,935 automated comparisons across the five pages matched; before publishing Chad's remittance figure for 1994 (the last year in its series) was added to the page, Burundi's description claim about Iran and Türkiye was added to the visible text, and Burundi's 'one of only two countries' (with Moldova) where women's labour force participation exceeds men's was checked against every economy"
   },
   "changelog": [
@@ -43,6 +43,11 @@
       "date": "2026-11-26",
       "type": "published",
       "note": "First version: World Bank WDI figures (update of 11 November 2026)."
+    },
+    {
+      "date": "2027-01-01",
+      "type": "data update",
+      "note": "World Bank WDI update of 16 December 2026 (monthly data update): economy figures revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
     }
   ]
 }
