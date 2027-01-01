@@ -90,38 +90,37 @@ full_avg = sorted([(k, avg_since(k)) for k in GR if k in econ and L in GR[k] and
 # ---------- Senegal ----------
 s, c = 'senegal', 'SEN'; t = common(s, c, None)
 expect(t, s, {'g2020': p1(GR[c][2020]), 'i2022': p1(INF[c][2022]), 'i1994': p1(INF[c][1994]), 'u2015': p1(UN[c][2015]), 'rem': usd(REM[c][2023]), 'rem%': p1(REMP[c][2023]),
-              'remrank': ordn(ordr(REMP, 2023).index(c) + 1), 'jump': 'about 15%', 'ssa': '14th'})
-claim(s, 'record GDP/per head; 107th; 14th SSA; fastest since 2017; 7th SSA growth', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 107 and ordr(G, L, SSA).index(c) == 13 and max(y for y in GR[c] if y < L and GR[c][y] >= GR[c][L]) == 2017 and ordr(GR, L, SSA).index(c) == 6)
-claim(s, 'dollar GDP +15%; last fall 1994; inflation peak 1994; unemployment lowest since 2005; remittances end 2023 at record', round((G[c][L] / G[c][L - 1] - 1) * 100) == 15 and neg(c)[-1] == 1994 and peak(INF, c) == 1994 and max(y for y in UN[c] if y < L and UN[c][y] <= UN[c][L]) == 2005 and max(REM[c]) == 2023 and peak(REM, c) == 2023)
+              'remrank': ordn(ordr(REMP, 2023).index(c) + 1), 'jump': 'about 13%', 'ssa': '14th', 'lead': 'more than 9% of GDP', 'ssag': 'eighth in sub-Saharan Africa'})
+claim(s, 'record GDP/per head; 105th; 14th SSA; fastest since 2021; 8th SSA growth', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 105 and ordr(G, L, SSA).index(c) == 13 and max(y for y in GR[c] if y < L and GR[c][y] >= GR[c][L]) == 2021 and ordr(GR, L, SSA).index(c) == 7)
+claim(s, 'dollar GDP +13%; last fall 1994; remittances 9-10% of GDP; inflation peak 1994; unemployment lowest since 2005; remittances end 2023 at record', round((G[c][L] / G[c][L - 1] - 1) * 100) == 13 and 9 < REMP[c][2023] < 10 and neg(c)[-1] == 1994 and peak(INF, c) == 1994 and max(y for y in UN[c] if y < L and UN[c][y] <= UN[c][L]) == 2005 and max(REM[c]) == 2023 and peak(REM, c) == 2023)
 
 # ---------- Zambia ----------
 s, c = 'zambia', 'ZMB'; t = common(s, c, None)
-netN = len(ordr(NET, 2024))
 expect(t, s, {'peak': usd(G[c][2022]), 'pcpeak': whole(PC[c][2013]), 'i2024': p1(INF[c][2024]), 'i2019': p1(INF[c][2019]), 'i1993': p1(INF[c][1993]), 'irank': ordn(rank(INF, c)), 'avg': p1(avg_since(c)),
-              'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]), 'netlow': ordn(netN - ordr(NET, 2024).index(c)), 'netN': str(netN), 'rem%': p1(REMP[c][L]), 'forest': p1(FP[c][2024])})
-claim(s, 'GDP below 2022 peak; per head peak 2013; inflation >10% 2020-25, <10% 2019; 12th; peak 1993', peak(G, c) == 2022 and G[c][L] < G[c][2022] and peak(PC, c) == 2013 and all(INF[c][y] > 10 for y in range(2020, L + 1)) and INF[c][2019] < 10 and rank(INF, c) == 12 and peak(INF, c) == 1993 and INF[c][L] < INF[c][2024])
-claim(s, 'only fall since 1998 is 2020; growth same rounded as 2024; record remittances; 7th lowest internet', [y for y in neg(c) if y > 1998] == [2020] and f"{GR[c][L]:.1f}" == f"{GR[c][2024]:.1f}" and peak(REM, c) == L and netN - ordr(NET, 2024).index(c) == 7)
+              'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]), 'net': p1(NET[c][L]), 'netssa': p1(NET['SSF'][L]), 'netwld': p1(NET['WLD'][L]), 'g2024': p1(GR[c][2024]), 'rem%': p1(REMP[c][L]), 'forest': p1(FP[c][2024])})
+claim(s, 'record GDP, previous high 2022; per head peak 2013; inflation >10% 2020-25, <10% 2019; 13th; peak 1993', peak(G, c) == L and max((y for y in G[c] if y < L), key=G[c].get) == 2022 and peak(PC, c) == 2013 and all(INF[c][y] > 10 for y in range(2020, L + 1)) and INF[c][2019] < 10 and rank(INF, c) == 13 and peak(INF, c) == 1993 and INF[c][L] < INF[c][2024])
+claim(s, 'only fall since 1998 is 2020; growth up from 2024; record remittances; internet 2025 below SSA and World', [y for y in neg(c) if y > 1998] == [2020] and GR[c][L] > GR[c][2024] and peak(REM, c) == L and max(NET[c]) == L and NET[c][L] < NET['SSF'][L] < NET['WLD'][L])
 
 # ---------- Rwanda ----------
 s, c = 'rwanda', 'RWA'; t = common(s, c, None)
 pos = [k for k, _ in full_avg].index(c) + 1
 expect(t, s, {'grank': ordn(rank(GR, c)), 'avg': p1(avg_since(c)), 'avgpos': ordn(pos), 'n': str(len(full_avg)), 'g1994': p1(abs(GR[c][1994])), 'g1995': p1(GR[c][1995]), 'pppx': f"{PPP[c][L] / PPP[c][2000]:.1f}-fold",
               'i2022': p1(INF[c][2022]), 'i2023': p1(INF[c][2023]), 'i2024': p1(INF[c][2024]), 'urank': ordn(rank(UN, c)), 'u2021': p1(UN[c][2021]), 'u5_2000': f"{U5[c][2000]:.1f}", 'u5_2024': f"{U5[c][2024]:.1f}", 'f1990': p1(FP[c][1990]), 'f2024': p1(FP[c][2024])})
-claim(s, 'record GDP; low income; 6th growth, 2nd SSA after ETH; >7% 2021-25; 1994 worst; avg 6th after GUY ETH CHN TJK TKM', peak(G, c) == L and econ[c]['IncomeGroup'] == 'Low income' and rank(GR, c) == 6 and ordr(GR, L, SSA)[:2] == ['ETH', 'RWA'] and all(GR[c][y] > 7 for y in range(2021, L + 1)) and peak_low(GR, c) == 1994 and [k for k, _ in full_avg[:6]] == ['GUY', 'ETH', 'CHN', 'TJK', 'TKM', 'RWA'])
+claim(s, 'record GDP; low income; 5th growth, 2nd SSA after ETH; >7% 2021-25; 1994 worst; avg 6th after GUY ETH CHN TJK TKM', peak(G, c) == L and econ[c]['IncomeGroup'] == 'Low income' and rank(GR, c) == 5 and ordr(GR, L, SSA)[:2] == ['ETH', 'RWA'] and all(GR[c][y] > 7 for y in range(2021, L + 1)) and peak_low(GR, c) == 1994 and [k for k, _ in full_avg[:6]] == ['GUY', 'ETH', 'CHN', 'TJK', 'TKM', 'RWA'])
 
 # ---------- Honduras ----------
 s, c = 'honduras', 'HND'; t = common(s, c, None)
 lacl = sorted([(k, 1 - FA[k][2023] / FA[k][1990]) for k in FA if k in econ and LAC(k) and FA[k].get(1990) and 2023 in FA[k]], key=lambda z: -z[1])
 expect(t, s, {'rem%': p1(REMP[c][L]), 'remrank': ordn(ordr(REMP, L).index(c) + 1), 'up': f"{round((REM[c][L] / REM[c][2024] - 1) * 100)}%", 'vsexp': f"{round(REM[c][L] / EXP[c][L] * 100)}%", 'lac': ordn(ordr(G, L, LAC).index(c) + 1),
               'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]), 'u2020': p1(UN[c][2020]), 'i2022': p1(INF[c][2022]), 'i1991': p1(INF[c][1991]), 'floss': f"{round((1 - FA[c][2023] / FA[c][1990]) * 100)}%", 'fpos': ordn([k for k, _ in lacl].index(c) + 1), 'f2023': p1(FP[c][2023])})
-claim(s, 'record remittances & share; 4th after TJK TON NPL; record GDP; 104th; 2020 worst; unemp peak 2020; inflation peak 1991; forest loss order NIC PRY GTM HND', peak(REM, c) == L and peak(REMP, c) == L and ordr(REMP, L)[:4] == ['TJK', 'TON', 'NPL', 'HND'] and peak(G, c) == L and rank(G, c) == 104 and peak_low(GR, c) == 2020 and peak(UN, c) == 2020 and peak(INF, c) == 1991 and [k for k, _ in lacl[:4]] == ['NIC', 'PRY', 'GTM', 'HND'])
+claim(s, 'record remittances & share; 4th after TJK TON NPL; record GDP; 107th; 2020 worst; unemp peak 2020; inflation peak 1991; forest loss order NIC PRY GTM HND', peak(REM, c) == L and peak(REMP, c) == L and ordr(REMP, L)[:4] == ['TJK', 'TON', 'NPL', 'HND'] and peak(G, c) == L and rank(G, c) == 107 and peak_low(GR, c) == 2020 and peak(UN, c) == 2020 and peak(INF, c) == 1991 and [k for k, _ in lacl[:4]] == ['NIC', 'PRY', 'GTM', 'HND'])
 
 # ---------- Togo ----------
 s, c = 'togo', 'TGO'; t = common(s, c, None)
 uN = len(ordr(UN, L))
 expect(t, s, {'grank': ordn(rank(GR, c)), 'x2015': f"{G[c][L] / G[c][2015]:.1f}", 'i2022': p1(INF[c][2022]), 'g1993': p1(abs(GR[c][1993])), 'i1994': p1(INF[c][1994]), 'ulow': ordn(uN - ordr(UN, L).index(c)), 'uN': str(uN),
               'u1993': p1(UN[c][1993]), 'rem': usd(REM[c][2020]), 'rem%': p1(REMP[c][2020])})
-claim(s, 'record GDP/per head; 146th; >5% 2021-25, 2020 below; inflation lowest since 2017 (deflation); peaks', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 146 and all(GR[c][y] > 5 for y in range(2021, L + 1)) and GR[c][2020] < 5 and max(y for y in INF[c] if y < L and INF[c][y] <= INF[c][L]) == 2017 and INF[c][2017] < 0 and peak_low(GR, c) == 1993 and peak(INF, c) == 1994 and peak(UN, c) == 1993 and max(REM[c]) == 2020)
+claim(s, 'record GDP/per head; 151st; 26th growth; >5% 2021-25, 2020 below; inflation lowest since 2017 (deflation); peaks', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 151 and rank(GR, c) == 26 and all(GR[c][y] > 5 for y in range(2021, L + 1)) and GR[c][2020] < 5 and max(y for y in INF[c] if y < L and INF[c][y] <= INF[c][L]) == 2017 and INF[c][2017] < 0 and peak_low(GR, c) == 1993 and peak(INF, c) == 1994 and peak(UN, c) == 1993 and max(REM[c]) == 2020)
 
 if bad:
     print('\n'.join(bad)); sys.exit(1)

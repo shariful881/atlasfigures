@@ -35,7 +35,7 @@ const lacAvg = rankBy('gdp', L).filter((r) => r.region === 'Latin America & Cari
 const avgPos = lacAvg.findIndex((x) => x.iso3 === c.iso3) + 1;
 const pcX = (perHead / v('gdpPerCapita', 2000)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 8 && B.gdpRank === 65, 'record GDP; 9th in LAC; 65th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 8 && B.gdpRank === 66, 'record GDP; 9th in LAC; 66th');
 assertClaim(loGrowSince === 2020 && avg > 4.6 && avg < 4.7 && g(2021) > 13.9, 'slowest growth since 2020; average 4.6% since 2000; 2021 14.0%');
 assertClaim(isMax(s.remittances) && remRank === 19 && Number(remX) === 2.4 && remPct!.value > 9.7, 'record remittances, 19th, 2.4x 2015');
 assertClaim(iMax[0] === 2004 && iMax[1] > 51 && i(2022) > 8.7, 'inflation peak 2004; 8.8% in 2022');

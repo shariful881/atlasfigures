@@ -34,7 +34,7 @@ const remX = Math.round(rem!.value / v('remittances', 2015)!);
 const avg = s.gdpGrowthPct.filter(([y]) => y >= 2000).reduce((a, [, x], _, arr) => a + x / arr.length, 0);
 const esp = valueIn(econData('ESP').series.gdpPerCapita, L)!;
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 45 && B.pcRank === 41 && perHead < esp, 'record GDP and per head; 45th and 41st; below Spain per head');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 46 && B.pcRank === 49 && perHead < esp, 'record GDP and per head; 46th and 49th; below Spain per head');
 assertClaim(loGrowSince === 2020 && [2023, 2024, L].every((y) => g(y) < g(y - 1)) && g(2022) > 6.9, 'slowest since 2020; slowing since 2022 peak 7.0');
 assertClaim(lowInflSince === 2021 && hi22Since === 1992 && iMax[0] === 1977 && iMax[1] > 31, 'inflation lowest since 2021; 2022 highest since 1992; peak 1977');
 assertClaim(uMax[0] === 2013 && uMax[1] > 16.2 && [2011, 2012, 2013].every((y) => g(y) < 0) && worst[0] === 2020, 'unemployment peak 2013; contraction 2011-13; worst 2020');

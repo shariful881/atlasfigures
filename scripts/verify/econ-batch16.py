@@ -95,31 +95,31 @@ hi_since = lambda S, c, y=L: max(k for k in S[c] if k < y and S[c][k] >= S[c][y]
 s, c = 'benin', 'BEN'; t = common(s, c, None)
 uo = ordr(UN, L)
 expect(t, s, {'g2024': p1(GR[c][2024]), 'avg': p1(avg_since(c)), 'i1994': p1(INF[c][1994]), 'ulow': ordn(len(uo) - uo.index(c)), 'grank': ordn(rank(GR, c)), 'rem': usd(REM[c][2023]), 'rem%': p1(REMP[c][2023])})
-claim(s, 'record GDP; 122nd; fastest since 1990; 9th; 4th SSA after ETH RWA ZWE; no fall since 1989; >6% 2021-25; peak inflation 1994', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 122 and hi_since(GR, c) == 1990 and rank(GR, c) == 9 and ordr(GR, L, SSA)[:4] == ['ETH', 'RWA', 'ZWE', 'BEN'] and neg(c)[-1] == 1989 and all(GR[c][y] > 6 for y in range(2021, L + 1)) and peak(INF, c) == 1994 and max(REM[c]) == 2023)
+claim(s, 'record GDP; 119th; fastest since 1990; 10th; 4th SSA after ETH RWA ZWE; no fall since 1989; >6% 2021-25; peak inflation 1994', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 119 and hi_since(GR, c) == 1990 and rank(GR, c) == 10 and ordr(GR, L, SSA)[:4] == ['ETH', 'RWA', 'ZWE', 'BEN'] and neg(c)[-1] == 1989 and all(GR[c][y] > 6 for y in range(2021, L + 1)) and peak(INF, c) == 1994 and max(REM[c]) == 2023)
 
 # ---------- Guinea ----------
 s, c = 'guinea', 'GIN'; t = common(s, c, None)
-expect(t, s, {'g2016': p1(GR[c][2016]), 'grank': ordn(rank(GR, c)), 'i2024': p1(INF[c][2024]), 'i2006': p1(INF[c][2006]), 'lit': p1(LIT[c][2018]), 'litlow': ordn(litlow(c)), 'u5': f"{U5[c][2024]:.1f}", 'rem': usd(REM[c][2024])})
-claim(s, 'record GDP; 116th; fastest since 2017; peak 2016; falls only 1977 1979 2009; lowest inflation since 2005 start; peak 2006; literacy 2018 5th lowest', peak(G, c) == L and rank(G, c) == 116 and hi_since(GR, c) == 2017 and peak(GR, c) == 2016 and neg(c) == [1977, 1979, 2009] and peak_low(INF, c) == L and min(INF[c]) == 2005 and peak(INF, c) == 2006 and [y for k, y, _ in lit if k == c] == [2018] and litlow(c) == 5 and min(G[c]) == 1970)
+expect(t, s, {'g2016': p1(GR[c][2016]), 'grank': ordn(rank(GR, c)), 'i2024': p1(INF[c][2024]), 'i2006': p1(INF[c][2006]), 'lit': p1(LIT[c][2018]), 'litlow': ordn(litlow(c)), 'u5': f"{U5[c][2024]:.1f}", 'rem': usd(REM[c][2025])})
+claim(s, 'record GDP; 106th; fastest since 2019; peak 2017; falls only 1977 1979; lowest inflation since 2005 start; peak 2006; literacy 2018 5th lowest', peak(G, c) == L and rank(G, c) == 106 and hi_since(GR, c) == 2019 and peak(GR, c) == 2017 and neg(c) == [1977, 1979] and max(REM[c]) == L and U5[c][2024] > 92 and max(U5[c]) == 2024 and peak_low(INF, c) == L and min(INF[c]) == 2005 and peak(INF, c) == 2006 and [y for k, y, _ in lit if k == c] == [2018] and litlow(c) == 5 and min(G[c]) == 1970)
 
 # ---------- Malawi ----------
 s, c = 'malawi', 'MWI'; t = common(s, c, None)
 po = ordr(PC, L); no = ordr(NET, 2024)
 expect(t, s, {'irank': ordn(rank(INF, c)), 'i2024': p1(INF[c][2024]), 'i2023': p1(INF[c][2023]), 'i2021': p1(INF[c][2021]), 'i1995': p1(INF[c][1995]), 'pcpeak': whole(PC[c][2011]), 'drop': f"{round((1 - G[c][2024] / G[c][2023]) * 100)}%",
               'g2024': p1(GR[c][2024]), 'gdp2023': usd(G[c][2023]), 'gdp2024': usd(G[c][2024]), 'avg': p1(avg_since(c)), 'net': p1(NET[c][2024]), 'netN': str(len(no))})
-claim(s, 'inflation 5th, >20% 2022-25; per head 6th lowest, below 2011; dollar GDP fell 2024, record 2025; growth <2% 2022-25; last fall 2001; internet 10th lowest; GDP from 1980, growth from 1961', rank(INF, c) == 5 and all(INF[c][y] > 20 for y in range(2022, L + 1)) and len(po) - po.index(c) == 6 and peak(PC, c) == 2011 and G[c][2024] < G[c][2023] and peak(G, c) == L and all(GR[c][y] < 2 for y in range(2022, L + 1)) and neg(c)[-1] == 2001 and len(no) - no.index(c) == 10 and min(G[c]) == 1980 and min(GR[c]) == 1961 and peak(INF, c) == 1995)
+claim(s, 'inflation 6th, >20% 2022-25; per head 3rd lowest, below 2011; dollar GDP fell 2024, record 2025; growth <2% 2022-24, 2%+ but below average 2025; last fall 2001; internet 9th lowest; GDP from 1980, growth from 1961', rank(INF, c) == 6 and all(INF[c][y] > 20 for y in range(2022, L + 1)) and len(po) - po.index(c) == 3 and peak(PC, c) == 2011 and G[c][2024] < G[c][2023] and peak(G, c) == L and all(GR[c][y] < 2 for y in range(2022, L)) and 2 <= GR[c][L] < avg_since(c) and neg(c)[-1] == 2001 and max(NET[c]) == 2024 and len(no) - no.index(c) == 9 and min(G[c]) == 1980 and min(GR[c]) == 1961 and peak(INF, c) == 1995)
 
 # ---------- Mali ----------
 s, c = 'mali', 'MLI'; t = common(s, c, None)
-expect(t, s, {'g2020': p1(abs(GR[c][2020])), 'g2001': p1(GR[c][2001]), 'lit': p1(LIT[c][2024]), 'i2022': p1(INF[c][2022]), 'rem': usd(REM[c][2024]), 'rem%': p1(REMP[c][2024]), 'forest': p1(FP[c][2024]), 'ssa': 'fifteenth'})
-claim(s, 'record GDP; 113th; 15th SSA; fastest since 2016; faster each year 2021-25; peak 2001; literacy 2024 among 3 lowest; deflation 2013/16/19 since 2010; from 1967', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 113 and ordr(G, L, SSA).index(c) == 14 and hi_since(GR, c) == 2016 and all(GR[c][y] >= GR[c][y - 1] for y in range(2022, L + 1)) and GR[c][2020] < 0 and peak(GR, c) == 2001 and litlow(c) <= 3 and [y for y in sorted(INF[c]) if y >= 2010 and INF[c][y] < 0] == [2013, 2016, 2019] and min(G[c]) == 1967)
+expect(t, s, {'g2020': p1(abs(GR[c][2020])), 'g2001': p1(GR[c][2001]), 'lit': p1(LIT[c][2024]), 'i2022': p1(INF[c][2022]), 'rem': usd(REM[c][2024]), 'rem%': p1(REMP[c][2024]), 'forest': p1(FP[c][2024]), 'ssa': 'seventeenth'})
+claim(s, 'record GDP; 117th; 17th SSA; fastest since 2016; faster each year 2021-25; peak 2001; literacy 2024 among 3 lowest; deflation 2013/16/19 since 2010; from 1967', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 117 and ordr(G, L, SSA).index(c) == 16 and hi_since(GR, c) == 2016 and all(GR[c][y] >= GR[c][y - 1] for y in range(2022, L + 1)) and GR[c][2020] < 0 and peak(GR, c) == 2001 and litlow(c) <= 3 and [y for y in sorted(INF[c]) if y >= 2010 and INF[c][y] < 0] == [2013, 2016, 2019] and min(G[c]) == 1967)
 
 # ---------- Burkina Faso ----------
 s, c = 'burkina-faso', 'BFA'; t = common(s, c, None)
 fall = [k for k in ordr(INF, L) if INF[k][L] < 0]
 expect(t, s, {'jump': f"{round((G[c][L] / G[c][L - 1] - 1) * 100)}%", 'defl': p1(abs(INF[c][L])), 'i2022': p1(INF[c][2022]), 'i1977': p1(INF[c][1977]), 'nfall': str(len(fall)), 'lit': p1(LIT[c][2023]), 'litlow': ordn(litlow(c)),
               'rem': usd(REM[c][2024]), 'rem%': p1(REMP[c][2024]), 'g2022': p1(GR[c][2022]), 'g2023': p1(GR[c][2023]), 'g2024': p1(GR[c][2024]), 'pcx': f"{PC[c][L] / PC[c][2000]:.1f}-fold"})
-claim(s, 'record GDP +19%; 118th; deflation, 5th steepest of 12; peak 1977; last fall 1990; record remittances 2024', peak(G, c) == L and rank(G, c) == 118 and len(fall) == 12 and fall[-5] == c and peak(INF, c) == 1977 and neg(c)[-1] == 1990 and peak(REM, c) == 2024 and max(REM[c]) == 2024)
+claim(s, 'record GDP +19%; 121st; deflation, 5th steepest of 12; peak 1977; last fall 1990; record remittances 2024', peak(G, c) == L and rank(G, c) == 121 and len(fall) == 12 and fall[-5] == c and peak(INF, c) == 1977 and neg(c)[-1] == 1990 and peak(REM, c) == 2024 and max(REM[c]) == 2024)
 
 if bad:
     print('\n'.join(bad)); sys.exit(1)
