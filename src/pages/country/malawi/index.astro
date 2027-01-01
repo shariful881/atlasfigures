@@ -20,9 +20,9 @@ const infl = st('economy', 'inflation'), agriJobs = st('jobs', 'empAgri'), arabl
 
 assertClaim(fromBottom(elec) === 3 && Number(elec.value) < 20 && Number(cook.value) < 5, 'electricity third lowest, under a fifth; clean cooking under 5%');
 assertClaim(fromTop(hydro) === 13 && Number(ren.value) > 95 && ren.year === hydro.year, 'hydro 13th; renewables above 95%');
-assertClaim(fromTop(pov) === 4 && Number(pov.value) > 75 && fromBottom(gdpPc) === 7, 'extreme poverty fourth, three in four; GDP per head seventh lowest');
-assertClaim(fromTop(ptr) === 3 && fromTop(enr) === 3 && fromBottom(ter) === 2, 'pupils per teacher third; gross primary enrolment third; tertiary second lowest');
-assertClaim(fromTop(infl) === 9 && fromTop(agriJobs) === 8 && fromTop(arable) === 12 && fromBottom(co2pc) === 5, 'inflation ninth, farm jobs eighth, arable land 12th, CO2 per person fifth lowest');
+assertClaim(fromTop(pov) === 4 && Number(pov.value) > 75 && fromBottom(gdpPc) === 4, 'extreme poverty fourth, three in four; GDP per head fourth lowest');
+assertClaim(fromTop(ptr) === 9 && fromTop(enr) === 3 && fromBottom(ter) === 2, 'pupils per teacher ninth; gross primary enrolment third; tertiary second lowest');
+assertClaim(fromTop(infl) === 10 && fromTop(agriJobs) === 8 && fromTop(arable) === 12 && fromBottom(co2pc) === 5, 'inflation tenth, farm jobs eighth, arable land 12th, CO2 per person fifth lowest');
 
 const title = `Malawi in Figures ${Y}: Unlit Homes, Hydropower, Poverty, Classrooms | AtlasFigures`;
 const description = `Only ${elec.text} of Malawians had electricity in ${elec.year}; just two countries had less. Rivers supply ${hydro.text} of the power that is made, and ${pov.text} survive on less than $3 daily.`;
@@ -65,7 +65,7 @@ const headline = `Malawi in figures ${Y}: few homes on the grid, a hydro-powered
   </div>
   <div class="story-block prose">
     <h2>What share of Malawi falls below the $3 poverty line?</h2>
-    <p>Three in four. The {pov.year} survey estimate, {pov.text}, is the {ordinal(fromTop(pov))} highest extreme-poverty rate among {pov.of} measured countries. GDP divided by population gave {gdpPc.text} in {gdpPc.year}; six of {gdpPc.of} economies sit lower.</p>
+    <p>Three in four. The {pov.year} survey estimate, {pov.text}, is the {ordinal(fromTop(pov))} highest extreme-poverty rate among {pov.of} measured countries. GDP divided by population gave {gdpPc.text} in {gdpPc.year}; three of {gdpPc.of} economies sit lower.</p>
   </div>
   <div class="story-block prose">
     <h2>How crowded are Malawi's primary classrooms?</h2>

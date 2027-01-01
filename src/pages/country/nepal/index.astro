@@ -19,14 +19,14 @@ const pm = st('environment', 'pm25'), save = st('economy', 'savings'), curr = st
 const lit = st('education', 'literacy'), enr = st('education', 'enrPri'), gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc');
 
 const natural = Number(births.value) - Number(deaths.value);
-assertClaim(fromTop(remitPct) === 4 && fromTop(remit) === 15, 'remittances fourth by share of GDP, 15th in dollars');
+assertClaim(fromTop(remitPct) === 3 && fromTop(remit) === 16, 'remittances third by share of GDP, 16th in dollars');
 assertClaim(fromTop(hydro) === 4 && Number(fossil.value) < 0.05 && Math.abs(Number(hydro.value) + Number(ws.value) - 100) < 0.05, 'hydro fourth; no fossil power; hydro plus wind and solar = 100%');
 assertClaim(fromTop(pm) === 12, 'PM2.5 twelfth worst (eleven dirtier)');
 assertClaim(Number(mig.value) < 0 && -Number(mig.value) > natural / 2 && -Number(mig.value) < natural, 'net emigration cancels most (not all) of natural increase');
-assertClaim(fromTop(save) === 7 && Number(curr.value) > 0, 'savings seventh; current-account surplus');
+assertClaim(fromTop(save) === 8 && Number(curr.value) > 0, 'savings eighth; current-account surplus');
 
 const title = `Nepal in Figures ${Y}: Remittances, Hydropower, Smog, Savings | AtlasFigures`;
-const description = `Money from Nepali migrant workers equalled ${remitPct.text} of the economy in ${remitPct.year}; only three countries rely on them more. Hydro plants generated ${hydro.text} of Nepal's power.`;
+const description = `Money from Nepali migrant workers equalled ${remitPct.text} of the economy in ${remitPct.year}; only two countries rely on them more. Hydro plants generated ${hydro.text} of Nepal's power.`;
 
 const faq = [
   { q: 'Is Nepal a high-saving country?', a: `Yes: national gross savings matched ${save.text} of GDP in ${save.year}, ranking ${ordinal(fromTop(save))} out of ${save.of}, and the current account ended that year with a surplus worth ${curr.text} of GDP.` },
@@ -59,7 +59,7 @@ const headline = `Nepal in figures ${Y}: a remittance economy running on hydropo
   <Fragment slot="answer">The UN's {Y} projection counts <strong>{people(Number(pop.value))}</strong> Nepalis at home, a total creeping up just {grow.text} yearly because emigration soaks up most of the surplus of births over deaths. Its economy leans on <strong>{remitPct.text} of GDP</strong> in remittances, and its grid on rivers.</Fragment>
   <div class="story-block prose">
     <h2>How much does Nepal earn from its workers overseas?</h2>
-    <p>Personal transfers from Nepalis employed overseas totalled {remit.text} during {remit.year}; by dollar value Nepal comes {ordinal(fromTop(remit))} of {remit.of} recipients. Relative to national output the inflow is huge, {remitPct.text}, and only three countries depend on it to a greater degree.</p>
+    <p>Personal transfers from Nepalis employed overseas totalled {remit.text} during {remit.year}; by dollar value Nepal comes {ordinal(fromTop(remit))} of {remit.of} recipients. Relative to national output the inflow is huge, {remitPct.text}, and only two countries depend on it to a greater degree.</p>
   </div>
   <div class="story-block prose">
     <h2>Does Nepal generate any electricity from fossil fuels?</h2>

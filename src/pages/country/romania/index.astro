@@ -19,8 +19,8 @@ const gap = Number(deaths.value) - Number(births.value);
 
 assertClaim(Number(grow.value) < 0 && gap > 75000 && Number(mig.value) < 0 && Number(deaths.value) / Number(births.value) > 1.45 && Number(deaths.value) / Number(births.value) < 1.46, 'shrinking: deaths exceed births by over 75,000, net emigration; about 1.45 deaths per birth');
 assertClaim(fromTop(ind) === 10 && Number(ind.value) > 30, 'industry jobs tenth, over 30%');
-assertClaim(fromBottom(budget) === 10 && Number(budget.value) < -8, 'budget deficit tenth deepest, over 8%');
-assertClaim(fromTop(rem) === 22 && fromTop(arable) === 19 && fromTop(gdp) === 38 && fromTop(infl) === 34, 'remittances 22nd; arable land 19th; GDP 38th; inflation 34th');
+assertClaim(fromBottom(budget) === 11 && Number(budget.value) < -8, 'budget deficit 11th deepest, over 8%');
+assertClaim(fromTop(rem) === 22 && fromTop(arable) === 19 && fromTop(gdp) === 40 && fromTop(infl) === 35, 'remittances 22nd; arable land 19th; GDP 40th; inflation 35th');
 
 const title = `Romania in Figures ${Y}: Fewer People, Industry Jobs, Deficit | AtlasFigures`;
 const description = `Romania's ${Y} UN projection has ${int(Number(deaths.value))} deaths outweighing ${int(Number(births.value))} births. Industry employs ${ind.text} of workers, tenth highest share.`;

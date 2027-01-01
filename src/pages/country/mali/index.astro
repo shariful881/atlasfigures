@@ -20,8 +20,8 @@ const land = st('facts', 'landArea'), co2pc = st('environment', 'co2pc');
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(Number(births.value) > 1e6 && ratio > 4.5 && ratio < 4.75, 'over a million births; more than four and a half per death');
 assertClaim(Number(elec.value) < 50 && fromBottom(elec) === 15, 'electricity just under half, 15th lowest');
-assertClaim(fromTop(out) === 11 && fromBottom(comp) === 6 && Number(comp.value) < 50, 'out-of-school 11th; completion sixth lowest, under half');
-assertClaim(fromTop(farmJobs) === 12 && fromTop(agri) === 8, 'farm jobs 12th; agriculture share of GDP eighth');
+assertClaim(fromTop(out) === 9 && fromBottom(comp) === 8 && Number(comp.value) < 50, 'out-of-school ninth; completion eighth lowest, under half');
+assertClaim(fromTop(farmJobs) === 12 && fromTop(agri) === 11, 'farm jobs 12th; agriculture share of GDP 11th');
 assertClaim(fromBottom(gdpPc) === 21 && fromTop(pov) === 25 && fromTop(land) === 23, 'GDP per head 21st lowest; extreme poverty 25th; land 23rd');
 
 const title = `Mali in Figures ${Y}: A Million Births, Power Gaps, School, Farms | AtlasFigures`;
@@ -66,7 +66,7 @@ const headline = `Mali in figures ${Y}: a young, fast-growing nation of farmers 
   </div>
   <div class="story-block prose">
     <h2>Are many Malian children missing out on school?</h2>
-    <p>{people(Number(out.value))} of primary age were not enrolled in {out.year}; only ten of {out.of} countries had more. Fewer than half finish the primary cycle: the completion rate was {comp.text}, sixth from the bottom of {comp.of}.</p>
+    <p>{people(Number(out.value))} of primary age were not enrolled in {out.year}; only eight of {out.of} countries had more. Fewer than half finish the primary cycle: the completion rate was {comp.text}, {ordinal(fromBottom(comp))} from the bottom of {comp.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>Do most Malians work in agriculture?</h2>
