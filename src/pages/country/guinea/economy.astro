@@ -32,19 +32,19 @@ const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const lit = rankLatest('literacyPct', 2015); const litMe = lit.find((r) => r.iso3 === c.iso3)!; const litLow = lit.length - litMe.rank + 1;
 const u5 = latest(s.under5Mortality)!;
 
-assertClaim(isMax(s.gdp) && B.gdpRank === 116, 'record GDP; 116th');
-assertClaim(hiSince === 2017 && gRank === 15 && gMax[0] === 2016 && gMax[1] > 10.8, 'fastest since 2017; 15th; record 2016');
-assertClaim(falls.join() === '1977,1979,2009', 'only falls 1977, 1979, 2009');
+assertClaim(isMax(s.gdp) && B.gdpRank === 106, 'record GDP; 106th');
+assertClaim(hiSince === 2019 && gRank === 15 && gMax[0] === 2017 && gMax[1] > 12.1, 'fastest since 2019; 15th; record 2017');
+assertClaim(falls.join() === '1977,1979', 'only falls 1977, 1979');
 assertClaim(iLow[0] === L && s.inflationPct[0][0] === 2005 && iMax[0] === 2006 && iMax[1] > 34, 'lowest inflation since series began 2005; peak 2006');
 assertClaim(litMe.year === 2018 && litLow === 5 && Math.round(litMe.value) === 40, 'literacy 39.6% (2018), 5th lowest');
-assertClaim(u5.year === 2024 && u5.value > 92 && rem!.year === 2024, 'under-5 92.1; remittances to 2024');
+assertClaim(u5.year === 2024 && u5.value > 92 && rem!.year === 2025, 'under-5 92.1; remittances to 2025');
 
 const title = `Guinea's Economy in ${L}: Faster Growth, Lowest Inflation on Record | AtlasFigures`;
-const description = `Guinean growth hit ${pct(growth)} in ${L}, highest since 2017, as GDP rose to ${usd(gdp)}; consumer inflation eased to ${pct(infl.value)} — a low for the data, which go back to 2005.`;
+const description = `Guinean growth hit ${pct(growth)} in ${L}, highest since 2019, as GDP rose to ${usd(gdp)}; consumer inflation eased to ${pct(infl.value)} — a low for the data, which go back to 2005.`;
 
 const faq = [
-  { q: 'Did Guinea\'s growth speed up in 2025?', a: `${pct(growth)} in real terms — the quickest since 2017, ranking ${ord(gRank)} worldwide. The record is ${pct(gMax[1])}, set in 2016.` },
-  { q: 'How rare are recessions in Guinea?', a: `Very: just three since 1970 on World Bank figures — 1977, 1979 and 2009.` },
+  { q: 'Did Guinea\'s growth speed up in 2025?', a: `${pct(growth)} in real terms — the quickest since 2019, ranking ${ord(gRank)} worldwide. The record is ${pct(gMax[1])}, set in 2017.` },
+  { q: 'How rare are recessions in Guinea?', a: `Very: just two since 1970 on World Bank figures — 1977 and 1979.` },
   { q: 'Is Guinean inflation at a low?', a: `Markedly — ${pct(infl.value)} for ${L} versus ${pct(i(L - 1))} a year earlier, a low for Guinea's 2005-onward series; in 2006 the rate was ${pct(iMax[1])}.` },
   { q: 'What share of Guineans can read?', a: `${pct(litMe.value)} of adults at the ${litMe.year} UNESCO measurement, the ${ord(litLow)}-lowest of the ${lit.length} countries with a figure from 2015 on.` },
   { q: 'What does Guinea\'s record GDP mean per person?', a: `${ord(B.gdpRank!)} of the world's economies, with record output worth ${usd(gdp)} in ${L} — ${usdWhole(perHead)} for each Guinean, or ${intDollars(ppp!)} at PPP.` },
@@ -78,7 +78,7 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">Prices are now rising at their slowest pace in two decades of data, and growth at its fastest since 2017.</p>
+        <p class="answer lead">Prices are now rising at their slowest pace in two decades of data, and growth at its fastest since 2019.</p>
 
         <div class="story-block prose">
           <h2>How low has Guinean inflation fallen?</h2>
@@ -93,7 +93,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Is Guinea's economy growing quickly?</h2>
-          <p>Yes: {pct(growth)} in {L}, Guinea's fastest pace since 2017 and {ord(gRank)} in the world. The peak year remains 2016 ({pct(gMax[1])}); GDP has shrunk only in 1977, 1979 and 2009 over the whole series from 1970. Dollar GDP, {usd(gdp)}, has never been higher.</p>
+          <p>Yes: {pct(growth)} in {L}, Guinea's fastest pace since 2019 and {ord(gRank)} in the world. The peak year remains 2017 ({pct(gMax[1])}); GDP has shrunk only in 1977 and 1979 over the whole series from 1970. Dollar GDP, {usd(gdp)}, has never been higher.</p>
         </div>
         <div class="story-block prose">
           <h2>How do literacy and child survival compare?</h2>
@@ -132,7 +132,7 @@ const schema = econSchema({
           <ul class="sources">
             <li><a href={WDI_URL}>World Bank, World Development Indicators</a> (original bulk files, WDI update of {longDate(econMeta.indicators.gdp.wdiLastUpdated)}): GDP and GDP per person (current US$), GDP per person at PPP, GDP growth, inflation (IMF International Financial Statistics), unemployment (modelled ILO estimate), personal remittances received, internet users (ITU). Licence CC BY 4.0. The World Bank does not endorse this page.</li>
           </ul>
-          <p class="note">Literacy: SE.ADT.LITR.ZS (UNESCO); child mortality: SH.DYN.MORT (UN IGME), via the World Bank. Remittances are published to 2024. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Literacy: SE.ADT.LITR.ZS (UNESCO); child mortality: SH.DYN.MORT (UN IGME), via the World Bank. Remittances are published to 2025. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
           <p class="note">Published <time datetime={c.published}>{longDate(c.published)}</time> · Updated <time datetime={c.updated}>{longDate(c.updated)}</time> · By {PUBLISHER}</p>
           <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Guinean economy", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
         </div>

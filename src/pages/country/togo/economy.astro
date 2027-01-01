@@ -32,8 +32,8 @@ const uN = rankBy('unemploymentPct', L).length;
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const xGdp = (gdp / v('gdp', 2015)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 146, 'record GDP; 146th');
-assertClaim(streak && gRank === 27, 'five years above 5%; 27th fastest');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 151, 'record GDP; 151st');
+assertClaim(streak && gRank === 26, 'five years above 5%; 26th fastest');
 assertClaim(iLowSince === 2017 && i(2017) < 0 && i(2022) > 7.9 && infl.value < 0.5, 'inflation 0.4%, lowest since 2017 deflation; 8.0% in 2022');
 assertClaim(iMax[0] === 1994 && iMax[1] > 39 && worst[0] === 1993 && worst[1] < -15, '1993 worst year, 1994 inflation peak');
 assertClaim(uN - uRank === 15 && unemp! < 2.1 && s.unemploymentPct.reduce((a, b) => (b[1] > a[1] ? b : a))[0] === 1993, 'unemployment 16th lowest; peak 1993');
@@ -83,7 +83,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>How quickly has Togo expanded lately?</h2>
-          <p>Above 5% a year in real terms since 2021, with {L} at {pct(growth)} — ranked {ord(gRank)} worldwide. Dollar GDP reached {usd(gdp)}, a record and {xGdp}-fold 2015, — {usdWhole(perHead)} per resident.</p>
+          <p>Above 5% a year in real terms since 2021, with {L} at {pct(growth)} — ranked {ord(gRank)} worldwide. Dollar GDP reached {usd(gdp)}, a record and {xGdp}-fold 2015 — {usdWhole(perHead)} per resident.</p>
         </div>
         <LineChart
           title={`Togo's annual growth, ${s.gdpGrowthPct[0][0]}–${L}`}

@@ -39,7 +39,7 @@ const fPos = lacLoss.findIndex((x) => x.iso3 === c.iso3) + 1;
 
 assertClaim(isMax(s.remittances) && isMax(s.remittancesPctGdp) && remPos === 4 && remShare.slice(0, 3).map((r) => r.iso3).join() === 'TJK,TON,NPL', 'record remittances, 4th share after Tajikistan, Tonga, Nepal');
 assertClaim(Math.round(remUp) === 25 && remPct!.value > 30 && remVsExp > 0.85 && remVsExp < 0.87, 'remittances +25%, 30% of GDP, 86% of exports');
-assertClaim(isMax(s.gdp) && lPos === 17 && B.gdpRank === 104, 'record GDP; 17th in LAC; 104th');
+assertClaim(isMax(s.gdp) && lPos === 17 && B.gdpRank === 107, 'record GDP; 17th in LAC; 107th');
 assertClaim(worst[0] === 2020 && worst[1] < -8.9 && g(2021) > 12.5 && growth > 3.7 && growth < 3.9, '2020 worst on record; 2021 rebound');
 assertClaim(iMax[0] === 1991 && iMax[1] > 33.9 && i(2022) > 9 && uMax[0] === 2020 && unemp! < 5, 'inflation 1991 peak; unemployment peak 2020');
 assertClaim(Math.round(fLoss) === 22 && fPos === 4 && lacLoss.slice(0, 3).map((x) => x.iso3).join() === 'NIC,PRY,GTM', 'forest -22% since 1990, 4th in LAC');

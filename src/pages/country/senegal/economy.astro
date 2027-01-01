@@ -35,26 +35,26 @@ const uLowSince = Math.max(...s.unemploymentPct.filter(([y, x]) => y < L && x <=
 const remPctRank = rankBy('remittancesPctGdp', rem!.year).find((r) => r.iso3 === c.iso3)!.rank;
 const remPeak = s.remittances.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && ssaPos === 14 && B.gdpRank === 107, 'record GDP; 14th in SSA; 107th');
-assertClaim(hiGrowSince === 2017 && ssaGrowPos === 7 && growth > 6.6, 'fastest growth since 2017; 7th in SSA');
-assertClaim(Math.round(jump) === 15 && lastFall === 1994, 'dollar GDP +15%; last contraction 1994');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && ssaPos === 14 && B.gdpRank === 105, 'record GDP; 14th in SSA; 105th');
+assertClaim(hiGrowSince === 2021 && ssaGrowPos === 8 && growth > 6.4, 'fastest growth since 2021; 8th in SSA');
+assertClaim(Math.round(jump) === 13 && lastFall === 1994, 'dollar GDP +13%; last contraction 1994');
 assertClaim(iMax[0] === 1994 && iMax[1] > 32 && i(2022) > 9.6 && infl.value < 2, 'inflation peak 1994; 9.7% in 2022; under 2% now');
 assertClaim(uLowSince === 2005 && unemp! < 3, 'unemployment lowest since 2005');
-assertClaim(rem!.year === 2023 && remPeak[0] === 2023 && remPctRank === 25 && remPct!.value > 10, 'remittances end 2023, record, 25th by share, above 10% of GDP');
+assertClaim(rem!.year === 2023 && remPeak[0] === 2023 && remPctRank === 29 && remPct!.value > 9 && remPct!.value < 10, 'remittances end 2023, record, 29th by share, over 9% of GDP');
 
 const title = `Senegal Economy ${L}: ${pct(growth)} Growth and a Record ${usd(gdp)} GDP | AtlasFigures`;
-const description = `Real growth of ${pct(growth)} made ${L} Senegal's strongest year since 2017; GDP ended at ${usd(gdp)}. Prices rose just ${pct(infl.value)}; the latest remittance data (for 2023) put them at ${pct(remPct!.value)} of GDP.`;
+const description = `Real growth of ${pct(growth)} made ${L} Senegal's strongest year since 2021; GDP ended at ${usd(gdp)}. Prices rose just ${pct(infl.value)}; the latest remittance data (for 2023) put them at ${pct(remPct!.value)} of GDP.`;
 
 const faq = [
-  { q: 'Is Senegal growing faster now?', a: `Yes — ${pct(growth)} in real terms for ${L}, the quickest pace since 2017 and seventh in sub-Saharan Africa that year. Senegal has not had a year of falling output since 1994.` },
-  { q: 'What size is Senegal\'s economy?', a: `${usd(gdp)} in ${L}, about 15% more in dollar terms than a year earlier — ${ord(B.gdpRank!)} in the world and 14th in sub-Saharan Africa. Per person: ${usdWhole(perHead)}, or ${intDollars(ppp!)} at PPP.` },
+  { q: 'Is Senegal growing faster now?', a: `Yes — ${pct(growth)} in real terms for ${L}, the quickest pace since 2021 and eighth in sub-Saharan Africa that year. Senegal has not had a year of falling output since 1994.` },
+  { q: 'What size is Senegal\'s economy?', a: `${usd(gdp)} in ${L}, about 13% more in dollar terms than a year earlier — ${ord(B.gdpRank!)} in the world and 14th in sub-Saharan Africa. Per person: ${usdWhole(perHead)}, or ${intDollars(ppp!)} at PPP.` },
   { q: 'Are Senegalese prices rising fast?', a: `No. The index climbed ${pct(infl.value)} over ${L}, down from ${pct(i(2022))} in 2022. Its series peak: ${pct(iMax[1])}, 1994.` },
   { q: 'What do emigrants send back to Senegal?', a: `${usd(rem!.value)} for ${rem!.year} (no later year yet), an all-time high that matched ${pct(remPct!.value)} of GDP — ${ord(remPctRank)} worldwide on that measure.` },
   { q: `Is unemployment low in Senegal?`, a: `On the ILO model, ${pct(unemp!)} of workers in ${L} — Senegal's least since 2005, against a 2015 high of ${pct(u(2015))}.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Senegal's economy in ${L}: fastest growth since 2017 and a record GDP`,
+  headline: `Senegal's economy in ${L}: fastest growth since 2021 and a record GDP`,
 });
 ---
 <Base
@@ -81,11 +81,11 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">No year of falling output since 1994, and money from emigrants worth about a tenth of GDP.</p>
+        <p class="answer lead">No year of falling output since 1994, and money from emigrants worth more than 9% of GDP.</p>
 
         <div class="story-block prose">
           <h2>How much did Senegal's GDP grow in {L}?</h2>
-          <p>By {pct(growth)} in volume — its best result since 2017 — and by about 15% in dollars, to an unprecedented {usd(gdp)}. Among sub-Saharan economies that is 14th place ({ord(B.gdpRank!)} globally); per person, {usdWhole(perHead)}.</p>
+          <p>By {pct(growth)} in volume — its best result since 2021 — and by about 13% in dollars, to an unprecedented {usd(gdp)}. Among sub-Saharan economies that is 14th place ({ord(B.gdpRank!)} globally); per person, {usdWhole(perHead)}.</p>
         </div>
         <LineChart
           title={`Senegal's real growth, ${s.gdpGrowthPct[0][0]}–${L}`}

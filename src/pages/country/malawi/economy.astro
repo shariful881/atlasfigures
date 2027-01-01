@@ -30,24 +30,24 @@ const pcPeak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
 const drop = (1 - v('gdp', 2024)! / v('gdp', 2023)!) * 100;
 const lastFall = Math.max(...s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y));
 const avg = s.gdpGrowthPct.filter(([y]) => y >= 2000).reduce((a, [, x], _, arr) => a + x / arr.length, 0);
-const slowRun = [2022, 2023, 2024, L].every((y) => g(y) < 2);
+const slowRun = [2022, 2023, 2024].every((y) => g(y) < 2) && growth >= 2 && growth < avg;
 const netN = rankBy('internetPct', net!.year).length; const netLow = netN - rankBy('internetPct', net!.year).findIndex((r) => r.iso3 === c.iso3);
 
-assertClaim(iRank === 5 && [2022, 2023, 2024, L].every((y) => i(y) > 20) && i(2021) < 10 && iMax[0] === 1995 && iMax[1] > 83, 'inflation 5th highest, above 20% 2022-25; peak 1995');
-assertClaim(pcLow === 6 && pcPeak[0] === 2011 && perHead < pcPeak[1], 'GDP per head 6th lowest, below 2011 peak');
+assertClaim(iRank === 6 && [2022, 2023, 2024, L].every((y) => i(y) > 20) && i(2021) < 10 && iMax[0] === 1995 && iMax[1] > 83, 'inflation 6th highest, above 20% 2022-25; peak 1995');
+assertClaim(pcLow === 3 && pcPeak[0] === 2011 && perHead < pcPeak[1], 'GDP per head 3rd lowest, below 2011 peak');
 assertClaim(isMax(s.gdp) && Math.round(drop) === 15 && gdp > v('gdp', 2023)!, 'dollar GDP fell 15% in 2024, record in 2025');
-assertClaim(slowRun && lastFall === 2001 && Math.round(avg * 10) === 38, 'below 2% each year 2022-25; last fall 2001; avg 3.8');
-assertClaim(netLow === 10 && s.gdp[0][0] === 1980 && s.gdpGrowthPct[0][0] === 1961, 'internet 10th lowest; GDP from 1980');
+assertClaim(slowRun && lastFall === 2001 && Math.round(avg * 10) === 38, 'below 2% each year 2022-24, above 2% but under the average in 2025; last fall 2001; avg 3.8');
+assertClaim(netLow === 9 && s.gdp[0][0] === 1980 && s.gdpGrowthPct[0][0] === 1961, 'internet 9th lowest; GDP from 1980');
 
-const title = `Malawi Economy ${L}: Inflation ${pct(infl.value)} and Growth Under 2% | AtlasFigures`;
-const description = `Malawi's ${L} inflation of ${pct(infl.value)} was the world's fifth-highest, and growth only ${pct(growth)}; at ${usdWhole(perHead)} a head, income is among the six lowest anywhere.`;
+const title = `Malawi Economy ${L}: Inflation ${pct(infl.value)}, Growth Just ${pct(growth)} | AtlasFigures`;
+const description = `Malawi's ${L} inflation of ${pct(infl.value)} was the world's sixth-highest, and growth only ${pct(growth)}; at ${usdWhole(perHead)} a head, income is among the three lowest anywhere.`;
 
 const faq = [
-  { q: 'Do Malawians have one of the lowest incomes?', a: `Yes. Malawi\'s ${L} GDP per head, ${usdWhole(perHead)}, ranks sixth from the bottom of the economies listed and remains below 2011\'s ${usdWhole(pcPeak[1])}.` },
+  { q: 'Do Malawians have one of the lowest incomes?', a: `Yes. Malawi\'s ${L} GDP per head, ${usdWhole(perHead)}, ranks third from the bottom of the economies listed and remains below 2011\'s ${usdWhole(pcPeak[1])}.` },
   { q: 'Is Malawi\'s inflation among the world\'s highest?', a: `Yes — ${pct(infl.value)} in ${L}, ranked ${ord(iRank)} worldwide, and a fourth straight year over 20%. The series peak, ${pct(iMax[1])}, came in 1995.` },
   { q: 'Why did Malawi\'s GDP drop in 2024?', a: `Only in dollars — about ${Math.round(drop)}%, from ${usd(v('gdp', 2023)!)} to ${usd(v('gdp', 2024)!)}. Production itself still rose ${pct(g(2024))}; in ${L} dollar GDP overtook its previous peak, at ${usd(gdp)}.` },
-  { q: 'How fast is Malawi\'s economy expanding?', a: `Barely: ${pct(growth)} in ${L}, under 2% every year from 2022 on. The last outright fall was in 2001.` },
-  { q: 'Do many Malawians use the internet?', a: `No — ${pct(net!.value)} of people in ${net!.year}; only nine of ${netN} places in ITU's figures had a smaller share.` },
+  { q: 'How fast is Malawi\'s economy expanding?', a: `Barely: ${pct(growth)} in ${L}, after three years under 2% from 2022 to 2024. The last outright fall was in 2001.` },
+  { q: 'Do many Malawians use the internet?', a: `No — ${pct(net!.value)} of people in ${net!.year}; only eight of ${netN} places in ITU's figures had a smaller share.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
@@ -93,11 +93,11 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>How low are Malawian incomes?</h2>
-          <p>Among the lowest on Earth: {usdWhole(perHead)} of output per Malawian in {L}, sixth-smallest on the World Bank list and short of 2011's {usdWhole(pcPeak[1])}. With price differences removed: {intDollars(ppp!)}. Internet use reached only {pct(net!.value)} of the population in {net!.year}.</p>
+          <p>Among the lowest on Earth: {usdWhole(perHead)} of output per Malawian in {L}, third-smallest on the World Bank list and short of 2011's {usdWhole(pcPeak[1])}. With price differences removed: {intDollars(ppp!)}. Internet use reached only {pct(net!.value)} of the population in {net!.year}.</p>
         </div>
         <div class="story-block prose">
           <h2>Why did Malawian GDP shrink in dollars in 2024?</h2>
-          <p>Measured in dollars it slid roughly {Math.round(drop)}% in 2024, to {usd(v('gdp', 2024)!)}, although the volume of output still rose {pct(g(2024))}: a currency-and-price effect, not a production slump. A year later the dollar figure bounced to an unprecedented {usd(gdp)}. Volume growth, by contrast, has been stuck below 2% annually from 2022 ({pct(growth)} for {L}), against a {pct(avg)} average since 2000; output last shrank in 2001.</p>
+          <p>Measured in dollars it slid roughly {Math.round(drop)}% in 2024, to {usd(v('gdp', 2024)!)}, although the volume of output still rose {pct(g(2024))}: a currency-and-price effect, not a production slump. A year later the dollar figure bounced to an unprecedented {usd(gdp)}. Volume growth, by contrast, stayed below 2% in each year from 2022 to 2024 and reached only {pct(growth)} in {L}, against a {pct(avg)} average since 2000; output last shrank in 2001.</p>
         </div>
         <nav class="related" aria-label="Related pages">
           <h2>Malawi and southern Africa: related pages</h2>

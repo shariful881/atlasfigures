@@ -31,7 +31,7 @@ const uRank = rankBy('unemploymentPct', L).find((r) => r.iso3 === c.iso3)!.rank;
 const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 const avg = s.gdpGrowthPct.filter(([y]) => y >= 2000).reduce((a, [, x], _, arr) => a + x / arr.length, 0);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 92, 'record GDP; 92nd');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 93, 'record GDP; 93rd');
 assertClaim(lowInflSince === 2016 && iMax[0] === 2023 && iMax[1] > 9.3 && s.inflationPct[0][0] === 1984, 'inflation lowest since 2016; series peak 2023 in data from 1984');
 assertClaim(uMax[0] === 2011 && uMax[1] > 18.3 && uMin[0] === 2007 && uRank === 15 && unemp! > 15, 'unemployment peak 2011, low 2007; 15th highest');
 assertClaim(isMax(s.remittances) && isMax(s.remittancesPctGdp) && Number(remX) === 2.0, 'record remittances and share; about 2x 2015');

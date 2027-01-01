@@ -34,7 +34,7 @@ const u5 = (y: number) => valueIn(s.under5Mortality, y)!;
 const f90 = valueIn(s.forestPct, 1990)!, f24 = valueIn(s.forestPct, 2024)!;
 
 assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.e.incomeGroup === 'Low income', 'record GDP; low income');
-assertClaim(gRank === 6 && ssaG[0].iso3 === 'ETH' && ssaG[1].iso3 === 'RWA' && growth > 9.3, '6th fastest in world; second in SSA after Ethiopia');
+assertClaim(gRank === 5 && ssaG[0].iso3 === 'ETH' && ssaG[1].iso3 === 'RWA' && growth > 9.3, '5th fastest in world; second in SSA after Ethiopia');
 assertClaim(avgPos === 6 && avg > 7.4 && avg < 7.6 && avgs.slice(0, 5).map((x) => x.iso3).join() === 'GUY,ETH,CHN,TJK,TKM', 'sixth-fastest average since 2000');
 assertClaim([2021, 2022, 2023, 2024, L].every((y) => g(y) > 7) && g(2020) < 0, 'above 7% each year since 2021, fall in 2020');
 assertClaim(g(1994) < -50 && g(1995) > 35 && s.gdpGrowthPct.every(([y, x]) => y === 1994 || x > g(1994)), '1994 largest fall, 1995 rebound');
@@ -44,7 +44,7 @@ assertClaim(uRank === 29 && unemp! > 11 && u(2021) > 15.7, 'unemployment 29th hi
 assertClaim(u5(2000) > 184 && u5(2024) < 38 && f90 < 18 && f24 > 26, 'child mortality 184 -> 38; forest 17.7% -> 26.1%');
 
 const title = `Rwanda Economy ${L}: ${pct(growth)} Growth, Among the World's Fastest | AtlasFigures`;
-const description = `Only five economies outgrew Rwanda in ${L}, when real output climbed ${pct(growth)} to ${usd(gdp)}. Since 2000, five have a faster average too.`;
+const description = `Only four economies outgrew Rwanda in ${L}, when real output climbed ${pct(growth)} to ${usd(gdp)}. Since 2000, five have a faster average.`;
 
 const faq = [
   { q: 'Does Rwanda have a fast-growing economy?', a: `Very. Its ${L} expansion of ${pct(growth)} ranked ${ord(gRank)} among all economies and second in sub-Saharan Africa after Ethiopia. Its ${pct(avg)} yearly average since 2000 ranks ${ord(avgPos)} of ${avgs.length}.` },
@@ -68,7 +68,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Rwanda's economy: growth among the world's fastest</h1>
         <p class="answer">
-          Rwanda's real GDP jumped <strong>{pct(growth)}</strong> in {L} — sixth-fastest on the planet — to <strong>{usd(gdp)}</strong>.
+          Rwanda's real GDP jumped <strong>{pct(growth)}</strong> in {L} — fifth-fastest on the planet — to <strong>{usd(gdp)}</strong>.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Rwanda economy, ${L}`} cards={B.cards} />
@@ -86,7 +86,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Where does Rwanda rank for growth?</h2>
-          <p>Near the top. Its {L} rate, {pct(growth)}, was beaten by only five countries, and within sub-Saharan Africa by Ethiopia alone. Each year since 2021 has exceeded 7%, and over 2000–{L} Rwanda averaged {pct(avg)} — {ord(avgPos)} among the {avgs.length} economies with an unbroken record.</p>
+          <p>Near the top. Its {L} rate, {pct(growth)}, was beaten by only four countries, and within sub-Saharan Africa by Ethiopia alone. Each year since 2021 has exceeded 7%, and over 2000–{L} Rwanda averaged {pct(avg)} — {ord(avgPos)} among the {avgs.length} economies with an unbroken record.</p>
         </div>
         <LineChart
           title={`Rwandan GDP growth, 2000–${L}`}
