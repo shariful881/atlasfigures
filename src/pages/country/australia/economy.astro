@@ -25,7 +25,7 @@ const i = (y: number) => v('inflationPct', y)!;
 const falls = s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y);
 const peak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
 
-assertClaim(B.gdpRank === 15 && B.pcRank === 12, 'GDP rank 15, per person 12');
+assertClaim(B.gdpRank === 15 && B.pcRank === 16, 'GDP rank 15, per person 16');
 assertClaim(falls.join() === '1983,1991,2020' && s.gdpGrowthPct[0][0] === 1961, 'only three years of decline since 1961');
 assertClaim(g(2020) > -0.5 && g(2020) < 0, '2020 a very small fall');
 assertClaim(peak[0] === 2013 && perHead < peak[1], 'GDP per person peaked in 2013, still below');

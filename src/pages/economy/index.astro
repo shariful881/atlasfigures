@@ -8,7 +8,7 @@ import { econData, econMeta, aggregate, latest, valueIn, usd, usdWhole, signedPc
 import { assertClaim } from '../../lib/figures';
 
 const PAGE = '/economy/';
-const UPDATED = '2026-11-25';
+const UPDATED = '2027-01-01';
 const WDI = 'World Bank, World Development Indicators';
 const files = import.meta.glob('../../data/economy/*.json', { eager: true }) as Record<string, { default: any }>;
 const countries = Object.values(files).map((m) => m.default).map((c) => {

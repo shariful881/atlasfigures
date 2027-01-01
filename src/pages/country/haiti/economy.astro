@@ -33,13 +33,13 @@ const remRank = rankBy('remittancesPctGdp', rem!.year).find((r) => r.iso3 === c.
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const double = [2019, 2020, 2021, 2022, 2023, 2024, L].every((y) => i(y) > 15);
 
-assertClaim(run && gLow === 3 && [2019, 2020, 2021, 2022, 2023, L].every((y) => g(y) > g(2024)), 'seven straight contractions 2019-2025; third-weakest growth in 2025');
+assertClaim(run && gLow === 2 && [2019, 2020, 2021, 2022, 2023, L].every((y) => g(y) > g(2024)), 'seven straight contractions 2019-2025; second-weakest growth in 2025');
 assertClaim(isMax(s.gdp) && Math.round(jump) === 32 && pppPeak[0] === 2017 && ppp! < pppPeak[1], 'dollar GDP record, +32%, but PPP per head below 2017 peak');
-assertClaim(iRank === 4 && double && iMax[0] === 1994, 'inflation 4th highest, above 15% since 2019; peak 1994');
-assertClaim(uRank === 16 && rem!.year === 2024 && remRank === 16, 'unemployment 16th highest; remittances 2024, 16th by share');
+assertClaim(iRank === 5 && double && iMax[0] === 1994, 'inflation 5th highest, above 15% since 2019; peak 1994');
+assertClaim(uRank === 16 && rem!.year === 2024 && remRank === 17, 'unemployment 16th highest; remittances 2024, 17th by share');
 
 const title = `Haiti Economy ${L}: Seventh Straight Year of Contraction | AtlasFigures`;
-const description = `For a seventh straight year Haiti's output fell — by ${pct(Math.abs(growth))} in ${L} — while inflation ran at ${pct(infl.value)}, fourth-highest in the world. Dollar GDP still hit ${usd(gdp)}.`;
+const description = `For a seventh straight year Haiti's output fell — by ${pct(Math.abs(growth))} in ${L} — while inflation ran at ${pct(infl.value)}, fifth-highest in the world. Dollar GDP still hit ${usd(gdp)}.`;
 
 const faq = [
   { q: 'Is Haiti\'s economy still contracting?', a: `Yes, for a seventh year. Real GDP has fallen every year from 2019 to ${L}; the ${L} drop was ${pct(Math.abs(growth))}, the ${ord(gLow)}-weakest result of any economy.` },

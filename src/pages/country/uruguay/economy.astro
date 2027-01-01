@@ -32,7 +32,7 @@ const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const lit = latest(s.literacyPct)!;
 const pcRank = rankBy('gdpPerCapita', L).find((r) => r.iso3 === c.iso3)!.rank;
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && isMax(s.gdpPerCapitaPpp!) && pcRank === 51, 'records; per head 51st');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && isMax(s.gdpPerCapitaPpp!) && pcRank === 59, 'records; per head 59th');
 assertClaim(iLoSince === 2001 && iMax[0] === 1968 && iMax[1] > 125 && s.inflationPct[0][0] === 1960 && i(2022) > 9, 'inflation 4.7% lowest since 2001; peak 125.3% in 1968; 9.1% in 2022');
 assertClaim(crisis && g(2002) < -7.6 && drop02 === 35 && g(1998) > 0, 'four contractions 1999-2002; 2002 -7.7%; dollar GDP -35%');
 assertClaim(worst[0] === 1983 && g(2020) < -7.3 && g(2021) > 5.7, 'worst 1983; 2020 -7.4%; 2021 +5.8%');
@@ -85,7 +85,7 @@ const schema = econSchema({
         </div>
         <div class="story-block prose">
           <h2>Has Uruguay brought inflation under control?</h2>
-          <p>More than at any time this century. At {pct(infl.value)}, the {L} rate was lower than any since 2001, though it still ranks {ord(iRank)} highest of 169 economies; in 2022 it was {pct(i(2022))}, and in 1968 a staggering {pct(iMax[1])}.</p>
+          <p>More than at any time this century. At {pct(infl.value)}, the {L} rate was lower than any since 2001, though it still ranks {ord(iRank)} highest of {rankBy('inflationPct', L).length} economies; in 2022 it was {pct(i(2022))}, and in 1968 a staggering {pct(iMax[1])}.</p>
         </div>
         <LineChart
           title={`Uruguayan inflation, ${s.inflationPct[0][0]}–${L}`}

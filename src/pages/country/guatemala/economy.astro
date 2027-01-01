@@ -34,11 +34,11 @@ const remRank = rankBy('remittances', L).find((r) => r.iso3 === c.iso3)!.rank;
 const pctRank = rankBy('remittancesPctGdp', L).find((r) => r.iso3 === c.iso3)!.rank;
 const remX = Math.round(rem!.value / v('remittances', 2015)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 9 && B.gdpRank === 67, 'record GDP; 10th in LAC; 67th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 9 && B.gdpRank === 68, 'record GDP; 10th in LAC; 68th');
 assertClaim(isMax(s.remittances) && isMax(s.remittancesPctGdp) && remPct!.value > 20 && remRank === 9 && lacRem[0].iso3 === 'MEX' && lacRem[1].iso3 === 'GTM' && remX === 4, 'record remittances, over a fifth of GDP, 9th, second in LAC after Mexico, 4x 2015');
 assertClaim(hiGrowSince === 2021 && lowInflSince === 1982 && iMax[0] === 1990 && iMax[1] > 41, 'growth fastest since 2021; inflation lowest since 1982; peak 1990');
 assertClaim(negYears.join() === '1982,1983,1985,2020', 'only four contractions since 1961');
-assertClaim(pctRank === 8, 'eighth-largest remittance share of GDP');
+assertClaim(pctRank === 11, 'eleventh-largest remittance share of GDP');
 
 const title = `Guatemala Economy ${L}: Remittances Pass a Fifth of GDP | AtlasFigures`;
 const description = `Remittances worth ${usd(rem!.value)} reached Guatemala in ${L}, its most ever and ${pct(remPct!.value)} of GDP, while output grew ${pct(growth)} to ${usd(gdp)}, with inflation at just ${pct(infl.value)}.`;

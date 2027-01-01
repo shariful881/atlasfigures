@@ -19,7 +19,7 @@ const hitech = st('trade', 'hitech'), growth = st('economy', 'growth'), infl = s
 assertClaim(fromTop(arPc) === 1 && fromTop(land) === 9 && fromTop(agLand) === 9 && fromBottom(dens) === 16, 'arable land per person first; land ninth; farmland share ninth; density 16th lowest');
 assertClaim(fromTop(co2pc) === 11 && fromTop(co2) === 19 && Number(fossil.value) > 85 && fossil.year === 2025, 'CO2 per head 11th, total 19th; fossil power over 85%');
 assertClaim(fromTop(hitech) === 11 && Number(hitech.value) > 40, 'high-tech exports 11th, over 40%');
-assertClaim(fromTop(growth) === 25 && fromTop(infl) === 20 && fromTop(debt) === 13 && fromBottom(forest) === 21, 'growth 25th; inflation 20th; external debt 13th; forest 21st lowest');
+assertClaim(fromTop(growth) === 23 && fromTop(infl) === 21 && fromTop(debt) === 13 && fromBottom(forest) === 21, 'growth 23rd; inflation 21st; external debt 13th; forest 21st lowest');
 
 const title = `Kazakhstan in Figures ${Y}: Steppe Farmland, CO₂, Tech Exports | AtlasFigures`;
 const description = `Each Kazakhstani has ${arPc.text} ha of arable land (${arPc.year}), the largest allowance of any country, and fossil CO₂ output reaches ${co2pc.text} t per person.`;

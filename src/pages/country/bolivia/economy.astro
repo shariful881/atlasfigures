@@ -35,7 +35,7 @@ const isMax = (arr: [number, number][]) => arr.reduce((a, b) => (b[1] > a[1] ? b
 assertClaim(growth < 0 && g(L - 1) < 0 && negYears.join() === '1980,1982,1983,1984,1985,1986,2020,2024,2025', 'two straight contractions, first since 1982-86');
 assertClaim(hiInflSince === 1991 && infl.value > 19.5 && i(L - 1) > 5 && i(2023) < 3, 'inflation highest since 1991, jumped from 2.6% in 2023');
 assertClaim(iMax[0] === 1985 && iMax[1] > 11700 && i(1984) > 1000, 'hyperinflation 1984-85');
-assertClaim(worst[0] === 2020 && best[0] === 2021 && inflRank === 8 && inflN === 169, '2020 worst, 2021 best; 8th-highest inflation of 169');
+assertClaim(worst[0] === 2020 && best[0] === 2021 && inflRank === 9 && inflN === 169, '2020 worst, 2021 best; 9th-highest inflation of 169');
 assertClaim(isMax(s.gdp) && dollarUp === 18, 'dollar GDP up 18% to a record');
 
 const title = `Bolivia Economy ${L}: Output Falls Again as Inflation Hits ${pct(infl.value)} | AtlasFigures`;

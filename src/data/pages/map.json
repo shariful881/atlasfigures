@@ -2,12 +2,17 @@
   "slug": "map",
   "name": "World hex map",
   "published": "2026-12-07",
-  "updated": "2026-12-07",
+  "updated": "2027-01-01",
   "changelog": [
     {
       "date": "2026-12-07",
       "type": "published",
       "note": "First version (task 201): the world in hexagon cells with six lenses (UN WPP 2024 population and density, World Bank WDI GDP per person, internet use and forest cover, Global Carbon Project CO2 per person) and the same figures in a table."
+    },
+    {
+      "date": "2027-01-01",
+      "type": "data update",
+      "note": "World Bank WDI update of 16 December 2026 (monthly data update): World Bank map figures revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
     }
   ]
 }

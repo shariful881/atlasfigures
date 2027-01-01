@@ -107,7 +107,7 @@ ny = max(NET[c])
 netr = [k for k, _ in sorted([(k, v[ny]) for k, v in NET.items() if k in econ and ny in v], key=lambda x: -x[1])].index(c) + 1
 expect(t, s, {'g2023': p1(abs(GR[c][2023])), 'g2024': p1(GR[c][2024]), 'infl 2022': p1(INF[c][2022]), 'infl 2024': p1(INF[c][2024]), 'unemp 2023': p1(UN[c][2023]), 'unemp 2024': p1(UN[c][2024]),
               'net rank': ordn(netr)})
-claim(s, '18th GDP, 10th per person, record GDP', rank(G, c) == 18 and rank(PC, c) == 10 and max(G[c], key=G[c].get) == L)
+claim(s, '18th GDP, 15th per person (fourteen ahead), record GDP', 'fourteen economies had more' in t and rank(G, c) == 18 and rank(PC, c) == 15 and max(G[c], key=G[c].get) == L)
 claim(s, '2022 inflation highest since 1975; latest lowest since 2021, above 3%', above_since(INF, c, 2022) == 1975 and below_since(INF, c, L) == 2021 and INF[c][L] > 3)
 claim(s, '2023 decline; growth best since 2022', GR[c][2023] < 0 and above_since(GR, c, L) == 2022)
 claim(s, 'unemployment rising two years, under 4%', UN[c][2023] < UN[c][2024] < UN[c][L] < 4)
@@ -116,7 +116,8 @@ claim(s, 'unemployment rising two years, under 4%', UN[c][2023] < UN[c][2024] < 
 s, c = 'sweden', 'SWE'; t = common(s, c, None)
 expect(t, s, {'infl 2022': p1(INF[c][2022]), 'infl 2023': p1(INF[c][2023]), 'unemp 2023': p1(UN[c][2023]), 'unemp 2024': p1(UN[c][2024]), 'unemp 1997': p1(UN[c][1997]),
               'g2023': p1(abs(GR[c][2023])), 'g2024': p1(GR[c][2024]), 'g2009': sp(GR[c][2009]), 'pc rank': ordn(rank(PC, c))})
-claim(s, '25th, 13th per person', rank(G, c) == 25 and rank(PC, c) == 13)
+claim(s, '25th, 17th per person', rank(G, c) == 25 and rank(PC, c) == 17)
+claim(s, '2023 dip, growth in 2024 and 2025', GR[c][2023] < 0 and GR[c][2024] > 0 and GR[c][L] > 0)
 claim(s, '2022 and 2023 highest since 1991; latest lowest since 2020', above_since(INF, c, 2023) == 1991 and above_since(INF, c, 2022) == 1991 and below_since(INF, c, L) == 2020)
 claim(s, 'unemployment highest since 2021, peak 1997', above_since(UN, c, L) == 2021 and max(UN[c], key=UN[c].get) == 1997)
 claim(s, '2009 worst; 1991-93 declines', min(GR[c], key=GR[c].get) == 2009 and all(GR[c][y] < 0 for y in (1991, 1992, 1993)))
@@ -125,8 +126,8 @@ claim(s, '2009 worst; 1991-93 declines', min(GR[c], key=GR[c].get) == 2009 and a
 s, c = 'switzerland', 'CHE'; t = common(s, c, None)
 pcr = order(PC, L)
 eca = [k for k, _ in sorted([(k, v[L]) for k, v in INF.items() if k in econ and L in v and econ[k]['Region'] == 'Europe & Central Asia'], key=lambda x: x[1])]
-expect(t, s, {'LUX': whole(PC['LUX'][L]), 'IRL': whole(PC['IRL'][L]), 'g2024': p1(GR[c][2024]), 'infl 2022': p1(INF[c][2022]), 'unemp 2024': p1(UN[c][2024]), 'unemp 1991': p1(UN[c][1991])})
-claim(s, '3rd per person after LUX, IRL', pcr[:3] == ['LUX', 'IRL', c])
+expect(t, s, {'MCO': whole(PC['MCO'][L]), 'LUX': whole(PC['LUX'][L]), 'BMU': whole(PC['BMU'][L]), 'IRL': whole(PC['IRL'][L]), 'g2024': p1(GR[c][2024]), 'infl 2022': p1(INF[c][2022]), 'unemp 2024': p1(UN[c][2024]), 'unemp 1991': p1(UN[c][1991])})
+claim(s, '5th per person after MCO, LUX, BMU, IRL', pcr[:5] == ['MCO', 'LUX', 'BMU', 'IRL', c])
 claim(s, 'first year above $1T; 20th', all(G[c][y] < 1e12 for y in G[c] if y != L) and G[c][L] >= 1e12 and rank(G, c) == 20)
 claim(s, 'second-lowest inflation in ECA after Cyprus', eca[:2] == ['CYP', c])
 claim(s, 'prices fell 2012-16 and 2020', [y for y in INF[c] if y >= 2010 and INF[c][y] < 0] == [2012, 2013, 2014, 2015, 2016, 2020])

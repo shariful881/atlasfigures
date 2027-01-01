@@ -7,7 +7,7 @@ import IndicatorCards from '../../../components/IndicatorCards.astro';
 import SourceBadge from '../../../components/SourceBadge.astro';
 import PageTabs from '../../../components/PageTabs.astro';
 import c from '../../../data/economy/united-states.json';
-import { econData, econMeta, valueIn, usd, usdWhole, signedPct } from '../../../lib/econ';
+import { econData, econMeta, valueIn, rankBy, usd, usdWhole, signedPct } from '../../../lib/econ';
 import { econBasics, econSchema } from '../../../lib/econPage';
 import { assertClaim, pct, ord, byYear, countryData, worldData } from '../../../lib/figures';
 import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
@@ -30,7 +30,8 @@ const cnRatio = (y: number) => valueIn(chn, y)! / v('gdp', y)!;
 assertClaim(cnRatio(L) < cnRatio(2021), 'the US lead over China has widened since 2021');
 
 assertClaim(B.gdpRank === 1 && gdp > nextThree, 'largest economy, bigger than China, Germany and Japan combined');
-assertClaim(B.pcRank === 7, 'seventh in GDP per person');
+const pcAhead = rankBy('gdpPerCapita', L).filter((r) => r.rank < B.pcRank!);
+assertClaim(B.pcRank === 10 && pcAhead.every((r) => byYear(countryData(r.iso3).years)[L].population < 1e7), '10th in GDP per person; every economy ahead has under 10 million people');
 assertClaim(infl.year === L - 1, 'no consumer price figure for the latest year yet');
 assertClaim(g(2009) < 0 && g(2020) < 0 && s.gdpGrowthPct.filter(([y, x]) => y > 2000 && x < 0).length === 2, 'only 2009 and 2020 contracted since 2000');
 assertClaim(s.gdpGrowthPct.filter(([y, x]) => y > 1984 && x >= g(2021)).map(([y]) => y).join() === '2021' && g(1984) > g(2021), '2021 growth fastest since 1984');

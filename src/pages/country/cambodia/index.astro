@@ -25,11 +25,11 @@ const ren = st('energy', 'renShare'), hydro = st('energy', 'hydroShare'), fossil
 const manufTop = Math.max(...s.manufPctGdp.map(([, x]) => x));
 const firstManuf = s.manufPctGdp[0][0];
 
-assertClaim(fromTop(manuf) === 5 && manufTop === Number(manuf.value) && fromTop(ind) === 11 && Number(manuf.value) > 28 && Number(manuf.value) < 30, 'manufacturing 5th, record share, close to three-tenths; industry 11th');
+assertClaim(fromTop(manuf) === 5 && manufTop === Number(manuf.value) && fromTop(ind) === 10 && Number(manuf.value) > 28 && Number(manuf.value) < 30, 'manufacturing 5th, record share, close to three-tenths; industry 10th');
 assertClaim(fromTop(lfpF) === 7 && fromTop(lfpM) === 6 && fromBottom(unemp) === 2, 'women 7th, men 6th; unemployment second lowest');
-assertClaim(fromTop(sav) === 10 && fromTop(fdi) === 21, 'savings 10th; FDI share 21st');
+assertClaim(fromTop(sav) === 11 && fromTop(fdi) === 20, 'savings 11th; FDI share 20th');
 assertClaim(fromTop(prot) === 16 && Number(forest.value) > Number(prot.value) - 3 && Number(forest.value) < Number(prot.value), 'protected land 16th; forest slightly below protected share');
-assertClaim(fromBottom(rev) === 18 && fromBottom(edu) === 19 && fromBottom(acct) === 20 && Number(fossil.value) > 50 && Number(hydro.value) > 25 && ren.year === fossil.year, 'revenue 18th lowest; education spending 19th lowest; accounts 20th lowest; fossil above half, hydro above a quarter');
+assertClaim(fromBottom(rev) === 18 && fromBottom(edu) === 18 && fromBottom(acct) === 20 && Number(fossil.value) > 50 && Number(hydro.value) > 25 && ren.year === fossil.year, 'revenue 18th lowest; education spending 18th lowest; accounts 20th lowest; fossil above half, hydro above a quarter');
 
 const title = `Cambodia in Figures ${Y}: Factory Output, Working Women, Savings | AtlasFigures`;
 const description = `Manufacturing produced ${manuf.text} of Cambodia's GDP in ${manuf.year}; only four economies relied on it more. ${lfpF.text} of women work or seek work and unemployment is ${unemp.text}.`;
@@ -72,7 +72,7 @@ const headline = `Cambodia in figures ${Y}: a manufacturing economy where nearly
   </div>
   <div class="story-block prose">
     <h2>Does Cambodia save and invest a lot?</h2>
-    <p>It does. Cambodians kept back {sav.text} of GDP as gross domestic savings during {sav.year}, placing tenth among {sav.of} economies, and foreign companies invested a net sum worth another {fdi.text} of output ({ordinal(fromTop(fdi))} of {fdi.of}).</p>
+    <p>It does. Cambodians kept back {sav.text} of GDP as gross domestic savings during {sav.year}, placing eleventh among {sav.of} economies, and foreign companies invested a net sum worth another {fdi.text} of output ({ordinal(fromTop(fdi))} of {fdi.of}).</p>
   </div>
   <div class="story-block prose">
     <h2>How much of Cambodia's land is protected?</h2>

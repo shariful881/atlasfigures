@@ -7,7 +7,7 @@ import IndicatorCards from '../../../components/IndicatorCards.astro';
 import SourceBadge from '../../../components/SourceBadge.astro';
 import PageTabs from '../../../components/PageTabs.astro';
 import c from '../../../data/economy/zambia.json';
-import { econData, econMeta, valueIn, rankBy, usd, usdWhole, intDollars, signedPct } from '../../../lib/econ';
+import { econData, econMeta, valueIn, rankBy, aggregate, usd, usdWhole, intDollars, signedPct } from '../../../lib/econ';
 import { econBasics, econSchema } from '../../../lib/econPage';
 import { assertClaim, pct, ord } from '../../../lib/figures';
 import { path, longDate, PUBLISHER, reportErrorUrl } from '../../../site';
@@ -23,33 +23,34 @@ const g = (y: number) => v('gdpGrowthPct', y)!;
 const i = (y: number) => v('inflationPct', y)!;
 const u = (y: number) => v('unemploymentPct', y)!;
 const gdpPeak = s.gdp.reduce((a, b) => (b[1] > a[1] ? b : a));
+const gdpPrev = s.gdp.filter(([y]) => y < L).reduce((a, b) => (b[1] > a[1] ? b : a));
 const pcPeak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
 const iRank = rankBy('inflationPct', L).find((r) => r.iso3 === c.iso3)!.rank;
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const doubleSince = [2020, 2021, 2022, 2023, 2024, L].every((y) => i(y) > 10) && i(2019) < 10;
 const falls = s.gdpGrowthPct.filter(([y, x]) => y > 1998 && x < 0).map(([y]) => y);
 const avg = s.gdpGrowthPct.filter(([y]) => y >= 2000).reduce((a, [, x], _, arr) => a + x / arr.length, 0);
-const netRank = rankBy('internetPct', net!.year).find((r) => r.iso3 === c.iso3)!.rank;
-const netN = rankBy('internetPct', net!.year).length;
+const netSsa = valueIn(aggregate('SSF').series.internetPct, net!.year)!;
+const netWld = valueIn(aggregate('WLD').series.internetPct, net!.year)!;
 const remMax = s.remittances.reduce((a, b) => (b[1] > a[1] ? b : a));
 const forest = valueIn(s.forestPct, 2024)!;
 
-assertClaim(gdpPeak[0] === 2022 && gdp < gdpPeak[1] && gdp > gdpPeak[1] * 0.98 && pcPeak[0] === 2013, 'GDP just below 2022 peak; per head peak 2013');
-assertClaim(infl.value < i(L - 1) && iRank === 12 && doubleSince && iMax[0] === 1993 && iMax[1] > 183, 'inflation 12th highest, double digits since 2020, 1993 peak 183%');
-assertClaim(falls.length === 1 && falls[0] === 2020 && growth.toFixed(1) === g(L - 1).toFixed(1), 'only fall since 1998 in 2020; growth same rounded rate as 2024');
-assertClaim(Math.round(avg * 10) === 53, 'average growth 5.3% since 2000');
-assertClaim(netN - netRank === 6 && net!.value < 18, 'internet 7th lowest');
+assertClaim(gdpPeak[0] === L && gdpPrev[0] === 2022 && perHead < pcPeak[1] && pcPeak[0] === 2013, 'record dollar GDP, above 2022 high; per head peak 2013');
+assertClaim(infl.value < i(L - 1) && iRank === 13 && doubleSince && iMax[0] === 1993 && iMax[1] > 183, 'inflation 13th highest, double digits since 2020, 1993 peak 183%');
+assertClaim(falls.length === 1 && falls[0] === 2020 && growth > g(L - 1), 'only fall since 1998 in 2020; growth up from 2024');
+assertClaim(Math.round(avg * 10) === 54, 'average growth 5.4% since 2000');
+assertClaim(net!.year === L && net!.value < netSsa && netSsa < netWld, 'internet 2025 below sub-Saharan Africa and World');
 assertClaim(remMax[0] === L && remPct!.value < 1.5, 'record remittances but under 1.5% of GDP');
 assertClaim(Math.round(forest) === 60, 'forest 60% of land in 2024');
 
 const title = `Zambia Economy ${L}: Inflation at ${pct(infl.value)}, GDP ${usd(gdp)} | AtlasFigures`;
-const description = `With ${pct(growth)} real growth, Zambian GDP stood at ${usd(gdp)} in ${L}, just short of its 2022 dollar peak, while consumer prices climbed ${pct(infl.value)} — double digits for a sixth straight year.`;
+const description = `With ${pct(growth)} real growth, Zambia's ${L} GDP set a dollar record of ${usd(gdp)}, while consumer prices climbed ${pct(infl.value)} — double digits for a sixth straight year.`;
 
 const faq = [
   { q: 'Has Zambian inflation come down?', a: `Only slightly, to ${pct(infl.value)} from ${pct(i(L - 1))} a year before — still ${ord(iRank)} worldwide and a sixth straight double-digit year. The 1993 rate was ${pct(iMax[1])}.` },
-  { q: 'Is Zambia\'s economy bigger than before?', a: `In real terms yes, but in dollars ${L} GDP (${usd(gdp)}) stayed just below the 2022 record of ${usd(gdpPeak[1])}. Each Zambian's share, ${usdWhole(perHead)}, is lower than in 2013 (${usdWhole(pcPeak[1])}).` },
+  { q: 'Is Zambia\'s economy bigger than before?', a: `Yes — in dollars too: ${L} GDP (${usd(gdp)}) topped its previous best, 2022's ${usd(gdpPrev[1])}. Each Zambian's share, ${usdWhole(perHead)}, is lower than in 2013 (${usdWhole(pcPeak[1])}).` },
   { q: 'Did output fall in Zambia during 2020?', a: `Yes — by ${pct(Math.abs(g(2020)))}, its only contraction since 1998. Growth returned at ${pct(g(2021))} in 2021 and was ${pct(growth)} in ${L}.` },
-  { q: 'How common is internet use in Zambia?', a: `Uncommon: ${pct(net!.value)} of the population in ${net!.year}, putting Zambia ${ord(netN - netRank + 1)} from the bottom of ${netN} in the ITU figures.` },
+  { q: 'How common is internet use in Zambia?', a: `Uncommon: ${pct(net!.value)} of the population in ${net!.year} by ITU figures — the regional share for sub-Saharan Africa was ${pct(netSsa)}, the global one ${pct(netWld)}.` },
   { q: 'How much of Zambia is forest?', a: `${pct(forest)} of its land in 2024, according to FAO figures compiled by the World Bank.` },
 ];
 const schema = econSchema({
@@ -81,7 +82,7 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">Six years of double-digit inflation, and a dollar GDP still fractionally below 2022.</p>
+        <p class="answer lead">Six years of double-digit inflation, and a dollar GDP now above its 2022 high.</p>
 
         <div class="story-block prose">
           <h2>How high is inflation in Zambia?</h2>
@@ -96,7 +97,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Has Zambia's GDP recovered its 2022 peak?</h2>
-          <p>Almost. Measured in dollars, {L} output of {usd(gdp)} sat a shade under the {usd(gdpPeak[1])} of 2022, and GDP per person ({usdWhole(perHead)}) has not regained the {usdWhole(pcPeak[1])} touched in 2013. Real growth was {pct(growth)}, the same rounded rate as in {L - 1}, and its 2000–{L} average is {pct(avg)}.</p>
+          <p>Yes, in current dollars: the {L} figure, {usd(gdp)}, climbed past the {usd(gdpPrev[1])} of 2022 to a new record, but GDP per person ({usdWhole(perHead)}) has not regained the {usdWhole(pcPeak[1])} touched in 2013. Real growth was {pct(growth)}, up from {pct(g(L - 1))} in {L - 1}, and its 2000–{L} average is {pct(avg)}.</p>
         </div>
         <div class="story-block prose">
           <h2>When did Zambia last fall into recession?</h2>
@@ -111,7 +112,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Which other Zambian figures are notable?</h2>
-          <p>Internet use is low: {pct(net!.value)} of Zambians were online in {net!.year}, the {ord(netN - netRank + 1)}-lowest share in the ITU data. Remittances reached an unprecedented {usd(rem!.value)} in {L} yet remain small, at {pct(remPct!.value)} of GDP. Forest covers about {pct(forest)} of the land (2024), and modelled unemployment is {pct(unemp!)}.</p>
+          <p>Internet use is low: {pct(net!.value)} of Zambians were online in {net!.year}, under the {pct(netSsa)} ITU reports for the sub-Saharan region. Remittances reached an unprecedented {usd(rem!.value)} in {L} yet remain small, at {pct(remPct!.value)} of GDP. Forest covers about {pct(forest)} of the land (2024), and modelled unemployment is {pct(unemp!)}.</p>
         </div>
         <nav class="related" aria-label="Related pages">
           <h2>Zambia and southern Africa: related pages</h2>

@@ -90,17 +90,17 @@ avg_since = lambda c, y0=2000: sum(GR[c][y] for y in GR[c] if y >= y0) / len([y 
 s, c = 'tunisia', 'TUN'; t = common(s, c, None)
 expect(t, s, {'g2023': p1(GR[c][2023]), 'g2024': p1(GR[c][2024]), 'avg': p1(avg_since(c)), 'u2011': p1(UN[c][2011]), 'u2007': p1(UN[c][2007]), 'urank': ordn(rank(UN, c)),
               'i2023': p1(INF[c][2023]), 'i2024': p1(INF[c][2024]), 'rem%': p1(REMP[c][L]), 'g2020': p1(abs(GR[c][2020])), 'g2011': f"{GR[c][2011]:.1f}%"})
-claim(s, 'record GDP/per head; 92nd', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 92)
+claim(s, 'record GDP/per head; 93rd', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 93)
 claim(s, 'unemployment >15% since 2015 (not 2014), >1/7, peak 2011, low 2007, 15th', all(UN[c][y] > 15 for y in UN[c] if y >= 2015) and UN[c][2014] < 15 and UN[c][L] > 100 / 7 and peak(UN, c) == 2011 and peak_low(UN, c) == 2007 and rank(UN, c) == 15)
 claim(s, 'inflation peak 2023 in data from 1984; lowest since 2016; record remittances and share; ~2x 2015', peak(INF, c) == 2023 and min(INF[c]) == 1984 and below_since(INF, c, L) == 2016 and peak(REM, c) == L and peak(REMP, c) == L and round(REM[c][L] / REM[c][2015], 1) == 2.0)
 
 # ---------- Jordan ----------
 s, c = 'jordan', 'JOR'; t = common(s, c, None)
-expect(t, s, {'urank': ordn(rank(UN, c)), 'u2021': p1(UN[c][2021]), 'u1991': p1(UN[c][1991]), 'i1989': p1(INF[c][1989]), 'g1989': p1(abs(GR[c][1989])), 'rem': usd(REM[c][2024]), 'rem%': p1(REMP[c][2024]),
+expect(t, s, {'urank': ordn(rank(UN, c)), 'u2021': p1(UN[c][2021]), 'u1991': p1(UN[c][1991]), 'i1989': p1(INF[c][1989]), 'g1989': p1(abs(GR[c][1989])), 'rem': usd(REM[c][2025]), 'rem%': p1(REMP[c][2025]),
               'peak': usd(REM[c][2014]), 'net rank': ordn(rank(NET, c, 2024)), 'start': '1965'})
-claim(s, 'record GDP/per head; 89th; UMIC; growth 2.5-4% 2021-25', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 89 and econ[c]['IncomeGroup'] == 'Upper middle income' and all(2.5 < GR[c][y] < 4 for y in range(2021, L + 1)))
+claim(s, 'record GDP/per head; 90th; UMIC; growth 2.5-4% 2021-25', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 90 and econ[c]['IncomeGroup'] == 'Upper middle income' and all(2.5 < GR[c][y] < 4 for y in range(2021, L + 1)))
 claim(s, 'unemployment 12th, lowest since 2016, about 1 in 6; peak 1991', rank(UN, c) == 12 and below_since(UN, c, L) == 2016 and 16 < UN[c][L] < 17.5 and peak(UN, c) == 1991)
-claim(s, 'deflation 2015-16; 1989 worst growth and inflation peak; remittances end 2024, peak 2014', INF[c][2015] < 0 and INF[c][2016] < 0 and peak_low(GR, c) == 1989 and peak(INF, c) == 1989 and max(REM[c]) == 2024 and peak(REM, c) == 2014 and min(G[c]) == 1965)
+claim(s, 'deflation 2015-16; 1989 worst growth and inflation peak; remittances end 2025, below 2014 peak', INF[c][2015] < 0 and INF[c][2016] < 0 and peak_low(GR, c) == 1989 and peak(INF, c) == 1989 and max(REM[c]) == 2025 and peak(REM, c) == 2014 and REM[c][2025] < REM[c][2014] and min(G[c]) == 1965)
 
 # ---------- Bolivia ----------
 s, c = 'bolivia', 'BOL'; t = common(s, c, None)
@@ -115,13 +115,13 @@ s, c = 'dominican-republic', 'DOM'; t = common(s, c, None)
 lac_avg = sorted([(k, avg_since(k)) for k in GR if k in econ and LAC(k) and all(y in GR[k] for y in range(2000, L + 1))], key=lambda z: -z[1])
 expect(t, s, {'avg': p1(avg_since(c)), 'pcx': f"{PC[c][L] / PC[c][2000]:.1f} times", 'g2024': p1(GR[c][2024]), 'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]),
               'rem%': p1(REMP[c][L]), 'remx': f"{REM[c][L] / REM[c][2015]:.1f}-fold", 'rem rank': ordn(rank(REM, c)), 'i2022': p1(INF[c][2022]), 'i2004': p1(INF[c][2004])})
-claim(s, 'record GDP/per head; 9th LAC; 65th; third-fastest LAC average after GUY, PAN', peak(G, c) == L and peak(PC, c) == L and order(G, L, LAC).index(c) == 8 and rank(G, c) == 65 and [k for k, _ in lac_avg[:3]] == ['GUY', 'PAN', 'DOM'])
+claim(s, 'record GDP/per head; 9th LAC; 66th; third-fastest LAC average after GUY, PAN', peak(G, c) == L and peak(PC, c) == L and order(G, L, LAC).index(c) == 8 and rank(G, c) == 66 and [k for k, _ in lac_avg[:3]] == ['GUY', 'PAN', 'DOM'])
 claim(s, 'slowest since 2020; record remittances; inflation peak 2004; unemployment lowest since 2008', below_since(GR, c, L) == 2020 and peak(REM, c) == L and peak(INF, c) == 2004 and below_since(UN, c, L) == 2008)
 
 # ---------- Portugal ----------
 s, c = 'portugal', 'PRT'; t = common(s, c, None)
 expect(t, s, {'g2022': p1(GR[c][2022]), 'avg': p1(avg_since(c)), 'esp': whole(PC['ESP'][L]), 'u2013': p1(UN[c][2013]), 'i2022': p1(INF[c][2022]), 'i2023': p1(INF[c][2023]), 'i1977': p1(INF[c][1977]), 'g2020': f"{GR[c][2020]:.1f}%"})
-claim(s, 'record GDP/per head; 45th/41st; below Spain', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 45 and rank(PC, c) == 41 and PC[c][L] < PC['ESP'][L])
+claim(s, 'record GDP/per head; 46th/49th; below Spain', peak(G, c) == L and peak(PC, c) == L and rank(G, c) == 46 and rank(PC, c) == 49 and PC[c][L] < PC['ESP'][L])
 claim(s, 'slower each year 2023-25, weakest since 2020; contraction 2011-13; unemployment peak 2013; worst 2020', all(GR[c][y] < GR[c][y - 1] for y in (2023, 2024, L)) and below_since(GR, c, L) == 2020 and all(GR[c][y] < 0 for y in (2011, 2012, 2013)) and peak(UN, c) == 2013 and peak_low(GR, c) == 2020)
 claim(s, 'inflation lowest since 2021; 2022 highest since 1992; peak 1977; remittances up every year 2021-25, ~5x 2015', below_since(INF, c, L) == 2021 and above_since(INF, c, 2022) == 1992 and peak(INF, c) == 1977 and all(REM[c][y] > REM[c][y - 1] for y in range(2021, L + 1)) and round(REM[c][L] / REM[c][2015]) == 5)
 

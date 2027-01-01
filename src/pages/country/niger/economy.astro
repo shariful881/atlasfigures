@@ -34,8 +34,8 @@ const gMax = s.gdpGrowthPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const remMax = s.remittances.reduce((a, b) => (b[1] > a[1] ? b : a));
 
 assertClaim(infl.value < -4 && falling.length === 12 && fPos === 2 && falling.at(-1)!.iso3 === 'LKA', 'prices fell 4.5%, second-steepest after Sri Lanka');
-assertClaim(i(L - 1) > 9 && isMax(s.gdp) && isMax(s.gdpPerCapita) && pcLow === 7, '9.1% in 2024; record GDP; 7th lowest per head');
-assertClaim(gRank === 17 && g(2022) > 12.2 && gMax[0] === 1978 && g(2021) < 1.2, '7.0% 17th; 2022 12.2%; record 1978; 2021 1.1%');
+assertClaim(i(L - 1) > 9 && isMax(s.gdp) && isMax(s.gdpPerCapita) && pcLow === 6, '9.1% in 2024; record GDP; 6th lowest per head');
+assertClaim(gRank === 18 && g(2022) > 12.2 && gMax[0] === 1978 && g(2021) < 1.2, '6.9% 18th; 2022 12.2%; record 1978; 2021 1.1%');
 assertClaim(litMe.year === 2022 && litLow === 2 && u5Rank === 2 && Math.round(agri) === 73, 'literacy 2nd lowest; under-5 2nd highest; 73% in farming');
 assertClaim(remMax[0] === 2022 && rem!.year === 2024, 'remittances peaked 2022; data to 2024');
 

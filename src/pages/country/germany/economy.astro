@@ -26,8 +26,7 @@ const G7 = ['USA', 'GBR', 'DEU', 'JPN', 'FRA', 'ITA', 'CAN'];
 const aheadOfJapan = s.gdp.filter(([y, x]) => x > (valueIn(jp, y) ?? Infinity)).map(([y]) => y);
 
 assertClaim(B.gdpRank === 3 && aheadOfJapan.filter((y) => y > 1971).join() === '2023,2024,2025' && aheadOfJapan.includes(1971), 'third, ahead of Japan since 2023 for the first time since 1971');
-assertClaim(g(2023) < 0 && g(2024) < 0 && g(L) > 0 && g(L) < 0.5, 'two years of contraction, then near-zero growth');
-assertClaim(s.gdpGrowthPct.filter(([y]) => y > 2003 && y < 2023).every(([y, x], k, a) => !(x < 0 && (a.find(([z]) => z === y + 1)?.[1] ?? 1) < 0)) && g(2002) < 0 && g(2003) < 0, 'first back-to-back contraction since 2002–03');
+assertClaim(g(2023) < 0 && g(2024) === 0 && g(L) > 0 && g(L) < 0.5, 'contraction in 2023, no growth at all in 2024, then near-zero growth');
 assertClaim(G7.every((x) => x === c.iso3 || valueIn(econData(x).series.gdpGrowthPct, L)! > growth), 'slowest growth in the G7');
 assertClaim(s.inflationPct.filter(([y]) => y > 1974 && y !== 2022).every(([, x]) => x < i(2022)) && i(1974) > i(2022), '2022 inflation highest since 1974');
 assertClaim(unemp! < 4 && G7.filter((x) => valueIn(econData(x).series.unemploymentPct, L)! < unemp!).map((x) => x).join() === 'JPN', 'second-lowest unemployment in the G7, after Japan');
@@ -35,10 +34,10 @@ assertClaim(g(2009) < -5 && g(2009) < g(2020), '2009 deeper than 2020');
 assertClaim(unemp! > v('unemploymentPct', 2022)! && unemp! - v('unemploymentPct', 2022)! < 1, 'a little above 2022');
 
 const title = `German Economy ${L}: GDP, Recession and Jobs | AtlasFigures`;
-const description = `Germany is the world's third-biggest economy (${usd(gdp)} in ${L}), back ahead of Japan, but output shrank in 2023 and 2024 and grew only ${pct(growth)} in ${L}, the weakest in the G7.`;
+const description = `Germany is the world's third-biggest economy (${usd(gdp)} in ${L}), back ahead of Japan. Output fell in 2023 and stalled in 2024; it grew only ${pct(growth)} in ${L}.`;
 
 const faq = [
-  { q: 'Is Germany in a recession?', a: `Its economy shrank in both 2023 (${signedPct(g(2023))}) and 2024 (${signedPct(g(2024))}), the first back-to-back declines since 2002–03, and grew just ${pct(growth)} in ${L}.` },
+  { q: 'Is Germany in a recession?', a: `Its economy shrank in 2023 (${signedPct(g(2023))}), did not grow at all in 2024 (${signedPct(g(2024))}) and grew just ${pct(growth)} in ${L}.` },
   { q: 'Is Germany\'s economy bigger than Japan\'s?', a: `Yes, since 2023 in current dollars: ${usd(gdp)} against ${usd(valueIn(jp, L)!)} in ${L}. Before that, Germany had last been ahead in 1971.` },
   { q: 'What is Germany\'s GDP per head?', a: `${usdWhole(perHead)} in ${L}, ${ord(B.pcRank!)} worldwide; at purchasing power parity ${intDollars(ppp!)}.` },
   { q: 'How low is German unemployment?', a: `${pct(unemp!)} in ${L} (ILO modelled), the second-lowest rate in the G7 after Japan.` },
@@ -59,7 +58,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>German economy: Europe's biggest, barely growing</h1>
         <p class="answer">
-          Germany's GDP added up to <strong>{usd(gdp)}</strong> in {L}, third in the world and {pct(share)} of global output. Yet real growth was a mere <strong>{pct(growth)}</strong> after two shrinking years, the weakest showing in the G7.
+          Germany's GDP added up to <strong>{usd(gdp)}</strong> in {L}, third in the world and {pct(share)} of global output. Yet real growth was a mere <strong>{pct(growth)}</strong> after a shrinking 2023 and a flat 2024, the weakest showing in the G7.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Germany economy, ${L}`} cards={B.cards} />
@@ -89,7 +88,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is the German economy shrinking?</h2>
-          <p>It did in 2023 ({signedPct(g(2023))}) and 2024 ({signedPct(g(2024))}), the first time since 2002 and 2003 that real output fell two years running. No other G7 member grew as little as Germany's {signedPct(growth)} in {L}. Earlier slumps were sharper but shorter: {signedPct(g(2009))} in 2009 and {signedPct(g(2020))} in 2020.</p>
+          <p>It did in 2023 ({signedPct(g(2023))}), and 2024 brought no growth at all ({signedPct(g(2024))}). No other G7 member grew as little as Germany's {signedPct(growth)} in {L}. Earlier slumps were sharper but shorter: {signedPct(g(2009))} in 2009 and {signedPct(g(2020))} in 2020.</p>
         </div>
 
         <div class="story-block prose">

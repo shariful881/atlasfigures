@@ -8,7 +8,7 @@
   "continent": "Africa",
   "wikipedia": "https://en.wikipedia.org/wiki/South_Africa",
   "published": "2026-11-26",
-  "updated": "2026-11-26",
+  "updated": "2027-01-01",
   "tableYears": [
     1960,
     1970,
@@ -27,11 +27,11 @@
     2025
   ],
   "verification": {
-    "checkedOn": "2026-11-26",
+    "checkedOn": "2027-01-01",
     "checkedBy": "AtlasFigures Editorial (Claude, for the owner)",
     "method": "scripts/verify/econ-batch7.py reads the original World Bank zips (data/raw/wdi/), not the site's generated data; then the rendered text was read by hand",
     "what": "Every figure in the direct answer, indicator cards, Key facts, story, comparison figures, table, CSV, FAQ, title, description and JSON-LD, and the claim behind each sentence (records, 'since' years, rank positions, regional comparisons, World Bank country notes)",
-    "against": "World Bank WDI bulk files and country metadata (update 11 November 2026, CC BY 4.0); World Bank regions (Sub-Saharan Africa, Middle East & North Africa, Latin America & Caribbean)",
+    "against": "World Bank WDI bulk files and country metadata (update 16 December 2026, CC BY 4.0); World Bank regions (Sub-Saharan Africa, Middle East & North Africa, Latin America & Caribbean)",
     "result": "All 3,149 automated comparisons across the five pages matched; Argentina's inflation is shown for 2024, the last year in the World Bank series, and Ethiopia's remittances for 2024; unsourced wording (an 'exchange-rate regime change' and 'birr liberalised' note for Ethiopia, 'few economies swing as much' for Argentina, a 'mostly' judgement for Colombia) was removed before publishing"
   },
   "changelog": [
@@ -39,6 +39,11 @@
       "date": "2026-11-26",
       "type": "published",
       "note": "First version: World Bank WDI figures (update of 11 November 2026)."
+    },
+    {
+      "date": "2027-01-01",
+      "type": "data update",
+      "note": "World Bank WDI update of 16 December 2026 (monthly data update): economy figures revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
     }
   ]
 }

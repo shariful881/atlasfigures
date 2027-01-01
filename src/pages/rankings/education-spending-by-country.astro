@@ -39,21 +39,24 @@ const bgd = byIso('BGD');
 const bgdSeries = econData('BGD').series.eduSpendPctGdp.filter(([y]) => y >= 2000);
 const sas = ranked.filter((r) => r.region === 'South Asia');
 const bottom = ranked.slice(-4).reverse();
-const top3 = ranked.slice(0, 3);
+const zwe = ranked[0];
+const top3 = ranked.slice(1, 4);
+const EU = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'];
 const maxY = ranked.reduce((a, r) => Math.max(a, r.year), 0);
 
-assertClaim(M.aggregation === 'Median' && wm.year === 2023 && N === 184, 'world figure is a median; 2023; 184 places since 2020');
-assertClaim(top3.map((r) => r.iso3).join() === 'KIR,TUV,FSM' && top3[2].value > 11, 'Kiribati, Tuvalu, Micronesia top, all above 11%');
-assertClaim(bottom[0].iso3 === 'SOM' && bottom[0].value < 0.001 && bottom[1].iso3 === 'NGA' && bottom[2].iso3 === 'ZWE' && bottom[3].iso3 === 'PNG' && bottom[1].value < 0.4, 'Somalia ~0, Nigeria, Zimbabwe, Papua New Guinea lowest');
-assertClaim(Math.round(median * 10) === 42 && atLeast4 === 101, 'median 4.2%; 101 at 4% or more');
-assertClaim(hic.value > 4.6 && lic.value < 3.1 && hic.year === 2022 && lic.year === 2022, 'high income 4.7%, low income 3.0% (2022 medians)');
-assertClaim(bgd.year === 2024 && bgd.value > 2 && bgd.value < 2.1 && bgd.rank === 167 && byIso('PAK').rank === 168 && byIso('LKA').rank === 173, 'Bangladesh 2.0% 167th; Pakistan 168th; Sri Lanka 173rd');
-assertClaim(sas.length === 6 && sas[0].iso3 === 'BTN' && byIso('IND').value > 4 && byIso('NPL').value > 3.6, 'Bhutan highest in South Asia; India above 4%');
+assertClaim(M.aggregation === 'Median' && wm.year === 2024 && N === 184, 'world figure is a median; 2024; 184 places since 2020');
+assertClaim(zwe.iso3 === 'ZWE' && zwe.year === 2020 && econData('ZWE').series.eduSpendPctGdp.length === 1 && zwe.value > 3 * top3[0].value, 'Zimbabwe first on a single 2020 figure, over three times the next');
+assertClaim(top3.map((r) => r.iso3).join() === 'TUV,KIR,FSM' && top3[2].value > 11, 'Tuvalu, Kiribati, Micronesia next, all above 11%');
+assertClaim(bottom.map((r) => r.iso3).join() === 'NGA,PNG,AGO,HTI' && bottom[1].value < 1 && bottom[2].value >= 1 && p1(bottom[2].value) === '1.0%' && p1(bottom[3].value) === '1.0%', 'Nigeria, Papua New Guinea below 1%; Angola, Haiti next at 1.0%');
+assertClaim(Math.round(median * 10) === 41 && atLeast4 === 97, 'median 4.1%; 97 at 4% or more');
+assertClaim(hic.value > 4.6 && lic.value < 3.1 && hic.year === 2023 && lic.year === 2023, 'high income 4.6%, low income 3.0% (2023 medians)');
+assertClaim(bgd.year === 2025 && bgd.value > 1.85 && bgd.value < 1.95 && bgd.rank === 169 && byIso('PAK').rank === 170 && byIso('LKA').rank === 172, 'Bangladesh 1.9% 169th; Pakistan 170th; Sri Lanka 172nd');
+assertClaim(sas.length === 6 && sas[0].iso3 === 'BTN' && byIso('IND').value > 4 && byIso('IND').value > bgd.value && byIso('BTN').value > bgd.value, 'Bhutan highest in South Asia; India above 4%');
 assertClaim(bgdSeries.every(([, v]) => v < 2.7) && bgdSeries.length >= 20, 'Bangladesh never above 2.7% since 2000');
-assertClaim(byIso('SWE').rank === 13 && byIso('USA').year === 2021 && byIso('GBR').year === 2021 && byIso('USA').value > 5.4 && byIso('GBR').value > byIso('USA').value, 'Sweden 13th; US 5.4% (2021); UK above US');
+assertClaim(byIso('SWE').rank === 15 && ranked.filter((r) => EU.includes(r.iso3))[0].iso3 === 'SWE' && byIso('USA').year === 2022 && byIso('GBR').year === 2023 && byIso('USA').value > byIso('GBR').value, 'Sweden 15th, highest in the EU; US (2022) above UK (2023)');
 
 const title = `Education Spending by Country: Government Spending as % of GDP | AtlasFigures`;
-const description = `Governments spend a median ${p1(median)} of GDP on education across ${N} countries. Kiribati spends the most (${p1(top3[0].value)}); Bangladesh spends ${p1(bgd.value)}, among the lowest. UNESCO data.`;
+const description = `Governments spend a median ${p1(median)} of GDP on education across ${N} countries. Zimbabwe's lone ${zwe.year} figure tops it; Bangladesh spends ${p1(bgd.value)}, among the lowest. UNESCO data.`;
 
 const cards = [
   { label: 'Median country', value: p1(median), year: `${SINCE}–${maxY}`, note: `of GDP, ${N} countries` },
@@ -75,11 +78,11 @@ const mapRows = ranked.map((r) => ({ iso3: r.iso3, name: name(r.iso3), rank: r.r
 const regions = [...new Set(ranked.map((r) => r.region))].sort();
 
 const faq = [
-  { q: 'Which country spends the most on education?', a: `Relative to the size of its economy, Kiribati: ${p1(top3[0].value)} of GDP in ${top3[0].year}. Tuvalu (${p1(top3[1].value)}) and Micronesia (${p1(top3[2].value)}), also small Pacific island states, follow.` },
+  { q: 'Which country spends the most on education?', a: `On the published figures, Zimbabwe: ${p1(zwe.value)} of GDP in ${zwe.year}, its only figure in the series and over three times any other country's. Next come three small Pacific island states: Tuvalu (${p1(top3[0].value)}, ${top3[0].year}), Kiribati (${p1(top3[1].value)}) and Micronesia (${p1(top3[2].value)}).` },
   { q: 'How much does Bangladesh spend on education?', a: `${p1(bgd.value)} of GDP in ${bgd.year}, ${ord(bgd.rank)} of the ${N} countries listed. Bangladesh has not spent more than 2.7% of GDP in any year since 2000.` },
   { q: 'How much do governments usually spend on education?', a: `The median across the ${N} countries is ${p1(median)} of GDP, and ${atLeast4} of them spend at least 4%. In the World Bank's income groups the median was ${p1(hic.value)} for high-income and ${p1(lic.value)} for low-income economies in ${hic.year}.` },
-  { q: 'Does the United States spend more on education than the UK?', a: `No, as a share of GDP: in ${byIso('USA').year} America's government spent ${p1(byIso('USA').value)} against Britain's ${p1(byIso('GBR').value)}.` },
-  { q: 'Which countries spend the least?', a: `Somalia's published figure is effectively zero, and Nigeria (${p1(bottom[1].value)}), Zimbabwe (${p1(bottom[2].value)}) and Papua New Guinea (${p1(bottom[3].value)}) report less than 1% of GDP.` },
+  { q: 'Does the United States spend more on education than the UK?', a: `Yes, as a share of GDP: America's government spent ${p1(byIso('USA').value)} in ${byIso('USA').year}, Britain's ${p1(byIso('GBR').value)} in ${byIso('GBR').year}.` },
+  { q: 'Which countries spend the least?', a: `Nigeria (${p1(bottom[0].value)}) and Papua New Guinea (${p1(bottom[1].value)}) report less than 1% of GDP. Angola and Haiti follow, both at ${p1(bottom[2].value)}.` },
 ];
 
 const schema = [
@@ -114,7 +117,7 @@ const schema = [
 >
   <article class="country-main rank-page">
     <h1>Education spending by country</h1>
-    <p class="answer">The typical government spends about <strong>{p1(median)}</strong> of GDP on education — the median of {N} countries' latest figures. Small Pacific island states top the list, while Bangladesh, at {p1(bgd.value)}, is among the lowest spenders.</p>
+    <p class="answer">The typical government spends about <strong>{p1(median)}</strong> of GDP on education — the median of {N} countries' latest figures. After a single outsized figure for Zimbabwe, small Pacific island states top the list, while Bangladesh, at {p1(bgd.value)}, is among the lowest spenders.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
     <IndicatorCards label={`Government education spending, latest figures`} cards={cards} />
 
@@ -157,7 +160,7 @@ const schema = [
 
       <div class="story-block prose">
         <h2>Which countries spend the most and the least?</h2>
-        <p>Kiribati ({p1(top3[0].value)}), Tuvalu ({p1(top3[1].value)}) and Micronesia ({p1(top3[2].value)}) — tiny Pacific economies — lead the ranking; among larger countries, Sweden is {ord(byIso('SWE').rank)} at {p1(byIso('SWE').value)}. At the bottom, Somalia's published figure is effectively zero and <a href={path('/country/nigeria/economy/')}>Nigeria</a> reports {p1(bottom[1].value)} of GDP. The <a href={path('/country/united-states/economy/')}>United States</a> spent {p1(byIso('USA').value)} in {byIso('USA').year}, less than the <a href={path('/country/united-kingdom/economy/')}>United Kingdom</a>'s {p1(byIso('GBR').value)}.</p>
+        <p>Zimbabwe heads the table with {p1(zwe.value)} of GDP, the one figure it has, for {zwe.year}; we list it unchanged from the World Bank file. Behind it, Tuvalu ({p1(top3[0].value)}), Kiribati ({p1(top3[1].value)}) and Micronesia ({p1(top3[2].value)}) — tiny Pacific economies — lead; Sweden, the highest in the European Union, is {ord(byIso('SWE').rank)} at {p1(byIso('SWE').value)}. At the bottom, <a href={path('/country/nigeria/economy/')}>Nigeria</a> reports {p1(bottom[0].value)} of GDP. The <a href={path('/country/united-states/economy/')}>United States</a> spent {p1(byIso('USA').value)} in {byIso('USA').year}, more than the <a href={path('/country/united-kingdom/economy/')}>United Kingdom</a>'s {p1(byIso('GBR').value)} in {byIso('GBR').year}.</p>
       </div>
 
       <div class="story-block prose">

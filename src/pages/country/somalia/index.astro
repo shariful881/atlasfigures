@@ -21,14 +21,14 @@ const above = (k: string) => all.filter((c) => yr(c.iso3)[k] > yr('SOM')[k]).len
 const below = (k: string) => all.filter((c) => yr(c.iso3)[k] < yr('SOM')[k]).length;
 
 assertClaim(above('fertility') === 1 && above('growthRatePct') === 1 && below('medianAge') === 1, 'second highest fertility, second fastest growth, second youngest');
-assertClaim(fromTop(hh) === 1 && Number(hh.value) > 100 && fromTop(imp) === 10, 'household consumption above GDP, highest; imports tenth');
-assertClaim(fromBottom(tax) === 3 && fromBottom(rev) === 2 && Number(rev.value) < 5, 'tax third lowest; revenue second lowest, under 5%');
+assertClaim(fromTop(hh) === 1 && Number(hh.value) > 100 && fromTop(imp) === 25, 'household consumption above GDP, highest; imports 25th');
+assertClaim(Number(tax.value) > 20000 && Number(rev.value) > 20000 && tax.year === rev.year, 'tax and revenue ratios as published are hundreds of times GDP (over 20,000%), so not real shares');
 assertClaim(fromTop(ws) === 16 && Number(ws.value) + Number(fossil.value) > 99.9 && Number(ws.value) + Number(fossil.value) < 100.1, 'wind and solar 16th; the rest fossil');
 assertClaim(fromBottom(enr) === 1 && fromBottom(sec) === 1, 'primary and secondary enrolment lowest');
 assertClaim(fromBottom(gdpPc) === 6 && fromTop(unemp) === 9 && fromBottom(cereal) === 3, 'GDP per head sixth lowest; unemployment ninth; cereal yield third lowest');
 
-const title = `Somalia in Figures ${Y}: Rapid Growth, Tiny Tax Take, Solar | AtlasFigures`;
-const description = `Somalia's population grows ${grow.text} yearly on UN projections for ${Y}: second fastest worldwide. Revenue equals ${rev.text} of GDP; wind and solar give ${ws.text} of power.`;
+const title = `Somalia in Figures ${Y}: Swift Growth, Household Spending, Solar | AtlasFigures`;
+const description = `Somalia's population grows ${grow.text} yearly on UN projections for ${Y}: second fastest worldwide. Household spending equals ${hh.text} of GDP; wind and solar give ${ws.text} of power.`;
 
 const faq = [
   { q: 'How low is Somali output per resident?', a: `${gdpPc.text} of GDP per resident in ${gdpPc.year}; just five of ${gdpPc.of} economies record less.` },
@@ -36,13 +36,13 @@ const faq = [
   { q: 'What share of Somalia is online?', a: `Internet use reached ${net.text} of Somalis in ${net.year} (ITU data).` },
   { q: 'How productive are Somali grain fields?', a: `${cereal.text} kg harvested per hectare of cereals (${cereal.year}), ${ordinal(fromBottom(cereal))} lowest yield of ${cereal.of}.` },
 ];
-const headline = `Somalia in figures ${Y}: very fast population growth, a tiny tax base, sun and wind on the grid`;
+const headline = `Somalia in figures ${Y}: very fast population growth, spending above output, sun and wind on the grid`;
 ---
 <CountryHub
   pg={pg}
   title={title}
   description={description}
-  h1="Somalia in figures: a fast-multiplying, very young nation on a shoestring budget"
+  h1="Somalia in figures: a fast-multiplying, very young nation spending beyond its output"
   headline={headline}
   faq={faq}
   faqTitle="Somalia FAQ: four more"
@@ -56,14 +56,14 @@ const headline = `Somalia in figures ${Y}: very fast population growth, a tiny t
     { href: '/country/', label: 'All countries and areas' },
   ]}
 >
-  <Fragment slot="answer">Somali numbers reach <strong>{people(Number(pop.value))}</strong> in the UN's projection for {Y}, growing <strong>{grow.text}</strong> annually, and half of them are under {age.text}. Public revenue, as a share of GDP, is among the world's smallest, and no country measured enrols a smaller share of its children in school.</Fragment>
+  <Fragment slot="answer">Somali numbers reach <strong>{people(Number(pop.value))}</strong> in the UN's projection for {Y}, growing <strong>{grow.text}</strong> annually, and half of them are under {age.text}. Household consumption is larger than GDP itself, the highest ratio anywhere, and no country measured enrols a smaller share of its children in school.</Fragment>
   <div class="story-block prose">
     <h2>Is Somalia's population among the fastest-growing?</h2>
     <p>Yes. At {grow.text} a year, only one country or area is projected to grow faster in {Y}. Somali women bear {tfr.text} children apiece on average, again the second-highest figure, and only one place has a younger median age than {age.text}.</p>
   </div>
   <div class="story-block prose">
-    <h2>Does Somalia's government raise much tax?</h2>
-    <p>Very little: tax receipts amounted to {tax.text} of Somali GDP in {tax.year} and all revenue excluding grants to {rev.text}, {ordinal(fromBottom(tax))} lowest of {tax.of} and {ordinal(fromBottom(rev))} lowest of {rev.of} respectively. Household consumption reached {hh.text} of GDP, larger than output itself and the top ratio of {hh.of}; imports were {imp.text}.</p>
+    <h2>Do Somali households spend more than the economy produces?</h2>
+    <p>Yes: household consumption equalled {hh.text} of Somali GDP in {hh.year}, larger than output itself and the top ratio of {hh.of}; imports were {imp.text}. The World Bank's {tax.year} tax and revenue ratios for Somalia, listed in the data tab as published, come to hundreds of times GDP, so they cannot be actual shares of output.</p>
   </div>
   <div class="story-block prose">
     <h2>Is Somalia's power supply partly solar and wind?</h2>

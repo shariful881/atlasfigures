@@ -32,10 +32,10 @@ const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const netRank = rankBy('internetPct', net!.year).find((r) => r.iso3 === c.iso3)!.rank;
 const steady = [2021, 2022, 2023, 2024, L].every((y) => g(y) > 2.5 && g(y) < 4);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 89 && B.e.incomeGroup === 'Upper middle income', 'record GDP; 89th; UMIC');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 90 && B.e.incomeGroup === 'Upper middle income', 'record GDP; 90th; UMIC');
 assertClaim(steady && growth > 2.8, 'growth 2.5-4% each year since 2021');
 assertClaim(uRank === 12 && uLowSince === 2016 && uMax[0] === 1991 && uMax[1] > 21.4 && u(2021) > 19.7, 'unemployment 12th highest, lowest since 2016; peak 1991; 2021 19.8');
-assertClaim(rem!.year === L - 1 && remPeak[0] === 2014 && rem!.value < remPeak[1] * 0.7, 'remittances 2024, well below 2014 peak');
+assertClaim(rem!.year === L && remPeak[0] === 2014 && rem!.value < remPeak[1] * 0.9, 'remittances 2025, below 2014 peak');
 assertClaim(worst[0] === 1989 && worst[1] < -10.7 && iMax[0] === 1989 && i(2015) < 0 && i(2016) < 0, '1989 worst year and inflation peak; deflation 2015-16');
 assertClaim(netRank === 23 && net!.value > 95.6, 'internet 23rd');
 assertClaim(unemp! > 16 && unemp! < 17.5, 'about one in six');
@@ -144,7 +144,7 @@ const schema = econSchema({
           <ul class="sources">
             <li><a href={WDI_URL}>World Bank, World Development Indicators</a> (original bulk files, WDI update of {longDate(econMeta.indicators.gdp.wdiLastUpdated)}): GDP and GDP per person (current US$), GDP per person at PPP, GDP growth, inflation (IMF International Financial Statistics), unemployment (modelled ILO estimate), personal remittances received, internet users (ITU). Licence CC BY 4.0. The World Bank does not endorse this page.</li>
           </ul>
-          <p class="note">Remittances are published to 2024. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">Remittances are published to 2025. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
           <p class="note">Published <time datetime={c.published}>{longDate(c.published)}</time> · Updated <time datetime={c.updated}>{longDate(c.updated)}</time> · By {PUBLISHER}</p>
           <p class="note report-error">Spotted an error? <a href={reportErrorUrl("Jordanian economy", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
         </div>

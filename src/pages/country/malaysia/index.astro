@@ -16,7 +16,7 @@ const net = st('population', 'netMigrants'), mig = st('population', 'migrantStoc
 const hitech = st('trade', 'hitech'), expPct = st('trade', 'exportsPct'), ports = st('internet', 'ports');
 const forest = st('environment', 'forestPct'), fert = st('farming', 'fert'), parl = st('governance', 'womenParl'), gdp = st('economy', 'gdp'), urban = st('population', 'urban');
 
-assertClaim(fromTop(hitech) === 6 && Number(hitech.value) > 50 && fromTop(expPct) === 28, 'high-tech over half of manufactured exports, sixth; exports/GDP 28th');
+assertClaim(fromTop(hitech) === 6 && Number(hitech.value) > 50 && fromTop(expPct) === 25, 'high-tech over half of manufactured exports, sixth; exports/GDP 25th');
 assertClaim(fromTop(ports) === 5, 'fifth busiest container ports');
 assertClaim(Number(migPct.value) < 11 && Number(net.value) > 0 && fromTop(mig) === 18 && Number(migPct.value) > 10, 'net immigration; migrant stock 18th, over 10%');
 assertClaim(Number(forest.value) > 50 && fromTop(fert) === 2, 'over half forest; fertiliser use second');

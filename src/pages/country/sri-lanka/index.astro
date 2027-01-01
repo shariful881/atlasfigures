@@ -18,7 +18,7 @@ const parl = st('governance', 'womenParl'), stock = st('population', 'migrantSto
 const remit = st('trade', 'remit');
 
 assertClaim(Number(infl.value) < 0 && fromBottom(infl) === 2 && Number(growth.value) > 0, 'prices fell, second steepest; real growth positive');
-assertClaim(fromBottom(edu) === 12 && fromBottom(tax) === 21 && fromBottom(budget) === 9, 'education spending 12th lowest; tax 21st lowest; deficit ninth largest');
+assertClaim(fromBottom(edu) === 13 && fromBottom(tax) === 22 && fromBottom(budget) === 10, 'education spending 13th lowest; tax 22nd lowest; deficit tenth largest');
 assertClaim(Number(urban.value) < 25 && fromTop(dens) === 37, 'about one in five urban; density 37th');
 assertClaim(Number(ren.value) > 50 && fromTop(hydro) === 20 && Math.abs(Number(ren.value) + Number(fossil.value) - 100) < 0.2, 'renewables over half; hydro 20th');
 assertClaim(fromBottom(parl) === 21, 'women MPs 21st lowest');
@@ -61,7 +61,7 @@ const headline = `Sri Lanka in figures ${Y}: deflation, a mostly rural populatio
   </div>
   <div class="story-block prose">
     <h2>How much does Sri Lanka's government spend on education?</h2>
-    <p>Government outlays on education came to {edu.text} of GDP for {edu.year}, twelfth lowest of {edu.of}. The state collects little in taxes, {tax.text} of GDP, and ran a budget balance of {budget.text}, the ninth deepest deficit out of {budget.of}.</p>
+    <p>Government outlays on education came to {edu.text} of GDP for {edu.year}, {ordinal(fromBottom(edu))} lowest of {edu.of}. The state collects little in taxes, {tax.text} of GDP, and ran a budget balance of {budget.text}, the {ordinal(fromBottom(budget))} deepest deficit out of {budget.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>What share of Sri Lanka is classed as urban?</h2>

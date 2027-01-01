@@ -31,7 +31,7 @@ const uMin = s.unemploymentPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const lowUSince = Math.max(...s.unemploymentPct.filter(([y, x]) => y < L && x < unemp!).map(([y]) => y));
 const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y));
 
-assertClaim(isMax(s.gdp) && africa.slice(0, 4).map((r) => r.iso3).join() === 'ZAF,EGY,NGA,DZA' && B.gdpRank === 50, 'record GDP; fourth in Africa; 50th');
+assertClaim(isMax(s.gdp) && africa.slice(0, 4).map((r) => r.iso3).join() === 'ZAF,EGY,NGA,DZA' && B.gdpRank === 51, 'record GDP; fourth in Africa; 51st');
 assertClaim(pcPeak[0] === 2014 && perHead < pcPeak[1] && perHead > 0.99 * pcPeak[1] && v('gdpPerCapita', 2020)! < 0.65 * pcPeak[1], 'per person just below 2014 peak after 2020 low');
 assertClaim(infl.year === L && lowInflSince === 2005 && i(2022) > 9 && i(2023) > 9, 'inflation lowest since 2005 after >9% in 2022-23');
 assertClaim(lowUSince === 2016 && uMax[0] === 1995 && uMin[0] === 2013 && unemp! > 10, 'unemployment lowest since 2016; peak 1995; low 2013');

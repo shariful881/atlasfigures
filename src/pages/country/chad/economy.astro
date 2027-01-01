@@ -34,18 +34,18 @@ const pcPeak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
 const gdpX = Math.round(gdp / v('gdp', 2000)!);
 const contractions = [2016, 2017, 2020].every((y) => g(y) < 0);
 
-assertClaim(isMax(s.gdp) && hiSince === 2018 && gdpX === 15, 'record GDP; fastest since 2018; 15x 2000 in dollars');
+assertClaim(isMax(s.gdp) && hiSince === 2012 && gdpX === 15, 'record GDP; fastest since 2012; 15x 2000 in dollars');
 assertClaim(gMax[0] === 2004 && gMax[1] > 33.6 && worst[0] === 1979 && worst[1] < -21, 'record 2004; worst 1979');
 assertClaim(infl.value < -3.8 && fPos === 3 && i(2023) > 10.7, 'prices fell 3.9%, third-steepest; 10.8% in 2023');
 assertClaim(lit.at(-1)!.iso3 === c.iso3 && litMe.year === 2019 && litMe.value < 31, 'lowest literacy in the data (30.6%, 2019)');
 assertClaim(netLow === 3 && pcPeak[0] === 2012 && perHead < pcPeak[1] && contractions, 'internet 3rd lowest; per head below 2012; falls 2016, 2017, 2020');
 assertClaim(rem!.year === 1994, 'remittance series ends 1994');
 
-const title = `Chad Economy ${L}: Fastest Growth Since 2018 | AtlasFigures`;
-const description = `Chadian growth of ${pct(growth)} in ${L} was the strongest since 2018 and pushed dollar GDP up to ${usd(gdp)}, never higher; prices slipped ${pct(Math.abs(infl.value))}, yet income per head lags 2012.`;
+const title = `Chad Economy ${L}: Fastest Growth Since 2012 | AtlasFigures`;
+const description = `Chadian growth of ${pct(growth)} in ${L} was the strongest since 2012 and pushed dollar GDP up to ${usd(gdp)}, never higher; prices slipped ${pct(Math.abs(infl.value))}, yet income per head lags 2012.`;
 
 const faq = [
-  { q: 'Has Chad\'s growth picked up?', a: `Yes — ${pct(growth)} in ${L}, quicker than any year since 2018. Dollar GDP: ${usd(gdp)}, around ${gdpX} times 2000.` },
+  { q: 'Has Chad\'s growth picked up?', a: `Yes — ${pct(growth)} in ${L}, quicker than any year since 2012. Dollar GDP: ${usd(gdp)}, around ${gdpX} times 2000.` },
   { q: 'Did Chad have deflation in 2025?', a: `Yes — prices fell ${pct(Math.abs(infl.value))} over ${L}, third only to Sri Lanka and Niger. In 2023 inflation had reached ${pct(i(2023))}.` },
   { q: 'Is Chad\'s literacy rate the lowest anywhere?', a: `Among countries with data, yes: UNESCO's ${litMe.year} figure is ${pct(litMe.value)} of adults.` },
   { q: 'Which were Chad\'s best and worst years?', a: `Best: 2004 (${signedPct(gMax[1])}). Worst: 1979 (${signedPct(worst[1])}).` },
@@ -66,7 +66,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Chad's economy: growth returns, living standards lag</h1>
         <p class="answer">
-          Chad recorded <strong>{pct(growth)}</strong> growth in {L}, a seven-year high, with GDP at <strong>{usd(gdp)}</strong> and the price level down {pct(Math.abs(infl.value))}.
+          Chad recorded <strong>{pct(growth)}</strong> growth in {L}, a 13-year high, with GDP at <strong>{usd(gdp)}</strong> and the price level down {pct(Math.abs(infl.value))}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Chad economy, ${L}`} cards={B.cards} />
@@ -84,7 +84,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is Chad's economy picking up speed?</h2>
-          <p>Yes. After contractions in 2016, 2017 and 2020, growth improved to {pct(g(L - 1))} ({L - 1}) and then {pct(growth)} ({L}), Chad's best since 2018. In dollars, Chadian GDP ({usd(gdp)}) is around {gdpX} times its 2000 value. The record annual gain, {pct(gMax[1])}, dates from 2004.</p>
+          <p>Yes. After contractions in 2016, 2017 and 2020, growth improved to {pct(g(L - 1))} ({L - 1}) and then {pct(growth)} ({L}), Chad's best since 2012. In dollars, Chadian GDP ({usd(gdp)}) is around {gdpX} times its 2000 value. The record annual gain, {pct(gMax[1])}, dates from 2004.</p>
         </div>
         <LineChart
           title={`Chadian output growth by year, ${s.gdpGrowthPct[0][0]}–${L}`}

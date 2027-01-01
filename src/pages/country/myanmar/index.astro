@@ -17,14 +17,14 @@ const agriJobs = st('jobs', 'empAgri'), rd = st('education', 'rd'), tariff = st(
 const extPct = st('economy', 'extDebtPct'), fossil = st('energy', 'fossilShare');
 assertClaim(Number(fossil.value) > (100 - Number(hydro.value)) / 2, 'fossil fuels supply most of the non-hydro electricity');
 
-assertClaim(Number(growth.value) < 0 && fromBottom(growth) === 8, 'GDP contracted, eighth-weakest growth');
+assertClaim(Number(growth.value) < 0 && fromBottom(growth) === 5, 'GDP contracted, fifth-weakest growth');
 assertClaim(tax.year === 2019 && fromBottom(tax) === 6 && Number(tax.value) < 7, 'tax revenue under 7% of GDP (2019), sixth lowest');
-assertClaim(fromTop(manuf) === 8 && Number(manuf.value) > 25 && Number(agriJobs.value) > 44, 'manufacturing eighth (over 25% of GDP); over 44% of jobs on farms');
+assertClaim(fromTop(manuf) === 10 && Number(manuf.value) > 24 && Number(manuf.value) < 25 && Number(agriJobs.value) > 44, 'manufacturing tenth (nearly a quarter of GDP, 24–25%); over 44% of jobs on farms');
 assertClaim(fromBottom(migPct) === 4 && Number(net.value) < 0, 'fourth-lowest migrant share; net emigration');
 assertClaim(fromBottom(rd) === 3 && fromBottom(tariff) === 10 && fromTop(armed) === 14 && fromBottom(extPct) === 9, 'R&D third lowest, tariffs tenth lowest, armed forces 14th, external debt ratio ninth lowest');
 
 const title = `Myanmar in Figures ${Y}: Shrinking Economy, Factories, Farms, Migration | AtlasFigures`;
-const description = `Output in Myanmar fell ${growth.text.replace('-', '')} during ${growth.year} (only ${fromBottom(growth) - 1} of ${growth.of} economies did worse); factories still account for a quarter of GDP. Population: ${people(Number(pop.value))} (UN, ${Y}).`;
+const description = `Output in Myanmar fell ${growth.text.replace('-', '')} during ${growth.year} (only ${fromBottom(growth) - 1} of ${growth.of} economies did worse); factories still account for nearly a quarter of GDP. Population: ${people(Number(pop.value))} (UN, ${Y}).`;
 
 const faq = [
   { q: 'Does Myanmar invest in research and development?', a: `Barely: ${rd.text}% of GDP went on R&D in ${rd.year} per UNESCO, and only ${fromBottom(rd) - 1} reporting countries put in less.` },
@@ -56,7 +56,7 @@ const headline = `Myanmar in figures ${Y}: a contracting economy, manufacturing,
   <Fragment slot="answer">Myanmar is projected by the UN to hold <strong>{people(Number(pop.value))}</strong> people in {Y}, under a third ({urban.text}) of them urban. Its economy contracted by <strong>{growth.text.replace('-', '')}</strong> in {growth.year}; GDP is now {gdp.text}, or {gdpPc.text} per head.</Fragment>
   <div class="story-block prose">
     <h2>Did Myanmar's economy contract last year?</h2>
-    <p>Yes. Adjusted for inflation, GDP fell {growth.text.replace('-', '')} in {growth.year}; only seven of {growth.of} economies did worse. Annual growth and prices since 1960 appear on <a href={path('/country/myanmar/economy/')}>Myanmar's economy page</a>.</p>
+    <p>Yes. Adjusted for inflation, GDP fell {growth.text.replace('-', '')} in {growth.year}; only four of {growth.of} economies did worse. Annual growth and prices since 1960 appear on <a href={path('/country/myanmar/economy/')}>Myanmar's economy page</a>.</p>
   </div>
   <div class="story-block prose">
     <h2>Is Myanmar an industrial economy?</h2>

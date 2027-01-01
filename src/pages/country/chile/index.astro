@@ -19,7 +19,7 @@ const lowerTfr = countryIndex.countries.filter((c) => yr(c.iso3).fertility < yr(
 const natural = Number(births.value) - Number(deaths.value);
 
 assertClaim(lowerTfr === 13 && Number(mig.value) > natural && natural > 0, 'fertility 14th lowest; net migration exceeds natural increase');
-assertClaim(fromTop(ter) === 7 && Number(ter.value) > 100, 'tertiary enrolment seventh, above 100%');
+assertClaim(fromTop(ter) === 10 && Number(ter.value) > 100, 'tertiary enrolment tenth, above 100%');
 assertClaim(fromTop(ws) === 11 && ws.year === 2025 && ws.of === 95, 'wind and solar 11th of the 95 with 2025 data');
 assertClaim(Number(gini.value) > 40 && fromBottom(tariff) === 8, 'Gini above 40; tariff eighth lowest');
 assertClaim(fromTop(gdp) === 45 && fromTop(cereal) === 17 && fromTop(sea) === 11, 'GDP 45th; cereal yield 17th; protected sea 11th');

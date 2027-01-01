@@ -32,7 +32,7 @@ const lastFall = Math.max(...s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) =
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const pcX = (perHead / v('gdpPerCapita', 2000)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && Math.round(jump) === 19 && B.gdpRank === 118, 'record GDP +19% in dollars; 118th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && Math.round(jump) === 19 && B.gdpRank === 121, 'record GDP +19% in dollars; 121st');
 assertClaim(infl.value < 0 && falling.length === 12 && fPos === 5, 'prices fell; one of 12 economies with falling prices, 5th steepest');
 assertClaim(i(2022) > 14 && iMax[0] === 1977 && iMax[1] > 29.9, '2022 14.3%; peak 1977');
 assertClaim(litMe.year === 2023 && litLow === 6, 'literacy 41.6% (2023), 6th lowest');

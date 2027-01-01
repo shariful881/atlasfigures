@@ -22,7 +22,7 @@ assertClaim(gap > 0 && gap < 1000, 'births exceed deaths by fewer than a thousan
 assertClaim(fromTop(mig) === 4 && Number(migPct.value) > 17 && Number(netMig.value) > 300e3, 'fourth-largest migrant stock, over 17% of residents, net migration above 300,000');
 assertClaim(fromTop(gdp) === 5 && fromTop(exp) === 4 && fromTop(imp) === 4 && fromTop(srv) === 12, 'fifth GDP, fourth exporter and importer, 12th services jobs share');
 assertClaim(fromTop(prot) === 8 && fromTop(protSea) === 8 && fromTop(ws) === 13 && fromTop(acc) === 4, 'eighth for protected areas and protected sea, 13th wind and solar, fourth for accounts');
-assertClaim(fromTop(tax) === 9 && fromTop(art) === 5 && fromTop(parl) === 28, 'ninth tax take, fifth articles, 28th women MPs');
+assertClaim(fromTop(tax) === 10 && fromTop(art) === 5 && fromTop(parl) === 28, 'tenth tax take, fifth articles, 28th women MPs');
 
 const title = `United Kingdom Facts ${Y}: Migration, Births vs Deaths, Trade | AtlasFigures`;
 const description = `UK births now exceed deaths by only ${int(gap)} a year (UN, ${Y}), so growth comes from migration; ${people(Number(mig.value))} people living in Britain were born elsewhere. Britain is the fourth-largest exporter and fifth-largest economy.`;

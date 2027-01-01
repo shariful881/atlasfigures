@@ -103,10 +103,10 @@ gapsL = sorted([(k, LM[k][L] - LF[k][L]) for k in LM if k in econ and L in LM[k]
 s, c = 'papua-new-guinea', 'PNG'; t = common(s, c, None)
 ny = max(NET[c])
 expect(t, s, {'pcpeak': whole(PC[c][2022]), 'grank': ordn(rank(GR, c)), 'i2024': p1(INF[c][2024]), 'imax': p1(INF[c][1974]), 'forest': p1(FP[c][2024]), 'forestrank': ordn(ordr(FP, 2024).index(c) + 1),
-              'netlow': ordn(lowpos(NET, c, ny)), 'men': p1(LM[c][L]), 'women': p1(LF[c][L]), 'menlow': ordn(lowpos(LM, c)), 'rem': usd(REM[c][2024])})
-claim(s, 'record GDP and PPP; per head below 2022; fastest since 2022, 37th; falls 2018/20/21; inflation low 2024 since 1972, peak 1974; forest 10th; internet 9th lowest; men 8th lowest; rem ends 2024',
-      peak(G, c) == L and peak(PPP, c) == L and peak(PC, c) == 2022 and hi_since(GR, c) == 2022 and rank(GR, c) == 37 and all(GR[c][y] < 0 for y in (2018, 2020, 2021)) and peak_low(INF, c) == 2024 and min(INF[c]) == 1972
-      and peak(INF, c) == 1974 and ordr(FP, 2024).index(c) == 9 and lowpos(NET, c, ny) == 9 and lowpos(LM, c) == 8 and max(REM[c]) == 2024)
+              'netlow': ordn(lowpos(NET, c, ny)), 'men': p1(LM[c][L]), 'women': p1(LF[c][L]), 'menlow': ordn(lowpos(LM, c)), 'rem': f"{usd(REM[c][L])} in {L}", 'since': 'since 2015', 'gn': f"of {len(ordr(GR, L))} economies"})
+claim(s, 'record GDP and PPP; per head below 2022; fastest since 2015, 30th; falls 2018/20/21; inflation low 2024 since 1972, peak 1974; forest 10th; internet 8th lowest; men 8th lowest; rem latest 2025, under 0.1% of GDP',
+      peak(G, c) == L and peak(PPP, c) == L and peak(PC, c) == 2022 and hi_since(GR, c) == 2015 and rank(GR, c) == 30 and all(GR[c][y] < 0 for y in (2018, 2020, 2021)) and peak_low(INF, c) == 2024 and min(INF[c]) == 1972
+      and peak(INF, c) == 1974 and ordr(FP, 2024).index(c) == 9 and lowpos(NET, c, ny) == 8 and lowpos(LM, c) == 8 and max(REM[c]) == L and max(REMP[c]) == L and REMP[c][L] < 0.1)
 
 # ---------- Oman ----------
 s, c = 'oman', 'OMN'; t = common(s, c, None)
@@ -127,18 +127,19 @@ claim(s, 'records GDP/per head/PPP; weakest since 2022, 24th lowest; unemploymen
 # ---------- Uruguay ----------
 s, c = 'uruguay', 'URY'; t = common(s, c, None)
 expect(t, s, {'pcrank': ordn(rank(PC, c)), 'irank': ordn(rank(INF, c)), 'i2022': p1(INF[c][2022]), 'i2024': p1(INF[c][2024]), 'imax': p1(INF[c][1968]), 'g2002': p1(abs(GR[c][2002])), 'drop': f"{round((1 - G[c][2002] / G[c][2001]) * 100)}%",
-              'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]), 'worst': p1(abs(GR[c][1983])), 'lit': p1(LIT[c][2024]), 'rem': usd(REM[c][L])})
-claim(s, 'records; inflation lowest since 2001, peak 1968; four falls 1999-2002; worst 1983; record remittances; literacy 2024',
-      peak(G, c) == L and peak(PC, c) == L and peak(PPP, c) == L and max(k for k in INF[c] if k < L and INF[c][k] <= INF[c][L]) == 2001 and peak(INF, c) == 1968 and all(GR[c][y] < 0 for y in range(1999, 2003)) and GR[c][1998] > 0
+              'g2020': p1(abs(GR[c][2020])), 'g2021': p1(GR[c][2021]), 'worst': p1(abs(GR[c][1983])), 'lit': p1(LIT[c][2024]), 'rem': usd(REM[c][L]), 'in': f"highest of {len(ordr(INF, L))} economies"})
+claim(s, 'records, per head 59th; inflation lowest since 2001, peak 1968; four falls 1999-2002; worst 1983; record remittances; literacy 2024',
+      peak(G, c) == L and peak(PC, c) == L and peak(PPP, c) == L and rank(PC, c) == 59 and max(k for k in INF[c] if k < L and INF[c][k] <= INF[c][L]) == 2001 and peak(INF, c) == 1968 and all(GR[c][y] < 0 for y in range(1999, 2003)) and GR[c][1998] > 0
       and peak_low(GR, c) == 1983 and peak(REM, c) == L and max(LIT[c]) == 2024)
 
 # ---------- Kyrgyzstan ----------
 s, c = 'kyrgyzstan', 'KGZ'; t = common(s, c, None)
-expect(t, s, {'grank': ordn(rank(GR, c)), 'g2024': p1(GR[c][2024]), 'g2022': p1(GR[c][2022]), 'x21': f"{G[c][L] / G[c][2021]:.1f} times", 'gdp2021': usd(G[c][2021]), 'rem%': p1(REMP[c][2024]), 'remrank': ordn(REMP_rank(c) if False else [k for k, _ in sorted(((k, v[2024]) for k, v in REMP.items() if k in econ and 2024 in v), key=lambda x: (-x[1], x[0]))].index(c) + 1),
+expect(t, s, {'grank': ordn(rank(GR, c)), 'g2024': p1(GR[c][2024]), 'g2022': p1(GR[c][2022]), 'x21': f"{G[c][L] / G[c][2021]:.1f} times", 'gdp2021': usd(G[c][2021]), 'rem%': p1(REMP[c][L]), 'rem': usd(REM[c][L]), 'remrank': ordn(REMP_rank(c)), 'gn': f"of {len(ordr(GR, L))} economies", 'recL': f"dollar record in {L}",
               'rempeak%': p1(REMP[c][2021]), 'i2022': p1(INF[c][2022]), 'i2024': p1(INF[c][2024]), 'imax': p1(INF[c][1999]), 'worst': p1(abs(GR[c][1994])), 'g2020': p1(GR[c][2020])})
-claim(s, '4th; 2024 best since 1988; 2022 and 2023 equal when rounded; records; rem share peak 2021, dollar peak 2022, ends 2024; inflation peak 1999 from 1996; worst 1994; growth from 1987, GDP from 1990',
-      rank(GR, c) == 4 and max(k for k in GR[c] if k < 2024 and GR[c][k] >= GR[c][2024]) == 1988 and f'{GR[c][2022]:.1f}' == f'{GR[c][2023]:.1f}' and peak(G, c) == L and peak(PC, c) == L and peak(REMP, c) == 2021 and peak(REM, c) == 2022
-      and max(REM[c]) == 2024 and peak(INF, c) == 1999 and min(INF[c]) == 1996 and peak_low(GR, c) == 1994 and min(GR[c]) == 1987 and min(G[c]) == 1990)
+claim(s, '3rd; 2024 best since 1988; 2022 and 2023 equal when rounded; records; rem share peak 2021, lower every year since, 15th, dollar record 2025 (latest); inflation peak 1999 from 1996; worst 1994; growth from 1987, GDP from 1990',
+      rank(GR, c) == 3 and max(k for k in GR[c] if k < 2024 and GR[c][k] >= GR[c][2024]) == 1988 and f'{GR[c][2022]:.1f}' == f'{GR[c][2023]:.1f}' and peak(G, c) == L and peak(PC, c) == L and peak(REMP, c) == 2021 and peak(REM, c) == L and REMP_rank(c) == 15 and all(REMP[c][y] < REMP[c][y - 1] for y in range(2022, L + 1))
+      and max(REM[c]) == L and peak(INF, c) == 1999 and min(INF[c]) == 1996 and peak_low(GR, c) == 1994 and min(GR[c]) == 1987 and min(G[c]) == 1990)
+claim(s, 'title and description: third-fastest', rank(GR, c) == 3 and 'Third-Fastest Growth' in html.unescape(page(s)[0]) and 'third-fastest in the world' in html.unescape(page(s)[0]))
 
 if bad:
     print('\n'.join(bad)); sys.exit(1)

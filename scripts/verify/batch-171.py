@@ -153,9 +153,9 @@ hg = S('healthSpendPctGdp', 'JPN'); C('japan/health', 'health share peaked 2022,
 C('japan/health', 'tobacco nearly halved; maternal < 1/4 of 1990; DPT 7th', 0.5 < L('tobaccoPct', 'JPN') / V('tobaccoPct', 'JPN', 2000) < 0.55 and V('maternalMortality', 'JPN', 1990) / V('maternalMortality', 'JPN', 2023) > 4 and top('dptVaccPct', 'JPN') == 7)
 
 # Philippines
-C('philippines', '14th population, 4th remittances >8% GDP, 4th high-tech >60%', rank_pop[13] == 'PHL' and top('remittances', 'PHL') == 4 and L('remittancesPctGdp', 'PHL') > 8 and top('hiTechExportsPct', 'PHL') == 4 and L('hiTechExportsPct', 'PHL') > 60)
+C('philippines', '14th population, 4th remittances >8% GDP, 3rd high-tech >60%', rank_pop[13] == 'PHL' and top('remittances', 'PHL') == 4 and L('remittancesPctGdp', 'PHL') > 8 and top('hiTechExportsPct', 'PHL') == 3 and L('hiTechExportsPct', 'PHL') > 60)
 C('philippines', 'women >14 points ahead on accounts', L('accountFemalePct', 'PHL') - L('accountMalePct', 'PHL') > 14)
-C('philippines', '8th out of school, literacy >98%, 3rd-lowest migrant share', top('outOfSchoolPrimary', 'PHL') == 8 and L('literacyPct', 'PHL') > 98 and bottom('migrantPct', 'PHL') == 3)
+C('philippines', '7th out of school, literacy >98%, 3rd-lowest migrant share', top('outOfSchoolPrimary', 'PHL') == 7 and L('literacyPct', 'PHL') > 98 and bottom('migrantPct', 'PHL') == 3)
 tb = S('tbIncidence', 'PHL'); C('philippines/health', 'TB 3rd, above 2000; low year on page', top('tbIncidence', 'PHL') == 3 and tb[2024] > tb[2000] and f'fell to {tb[min(tb, key=tb.get)]:.0f} in {min(tb, key=tb.get)}' in T('philippines'))
 m = S('maternalMortality', 'PHL'); C('philippines/health', 'maternal +70% in 2021, now below 2020', m[2021] > 1.7 * m[2020] and m[2023] < m[2020])
 mv = S('measlesVaccPct', 'PHL'); C('philippines/health', 'measles 2021 lowest since 1990, 80% now; DPT 27th lowest', mv[2021] == min(v for y, v in mv.items() if y >= 1990) and mv[2024] == 80 and bottom('dptVaccPct', 'PHL') == 27)
@@ -165,7 +165,7 @@ C('philippines/health', '~6 nurses per doctor; stunting >25%, 27th, -16 points s
 C('egypt', '13th population, fertility >2.5', rank_pop[12] == 'EGY' and U.f('EGY', Y, 'TFR') > 2.5)
 C('egypt', 'water withdrawals top, >7000%, times on page', top('freshwaterWithdrawPct', 'EGY') == 1 and L('freshwaterWithdrawPct', 'EGY') > 7000 and f"about {int(L('freshwaterWithdrawPct', 'EGY') // 100)} times" in H('egypt'))
 C('egypt', 'farmland <5%, forest 5th lowest, fertiliser 8th, cereal 11th', L('agriLandPct', 'EGY') < 5 and bottom('forestPct', 'EGY') == 5 and top('fertiliserKgHa', 'EGY') == 8 and top('cerealYield', 'EGY') == 11)
-C('egypt', '5th remittances >11% GDP; women 9th lowest <20%; inflation 15th', top('remittances', 'EGY') == 5 and L('remittancesPctGdp', 'EGY') > 11 and bottom('lfpFemale', 'EGY') == 9 and L('lfpFemale', 'EGY') < 20 and top('inflationPct', 'EGY') == 15)
+C('egypt', '5th remittances >11% GDP; women 9th lowest <20%; inflation 16th', top('remittances', 'EGY') == 5 and L('remittancesPctGdp', 'EGY') > 11 and bottom('lfpFemale', 'EGY') == 9 and L('lfpFemale', 'EGY') < 20 and top('inflationPct', 'EGY') == 16)
 C('egypt/health', 'diabetes 9th >22%', top('diabetesPct', 'EGY') == 9 and L('diabetesPct', 'EGY') > 22)
 tob = S('tobaccoPct', 'EGY'); ys = sorted(tob)
 tw = W('tobaccoPct'); both = [k for k in ECON if 2000 in tw.get(k, {}) and 2024 in tw.get(k, {})]; rose = [k for k in both if tw[k][2024] > tw[k][2000]]
@@ -179,7 +179,7 @@ C('dr-congo', 'fastest-growing and youngest of 100M+', growB[0][1] == 'COD' and 
 C('dr-congo', '15th population, fertility >5.5', rank_pop[14] == 'COD' and U.f('COD', Y, 'TFR') > 5.5)
 C('dr-congo', 'highest extreme poverty >85%', top('povertyExtremePct', 'COD') == 1 and L('povertyExtremePct', 'COD') > 85)
 C('dr-congo', 'lowest basic water; 7th-lowest electricity <25%', bottom('basicWaterPct', 'COD') == 1 and bottom('electricityAccessPct', 'COD') == 7 and L('electricityAccessPct', 'COD') < 25)
-C('dr-congo', '6th forest >60%; 9th-lowest GDP per person', top('forestArea', 'COD') == 6 and L('forestPct', 'COD') > 60 and bottom('gdpPerCapita', 'COD') == 9)
+C('dr-congo', '6th forest >60%; 8th-lowest GDP per person', top('forestArea', 'COD') == 6 and L('forestPct', 'COD') > 60 and bottom('gdpPerCapita', 'COD') == 8 and 'eighth lowest of' in H('dr-congo'))
 u5 = S('under5Mortality', 'COD'); C('dr-congo/health', 'u5 8th; 2000 > 1990; <3 below 2015', top('under5Mortality', 'COD') == 8 and u5[2000] > u5[1990] and u5[2024] > u5[2015] - 3)
 C('dr-congo/health', 'undernourishment and stunting 6th; stunting above 2010; undernourishment >39%', top('undernourishedPct', 'COD') == 6 and top('stuntingPct', 'COD') == 6 and L('stuntingPct', 'COD') > V('stuntingPct', 'COD', 2010) and L('undernourishedPct', 'COD') > 39)
 C('dr-congo/health', 'malaria 5th, spending 4th lowest, measles 10th lowest, road 10th, maternal 13th', top('malariaIncidence', 'COD') == 5 and bottom('healthSpendPerCapita', 'COD') == 4 and bottom('measlesVaccPct', 'COD') == 10 and top('roadDeathsPer100k', 'COD') == 10 and top('maternalMortality', 'COD') == 13)
@@ -187,7 +187,7 @@ C('dr-congo/health', 'one doctor per 4,700–4,900', 4700 < 1000 / L('doctorsPer
 
 # Vietnam
 C('vietnam', '16th population, crossed 100 million before this year', rank_pop[15] == 'VNM' and any(U.P('VNM', y) > 100e6 for y in range(2015, Y)))
-C('vietnam', 'exports 9th >95% GDP, high-tech 11th, ports 6th', top('exportsPctGdp', 'VNM') == 9 and L('exportsPctGdp', 'VNM') > 95 and top('hiTechExportsPct', 'VNM') == 11 and top('containerTeu', 'VNM') == 6)
+C('vietnam', 'exports 10th >95% GDP, high-tech 10th, ports 6th', top('exportsPctGdp', 'VNM') == 10 and L('exportsPctGdp', 'VNM') > 95 and top('hiTechExportsPct', 'VNM') == 10 and top('containerTeu', 'VNM') == 6)
 C('vietnam', 'growth 12th >=8%', top('gdpGrowthPct', 'VNM') == 12 and L('gdpGrowthPct', 'VNM') >= 8)
 C('vietnam', 'industry jobs 5th ~1/3, unemployment 11th lowest, women 20th', top('empIndPct', 'VNM') == 5 and 33 < L('empIndPct', 'VNM') < 36 and bottom('unemploymentPct', 'VNM') == 11 and top('lfpFemale', 'VNM') == 20)
 C('vietnam', 'national poverty 4th lowest, fertiliser 11th', bottom('povertyNationalPct', 'VNM') == 4 and top('fertiliserKgHa', 'VNM') == 11)
@@ -197,7 +197,7 @@ o = S('outOfPocketPct', 'VNM'); C('vietnam/health', 'stunting < half 2000; oop p
 
 # Iran
 C('iran', '17th population', rank_pop[16] == 'IRN')
-C('iran', 'inflation 5th >40%, growth 4th weakest <0', top('inflationPct', 'IRN') == 5 and L('inflationPct', 'IRN') > 40 and bottom('gdpGrowthPct', 'IRN') == 4 and L('gdpGrowthPct', 'IRN') < 0)
+C('iran', 'inflation 6th >40%, growth 9th weakest <0; words on page', top('inflationPct', 'IRN') == 6 and L('inflationPct', 'IRN') > 40 and bottom('gdpGrowthPct', 'IRN') == 9 and L('gdpGrowthPct', 'IRN') < 0 and "sixth fastest when each country&#39;s newest figure is compared" in H('iran').replace("'", '&#39;') and 'on their own latest figures, just eight economies did worse' in H('iran') and max(S('inflationPct', 'IRN')) == max(S('gdpGrowthPct', 'IRN')))
 C('iran', "women's participation 5th lowest; women MPs 11th lowest <5%", bottom('lfpFemale', 'IRN') == 5 and bottom('womenParliamentPct', 'IRN') == 11 and L('womenParliamentPct', 'IRN') < 5)
 C('iran', 'migrants 17th, external debt ratio 3rd lowest, articles 14th', top('migrantStock', 'IRN') == 17 and bottom('externalDebtPctGni', 'IRN') == 3 and top('journalArticles', 'IRN') == 14)
 mv = S('measlesVaccPct', 'IRN'); since = max(y for y, v in mv.items() if v < 99) + 1
@@ -207,9 +207,9 @@ C('iran/health', 'u5 about a fifth of 1990; oop +5 since 2020; doctors +60% sinc
 
 # Turkey
 C('turkey', '18th population, 11th migrants >8%', rank_pop[17] == 'TUR' and top('migrantStock', 'TUR') == 11 and L('migrantPct', 'TUR') > 8)
-C('turkey', 'inflation 6th >30%, external debt 5th', top('inflationPct', 'TUR') == 6 and L('inflationPct', 'TUR') > 30 and top('externalDebt', 'TUR') == 5)
+C('turkey', 'inflation 7th >30%, external debt 5th', top('inflationPct', 'TUR') == 7 and L('inflationPct', 'TUR') > 30 and top('externalDebt', 'TUR') == 5)
 C('turkey', 'air 5th, tourists 15th, receipts 12th', top('airPassengers', 'TUR') == 5 and top('touristArrivals', 'TUR') == 15 and top('tourismReceipts', 'TUR') == 12)
-C('turkey', 'tertiary 10th >100%, patents 10th, net emigration, women <40%', top('tertiaryEnrolPct', 'TUR') == 10 and L('tertiaryEnrolPct', 'TUR') > 100 and top('patentsResident', 'TUR') == 10 and U.K('TUR', Y, 'NetMigrations') < 0 and L('lfpFemale', 'TUR') < 40)
+C('turkey', 'tertiary 5th >100%, patents 10th, net emigration, women <40%', top('tertiaryEnrolPct', 'TUR') == 5 and L('tertiaryEnrolPct', 'TUR') > 100 and top('patentsResident', 'TUR') == 10 and U.K('TUR', Y, 'NetMigrations') < 0 and L('lfpFemale', 'TUR') < 40)
 u5 = S('under5Mortality', 'TUR'); f = [u5[y] for y in range(1990, 2023)]
 C('turkey/health', 'u5 fell every year 1990–2022, +30% in 2023, below 2022 in 2024', all(b < a for a, b in zip(f, f[1:])) and u5[2023] > 1.3 * u5[2022] and u5[2024] < u5[2022])
 C('turkey/health', 'newborn kept falling 2023–24', V('neonatalMortality', 'TUR', 2023) < V('neonatalMortality', 'TUR', 2022) and V('neonatalMortality', 'TUR', 2024) < V('neonatalMortality', 'TUR', 2023))
@@ -219,7 +219,7 @@ C('turkey/health', 'doctors 2.4–2.6x 1990; oop -9 since 2000; DPT 18th', 2.4 <
 # Germany
 C('germany', 'migrants 2nd after USA, >19%, net immigration', top('migrantStock', 'USA') == 1 and top('migrantStock', 'DEU') == 2 and L('migrantPct', 'DEU') > 19 and U.K('DEU', Y, 'NetMigrations') > 0)
 C('germany', 'deaths >1.4x births', U.K('DEU', Y, 'Deaths') > 1.4 * U.K('DEU', Y, 'Births'))
-C('germany', '3rd GDP, growth 19th weakest <0.5, 3rd exporter and importer', top('gdp', 'DEU') == 3 and bottom('gdpGrowthPct', 'DEU') == 19 and L('gdpGrowthPct', 'DEU') < 0.5 and top('exports', 'DEU') == 3 and top('imports', 'DEU') == 3)
+C('germany', '3rd GDP, growth 16th weakest <0.5, 3rd exporter and importer', top('gdp', 'DEU') == 3 and bottom('gdpGrowthPct', 'DEU') == 16 and L('gdpGrowthPct', 'DEU') < 0.5 and top('exports', 'DEU') == 3 and top('imports', 'DEU') == 3)
 C('germany', 'protected 12th >=40%; tourism receipts 2nd; LPI 4th; FDI 4th; articles 4th', top('protectedPct', 'DEU') == 12 and L('protectedPct', 'DEU') >= 40 and top('tourismReceipts', 'DEU') == 2 and top('logisticsIndex', 'DEU') == 4 and top('fdiInflows', 'DEU') == 4 and top('journalArticles', 'DEU') == 4)
 C('germany/health', 'beds 7th, nurses 12th, doctors 15th; share 9th, per person 10th', top('hospitalBedsPer1000', 'DEU') == 7 and top('nursesPer1000', 'DEU') == 12 and top('doctorsPer1000', 'DEU') == 15 and top('healthSpendPctGdp', 'DEU') == 9 and top('healthSpendPerCapita', 'DEU') == 10)
 C('germany/health', 'newborn flat since 2010, u5 flat since 2019', all(v == 2.3 for y, v in S('neonatalMortality', 'DEU').items() if y >= 2010) and all(v == 3.7 for y, v in S('under5Mortality', 'DEU').items() if y >= 2019))
@@ -230,7 +230,7 @@ C('thailand', 'deaths > births, shrinking, fertility <1.2', U.K('THA', Y, 'Death
 lowerTfr = sum(1 for k in pop if round(U.f(k, Y, 'TFR'), 2) < round(U.f('THA', Y, 'TFR'), 2))
 infl = W('inflationPct'); neg = sum(1 for k in pop if k in infl and infl[k] and max(infl[k]) >= 2000 and infl[k][max(infl[k])] < 0)
 C('thailand', f'{lowerTfr} lower fertility; {neg} negative inflation readings, numbers on page', f'only {lowerTfr} countries or areas are lower' in H('thailand') and f'one of only {neg} negative readings' in H('thailand'))
-C('thailand', 'tourists 5th (2019), unemployment 4th lowest <1%, exports 27th, high-tech 19th', top('touristArrivals', 'THA') == 5 and bottom('unemploymentPct', 'THA') == 4 and L('unemploymentPct', 'THA') < 1 and top('exportsPctGdp', 'THA') == 27 and top('hiTechExportsPct', 'THA') == 19)
+C('thailand', 'tourists 5th (2019), unemployment 4th lowest <1%, exports 28th, high-tech 15th', top('touristArrivals', 'THA') == 5 and bottom('unemploymentPct', 'THA') == 4 and L('unemploymentPct', 'THA') < 1 and top('exportsPctGdp', 'THA') == 28 and top('hiTechExportsPct', 'THA') == 15)
 C('thailand/health', 'road 17th >32; oop >34% → <10%, 24th lowest', top('roadDeathsPer100k', 'THA') == 17 and L('roadDeathsPer100k', 'THA') > 32 and V('outOfPocketPct', 'THA', 2000) > 34 and L('outOfPocketPct', 'THA') < 10 and bottom('outOfPocketPct', 'THA') == 24)
 m = S('maternalMortality', 'THA'); C('thailand/health', 'maternal 2.9–3x in 2022, below 2021 in 2023', 2.9 * m[2021] < m[2022] < 3 * m[2021] and m[2023] < m[2021])
 C('thailand/health', 'nurses >6.5x doctors; u5 <1/4 1990; diabetes ~1 in 10', V('nursesPer1000', 'THA', 2023) / V('doctorsPer1000', 'THA', 2021) > 6.5 and V('under5Mortality', 'THA', 1990) / L('under5Mortality', 'THA') > 4 and 9.5 < L('diabetesPct', 'THA') < 10.8)
@@ -240,7 +240,7 @@ gap = U.K('GBR', Y, 'Births') - U.K('GBR', Y, 'Deaths')
 C('united-kingdom', 'births exceed deaths by <1,000', 0 < gap < 1000 and f'{gap:,}' in H('united-kingdom'))
 C('united-kingdom', 'migrants 4th >17%, net migration >300,000', top('migrantStock', 'GBR') == 4 and L('migrantPct', 'GBR') > 17 and U.K('GBR', Y, 'NetMigrations') > 300e3)
 C('united-kingdom', '5th GDP, 4th exporter/importer, services 12th', top('gdp', 'GBR') == 5 and top('exports', 'GBR') == 4 and top('imports', 'GBR') == 4 and top('empSrvPct', 'GBR') == 12)
-C('united-kingdom', 'protected 8th (land+sea and sea), wind+solar via Ember (skipped), accounts 4th, tax 9th, articles 5th, women MPs 28th', top('protectedPct', 'GBR') == 8 and top('protectedMarinePct', 'GBR') == 8 and top('accountPct', 'GBR') == 4 and top('taxRevenuePctGdp', 'GBR') == 9 and top('journalArticles', 'GBR') == 5 and top('womenParliamentPct', 'GBR') == 28)
+C('united-kingdom', 'protected 8th (land+sea and sea), wind+solar via Ember (skipped), accounts 4th, tax 10th, articles 5th, women MPs 28th', top('protectedPct', 'GBR') == 8 and top('protectedMarinePct', 'GBR') == 8 and top('accountPct', 'GBR') == 4 and top('taxRevenuePctGdp', 'GBR') == 10 and top('journalArticles', 'GBR') == 5 and top('womenParliamentPct', 'GBR') == 28)
 u5 = S('under5Mortality', 'GBR'); C('united-kingdom/health', 'u5 up every year since 2021; newborn above 2015', all(u5[y] > u5[y - 1] for y in range(2022, 2025)) and L('neonatalMortality', 'GBR') > V('neonatalMortality', 'GBR', 2015))
 mv = S('measlesVaccPct', 'GBR'); C('united-kingdom/health', 'measles peak 2013–15, now >3 lower', [y for y, v in mv.items() if v == max(mv.values())] == [2013, 2014, 2015] and mv[2024] < mv[2015] - 3)
 C('united-kingdom/health', 'tobacco ~1/3 of 2000; doctors >2x 1990; nurses 23rd; health peak 2020, 16th', 0.32 < L('tobaccoPct', 'GBR') / V('tobaccoPct', 'GBR', 2000) < 0.35 and V('doctorsPer1000', 'GBR', 2023) > 2 * V('doctorsPer1000', 'GBR', 1990) and top('nursesPer1000', 'GBR') == 23 and max(S('healthSpendPctGdp', 'GBR'), key=S('healthSpendPctGdp', 'GBR').get) == 2020 and top('healthSpendPctGdp', 'GBR') == 16)

@@ -8,7 +8,7 @@
   "continent": "Americas",
   "wikipedia": "https://en.wikipedia.org/wiki/Canada",
   "published": "2026-11-25",
-  "updated": "2026-11-25",
+  "updated": "2027-01-01",
   "tableYears": [
     1960,
     1980,
@@ -26,11 +26,11 @@
     2025
   ],
   "verification": {
-    "checkedOn": "2026-11-25",
+    "checkedOn": "2027-01-01",
     "checkedBy": "AtlasFigures Editorial (Claude, for the owner)",
     "method": "scripts/verify/econ-batch1.py reads the original World Bank zips (data/raw/wdi/) and the UN WPP 2024 file, not the site's generated data; then the text was read by hand",
     "what": "Every figure in the direct answer, indicator cards, Key facts, story, comparison figures, table, CSV, FAQ, title, description and JSON-LD, and the claim behind each sentence (records, 'since' years, rank positions, comparisons with other countries)",
-    "against": "World Bank WDI bulk files (update 11 November 2026, CC BY 4.0); UN WPP 2024",
+    "against": "World Bank WDI bulk files (update 16 December 2026, CC BY 4.0); UN WPP 2024",
     "result": "All 3,175 automated comparisons across the five pages matched; unsourced cause statements and a forecast-like sentence removed before publishing"
   },
   "changelog": [
@@ -38,6 +38,11 @@
       "date": "2026-11-25",
       "type": "published",
       "note": "First version: World Bank WDI figures (update of 11 November 2026)."
+    },
+    {
+      "date": "2027-01-01",
+      "type": "data update",
+      "note": "World Bank WDI update of 16 December 2026 (monthly data update): economy figures revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
     }
   ]
 }

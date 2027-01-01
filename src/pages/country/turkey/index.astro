@@ -17,14 +17,14 @@ const air = st('internet', 'air'), tour = st('trade', 'tourists'), tourInc = st(
 const lfpF = st('jobs', 'lfpF'), pat = st('education', 'patRes'), urban = st('population', 'urban');
 
 assertClaim(fromTop(pop) === 18 && fromTop(mig) === 11 && Number(migPct.value) > 8, '18th by population, 11th migrant stock, over 8% of residents');
-assertClaim(fromTop(infl) === 6 && Number(infl.value) > 30 && fromTop(debt) === 5, 'sixth-highest inflation above 30%, fifth-largest external debt');
+assertClaim(fromTop(infl) === 7 && Number(infl.value) > 30 && fromTop(debt) === 5, 'seventh-highest inflation above 30%, fifth-largest external debt');
 assertClaim(fromTop(air) === 5 && fromTop(tour) === 15 && fromTop(tourInc) === 12, 'fifth for air passengers, 15th tourist arrivals, 12th tourism receipts');
-assertClaim(fromTop(ter) === 10 && Number(ter.value) > 100 && fromTop(pat) === 10, 'tenth for tertiary enrolment (over 100%), tenth for resident patents');
+assertClaim(fromTop(ter) === 5 && Number(ter.value) > 100 && fromTop(pat) === 10, 'fifth for tertiary enrolment (over 100%), tenth for resident patents');
 assertClaim(Number(lfpF.value) < 40, 'fewer than two in five women in the labour force');
 assertClaim(Number(netMig.value) < 0 && fromTop(lfpF) > 155, 'net emigration this year; women\'s participation outside the top 155');
 
 const title = `Turkey Data ${Y}: Inflation, Migrants, Air Travel, Universities | AtlasFigures`;
-const description = `Inflation in Turkey hit ${infl.text} in ${infl.year}, sixth fastest anywhere. It hosts ${people(Number(mig.value))} people born abroad, its airlines fly the fifth most passengers, and university enrolment tops 100%.`;
+const description = `Inflation in Turkey hit ${infl.text} in ${infl.year}, the ${ordinal(fromTop(infl))} highest of all countries' latest readings. It hosts ${people(Number(mig.value))} people born abroad, its airlines fly the fifth most passengers, and university enrolment tops 100%.`;
 
 const faq = [
   { q: 'How many lira to a dollar?', a: `${fx.text} Turkish lira, the ${fx.year} average of the official rate per World Bank data.` },

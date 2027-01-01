@@ -25,7 +25,7 @@ const big = countryIndex.countries.filter((c) => c.population > 10e6).sort((a, b
 assertClaim(big[0].iso3 === 'BGD' && big[0].densityPerKm2 > 2 * big[1].densityPerKm2, 'Bangladesh is more than twice as dense as any other country of over 10 million people');
 const second = big[1];
 assertClaim(arable.rank === 1, 'highest share of arable land in the world');
-assertClaim(remit.rank === 7 && manuf.rank === 12, 'seventh-largest remittances, twelfth-highest manufacturing share');
+assertClaim(remit.rank === 7 && manuf.rank === 13, 'seventh-largest remittances, 13th-highest manufacturing share');
 assertClaim(healthGdp.rank === healthGdp.of! - 1 && healthGdp.rankBy === 'high', 'second-lowest health spending share of GDP');
 assertClaim(oop.rank === oop.of! - 1 && oop.rankBy === 'low', 'second-highest out-of-pocket share');
 assertClaim(pm.rank === pm.of! - 2 && pm.rankBy === 'low', 'third-worst PM2.5 exposure');

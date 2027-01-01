@@ -30,26 +30,26 @@ const uMax = s.unemploymentPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const lastNeg = Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x < 0).map(([y]) => y));
 const gdpLowSince = Math.max(...s.gdp.filter(([y, x]) => y < L && x < gdp).map(([y]) => y));
 
-assertClaim(inflTop[0].iso3 === c.iso3 && infl.year === L && [2019, 2020, 2021, 2022, 2023, 2024, L].every((y) => i(y) > 30) && iMax[0] === 1995, 'highest inflation in the world; above 30% since 2019; record 1995');
+assertClaim(inflTop[0].iso3 === 'VEN' && inflTop[1].iso3 === c.iso3 && inflTop[2].iso3 === 'TUR' && infl.year === L && [2019, 2020, 2021, 2022, 2023, 2024, L].every((y) => i(y) > 30) && iMax[0] === 1995, 'second-highest inflation in the world after Venezuela, ahead of Turkey; above 30% since 2019; record 1995');
 assertClaim(growth < 0 && lastNeg === 2019 && [2020, 2021, 2022, 2023, 2024].every((y) => g(y) > 0), 'first decline since 2019');
-assertClaim(peak[0] === 2012 && pcPeak[0] === 2012 && gdp < 0.6 * peak[1] && gdpLowSince === 2020 && B.gdpRank === 43, 'dollar GDP far below 2012; lowest since 2020; 43rd');
+assertClaim(peak[0] === 2012 && pcPeak[0] === 2012 && gdp > 0.66 * peak[1] && gdp < 0.7 * peak[1] && gdpLowSince === 2022 && B.gdpRank === 39, 'dollar GDP about two-thirds of 2012, nearly a third smaller; lowest since 2022; 39th');
 assertClaim(uMax[0] === 2010 && unemp! < 9, 'unemployment peak 2010');
-assertClaim(perHead < 0.5 * pcPeak[1] && perHead > 0.45 * pcPeak[1], 'per person roughly halved');
+assertClaim(perHead < 0.62 * pcPeak[1] && perHead > 0.57 * pcPeak[1], 'per person about 40% below 2012');
 assertClaim(rem!.year === 2004, 'remittance data end in 2004');
 
-const title = `Iran Economy ${L}: World's Highest Inflation | AtlasFigures`;
-const description = `No economy saw faster price rises in ${L} than Iran, at ${pct(infl.value)}, and real GDP shrank ${pct(Math.abs(growth))}. In dollars the economy, at ${usd(gdp)}, is far smaller than in 2012.`;
+const title = `Iran Economy ${L}: Inflation Second Only to Venezuela | AtlasFigures`;
+const description = `Only Venezuela saw faster price rises in ${L} than Iran (${pct(infl.value)}); real GDP shrank ${pct(Math.abs(growth))}. At ${usd(gdp)}, Iranian output in dollars sits nearly a third below 2012.`;
 
 const faq = [
-  { q: 'Which country has the worst inflation, and is it Iran?', a: `On ${L} World Bank figures, yes: ${pct(infl.value)}, ahead of Turkey (${pct(inflTop[1].value)}). For seven years in a row, 2019 to ${L}, the Iranian rate has stayed over 30%.` },
+  { q: 'Which country has the worst inflation, and is it Iran?', a: `On ${L} World Bank figures, Venezuela (${pct(inflTop[0].value)}); Iran came second at ${pct(infl.value)}, ahead of Turkey (${pct(inflTop[2].value)}). For seven years in a row, 2019 to ${L}, the Iranian rate has stayed over 30%.` },
   { q: 'Did Iranian output fall in ' + L + '?', a: `Yes, by ${pct(Math.abs(growth))} in real terms — the first contraction since 2019, after five years of growth.` },
   { q: 'Why is Iran\'s GDP in dollars lower than in 2012?', a: `The 2012 total was ${usd(peak[1])}; the ${L} one, ${usd(gdp)}. A dollar total moves with the rial\'s conversion rate as much as with production, and these figures cannot tell the two apart.` },
-  { q: 'Is Iranian income per head falling?', a: `In dollars it has roughly halved since 2012: ${usdWhole(pcPeak[1])} then, ${usdWhole(perHead)} in ${L}. Adjusting for local price levels gives ${intDollars(ppp!)}.` },
+  { q: 'Is Iranian income per head falling?', a: `In dollars it is about 40% below 2012: ${usdWhole(pcPeak[1])} then, ${usdWhole(perHead)} in ${L}. Adjusting for local price levels gives ${intDollars(ppp!)}.` },
   { q: 'How high is Iranian unemployment?', a: `The ILO puts Iranian joblessness at ${pct(unemp!)} for ${L}; in 2010 it had reached ${pct(uMax[1])}.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Iran's economy ${L}: the world's highest inflation and a return to contraction`,
+  headline: `Iran's economy ${L}: the world's second-highest inflation and a return to contraction`,
 });
 ---
 <Base
@@ -62,7 +62,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Iran's economy: prices up, output down</h1>
         <p class="answer">
-          Prices in Iran went up <strong>{pct(infl.value)}</strong> in {L}, the highest inflation of any economy, while real output fell <strong>{pct(Math.abs(growth))}</strong>. GDP was {usd(gdp)} in current dollars.
+          Prices in Iran went up <strong>{pct(infl.value)}</strong> in {L}, the second-highest inflation of any economy after Venezuela, while real output fell <strong>{pct(Math.abs(growth))}</strong>. GDP was {usd(gdp)} in current dollars.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Iran economy, ${L}`} cards={B.cards} />
@@ -80,7 +80,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is inflation in Iran the highest in the world?</h2>
-          <p>In {L}, yes. Iran's {pct(infl.value)} topped every economy with a World Bank figure, Turkey included. Each year since 2019 has seen a rate over 30%; the record rate of {pct(iMax[1])} came in 1995.</p>
+          <p>In {L}, nearly. Among economies with a World Bank figure, only Venezuela's {pct(inflTop[0].value)} beat Iran's {pct(infl.value)}, which topped Turkey's. Each year since 2019 has seen a rate over 30%; the record rate of {pct(iMax[1])} came in 1995.</p>
         </div>
         <LineChart
           title={`Iranian inflation since 1960`}
@@ -95,7 +95,7 @@ const schema = econSchema({
         </div>
         <div class="story-block prose">
           <h2>What is Iran's GDP worth in dollars now?</h2>
-          <p>The rial economy converted to {usd(gdp)} in {L} — placing it {ord(B.gdpRank!)} worldwide, its lowest dollar figure since 2020. That is little more than half the {usd(peak[1])} of 2012. Per person the figure is {usdWhole(perHead)}, or {intDollars(ppp!)} when prices are compared like for like.</p>
+          <p>The rial economy converted to {usd(gdp)} in {L} — placing it {ord(B.gdpRank!)} worldwide, its lowest dollar figure since 2022. That is {pct(100 * (1 - gdp / peak[1]))} less than Iran's 2012 output of {usd(peak[1])}. Per person the figure is {usdWhole(perHead)}, or {intDollars(ppp!)} when prices are compared like for like.</p>
         </div>
         <LineChart
           title={`Iranian GDP, nominal dollars, 1960–${L}`}

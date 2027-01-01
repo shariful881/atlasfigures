@@ -22,7 +22,7 @@ const neg = countryIndex.countries.map((c) => profile(c.iso3).sections.find((x) 
 assertClaim(lowerTfr < 20 && neg <= 15, 'fewer than 20 countries with lower fertility; at most 15 negative inflation readings');
 assertClaim(fromTop(tour) === 5 && tour.year === 2019, 'fifth for tourist arrivals in 2019');
 assertClaim(fromBottom(unemp) === 4 && Number(unemp.value) < 1, 'fourth-lowest unemployment, under 1%');
-assertClaim(Number(infl.value) < 0 && fromTop(expPct) === 27 && fromTop(hitech) === 19, 'falling prices; 27th exports ratio; 19th high-tech share');
+assertClaim(Number(infl.value) < 0 && fromTop(expPct) === 28 && fromTop(hitech) === 15, 'falling prices; 28th exports ratio; 15th high-tech share');
 
 const title = `Thailand in Data ${Y}: Shrinking Population, Tourism, Jobs | AtlasFigures`;
 const description = `Thailand now records more deaths than births, with women having ${tfr.text} children each. It drew ${people(Number(tour.value))} tourists in ${tour.year}, fifth most, and unemployment is just ${unemp.text}. Population ${people(Number(pop.value))} (UN, ${Y}).`;

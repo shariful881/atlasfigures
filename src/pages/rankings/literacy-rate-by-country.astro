@@ -45,14 +45,14 @@ const bgd0 = econData('BGD').series.literacyPct[0];
 const top = ranked.filter((r) => r.value >= 99.5);
 const wYears = WS.filter(([y]) => y <= L);
 
-assertClaim(M.aggregation === 'Weighted average' && L === 2024 && N === 119 && thisYear === 29, 'world weighted average; 2024; 119 places since 2015; 29 with 2024');
+assertClaim(M.aggregation === 'Weighted average' && L === 2025 && N === 130 && thisYear === 23, 'world weighted average; 2025; 130 places since 2015; 23 with 2025');
 assertClaim(last5[0].iso3 === 'TCD' && last5[0].value < 31 && ['NER', 'MLI'].includes(last5[1].iso3) && ['NER', 'MLI'].includes(last5[2].iso3) && last5[3].iso3 === 'AFG', 'Chad lowest, Niger and Mali, Afghanistan');
 assertClaim(under50.length === 8 && under50.every((r) => r.region === 'Sub-Saharan Africa' || r.iso3 === 'AFG'), 'eight below half, all SSA except Afghanistan');
-assertClaim(Math.round(world * 10) === 877 && Math.round(w0[1] * 10) === 654 && w0[0] === 1975 && wYears.every(([, v], i) => i === 0 || v >= wYears[i - 1][1] - 0.15), 'world 87.7% in 2024, 65.4% in 1975, rising');
-assertClaim(Math.round(ssa.value * 10) === 687 && Math.round(sas.value * 10) === 782 && ssa.year === L && sas.year === L, 'SSA 68.7, South Asia 78.2');
+assertClaim(Math.round(world * 10) === 879 && Math.round(w0[1] * 10) === 657 && w0[0] === 1975 && wYears.every(([, v], i) => i === 0 || v >= wYears[i - 1][1] - 0.15), 'world 87.9% in 2025, 65.7% in 1975, rising');
+assertClaim(Math.round(ssa.value * 10) === 685 && Math.round(sas.value * 10) === 790 && ssa.year === L && sas.year === L, 'SSA 68.5, South Asia 79.0');
 assertClaim(bgd.year === 2022 && Math.round(bgd.value) === 79 && bgd0[0] === 1981 && bgd0[1] < 30 && bgd.value < world, 'Bangladesh 79.0% in 2022, under 30% in 1981');
-assertClaim(hic === 20 && hicAll === 86, '20 of 86 high-income economies report');
-assertClaim(top.length === 11 && ranked.filter((r) => r.value >= 99).length === 16 && ['UZB', 'RUS', 'BLR'].every((x) => byIso(x).value >= 99.5), '11 at 99.5%+, 16 at 99%+, incl. UZB RUS BLR');
+assertClaim(hic === 27 && hicAll === 86, '27 of 86 high-income economies report');
+assertClaim(top.length === 13 && ranked.filter((r) => r.value >= 99).length === 21 && ['UZB', 'RUS', 'BLR'].every((x) => byIso(x).value >= 99.5), '13 at 99.5%+, 21 at 99%+, incl. UZB RUS BLR');
 assertClaim((valueIn(WS, 2000)! - w0[1]) / 25 > 2 * (world - valueIn(WS, 2000)!) / (L - 2000), 'gains slower since 2000');
 
 const title = `Literacy Rate by Country: Latest UNESCO Figures for ${N} Countries | AtlasFigures`;

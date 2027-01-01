@@ -32,7 +32,7 @@ const uMax = s.unemploymentPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const netRank = rankBy('internetPct', net!.year).find((r) => r.iso3 === c.iso3)!.rank;
 const pcAboveBigs = ['BRA', 'MEX', 'ARG', 'COL', 'PER'].every((k) => perHead > valueIn(econData(k).series.gdpPerCapita, L)!);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 4 && B.gdpRank === 44 && B.pcRank === 62, 'record GDP and per person; fifth in LAC; 44th, 62nd');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && lPos === 4 && B.gdpRank === 45 && B.pcRank === 73, 'record GDP and per person; fifth in LAC; 45th, 73rd');
 assertClaim(B.e.incomeGroup === 'High income' && pcAboveBigs, 'high income; per head above the five bigger/near economies');
 assertClaim(iMax[0] === 1974 && iMax[1] > 500 && hi22Since === 1993 && i(2022) > 11.5 && infl.value < 4.3, 'inflation peak 1974; 2022 highest since 1993; now 4.2');
 assertClaim(g(2021) > 11 && g(2020) < -6 && best[0] === 1992 && s.gdpGrowthPct.filter(([, x]) => x > g(2021)).map(([y]) => y).join() === '1966,1992' && pct(g(1966)) === pct(best[1]), '2021 rebound 11.3; only 1966 and 1992 faster');

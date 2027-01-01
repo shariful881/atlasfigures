@@ -23,10 +23,10 @@ assertClaim(big[0].iso3 === 'NGA' && big[1].e0 - big[0].e0 > 7, 'lowest life exp
 assertClaim(countryIndex.countries.filter((c) => (c as any).region === 'Africa').sort((a, b) => b.population - a.population)[0].iso3 === 'NGA', 'largest population in Africa');
 assertClaim(fromTop(pop) === 6 && Number(age.value) < 19 && Number(tfr.value) > 4, 'sixth by population, median age under 19, more than four children per woman');
 assertClaim(Number(births.value) > 2 * Number(usBirths.value), 'more than twice as many births as the United States');
-assertClaim(fromTop(out) === 1 && fromBottom(edu) === 2, 'most children out of primary school, second-lowest education spending');
+assertClaim(fromTop(out) === 1 && fromBottom(edu) === 1, 'most children out of primary school, lowest education spending');
 assertClaim(Number(elec.value) < 65 && Number(cook.value) < 30, 'under two thirds with electricity, under 30% with clean cooking');
 assertClaim(fromTop(lfpF) === 3 && Number(lfpF.value) > 80, 'third-highest women\'s participation, over 80%');
-assertClaim(fromTop(infl) === 10 && fromTop(pm) === 4, 'tenth-highest inflation, fourth-worst PM2.5');
+assertClaim(fromTop(infl) === 11 && fromTop(pm) === 4, '11th-highest inflation, fourth-worst PM2.5');
 
 const title = `Nigeria by the Numbers ${Y}: Births, Schooling, Electricity | AtlasFigures`;
 const description = `Africa's giant, with ${people(Number(pop.value))} people projected by the UN for ${Y}, half of them under ${age.text}, ${people(Number(out.value))} children missing primary school and electricity for only ${elec.text} of people.`;
@@ -65,7 +65,7 @@ const headline = `Nigeria facts and figures ${Y}: a young population, schooling,
   </div>
   <div class="story-block prose">
     <h2>Does Nigeria have the most children out of school?</h2>
-    <p>Yes. UNESCO counted {people(Number(out.value))} Nigerian children of primary age not enrolled in {out.year}, the world's highest total. Government education spending came to a mere {edu.text} of GDP ({edu.year}); one country of {edu.of} reported less.</p>
+    <p>Yes. UNESCO counted {people(Number(out.value))} Nigerian children of primary age not enrolled in {out.year}, the world's highest total. Government education spending came to a mere {edu.text} of GDP ({edu.year}); no country of {edu.of} reported less.</p>
   </div>
   <div class="story-block prose">
     <h2>How many Nigerians have electricity?</h2>

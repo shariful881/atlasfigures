@@ -17,9 +17,9 @@ const accF = st('internet', 'accountF'), accM = st('internet', 'accountM'), out 
 const gdp = st('economy', 'gdp'), gdpPc = st('economy', 'gdpPc'), fx = st('economy', 'fx'), unemp = st('jobs', 'unemp'), growth = st('economy', 'growth');
 
 assertClaim(fromTop(pop) === 14 && fromTop(remit) === 4 && Number(remitPct.value) > 8, '14th by population, fourth for remittances, over 8% of GDP');
-assertClaim(fromTop(hitech) === 4 && Number(hitech.value) > 60, 'high-tech share of manufactured exports above 60%, fourth');
+assertClaim(fromTop(hitech) === 3 && Number(hitech.value) > 60, 'high-tech share of manufactured exports above 60%, third');
 assertClaim(Number(accF.value) - Number(accM.value) > 14, 'women more than 14 points ahead of men on accounts');
-assertClaim(fromTop(out) === 8 && Number(lit.value) > 98, 'eighth-most children out of school, literacy above 98%');
+assertClaim(fromTop(out) === 7 && Number(lit.value) > 98, 'seventh-most children out of school, literacy above 98%');
 assertClaim(fromBottom(migPct) === 3, 'third-lowest immigrant share');
 
 const title = `Philippines Facts ${Y}: Remittances, Electronics Exports, Banking | AtlasFigures`;

@@ -57,7 +57,7 @@ assertClaim(moved('IND').then === 13 && moved('IND').now === 6 && moved('CHN').t
 assertClaim(africa[0].iso3 === 'ZAF' && africa[1].iso3 === 'EGY' && africa[2].iso3 === 'NGA' && africa[3].iso3 === 'DZA', 'South Africa, Egypt, Nigeria, then Algeria lead Africa');
 assertClaim(['CUB', 'SYR', 'YEM'].every((x) => missing.some((m) => m.iso3 === x)), 'Cuba, Syria, Yemen not ranked');
 assertClaim(at(N - 1).iso3 === 'TUV', 'Tuvalu smallest');
-assertClaim(missing.some((m) => m.iso3 === 'ARE' && m.latestYear === L - 1), 'UAE has no figure yet for the latest year');
+assertClaim(missing.some((m) => m.iso3 === 'AFG' && m.latestYear === L - 1), 'Afghanistan has no figure yet for the latest year');
 
 const title = `GDP by Country ${L}: Largest Economies in the World | AtlasFigures`;
 const description = `The United States had the world's largest GDP in ${L} at ${usd(at(0).value)}, ahead of China at ${usd(at(1).value)}. All ${N} economies ranked with World Bank figures, plus who has climbed since 2000.`;
@@ -157,7 +157,7 @@ const schema = [
         csv={path('/data/gdp-by-country.csv')} csvName="gdp-by-country.csv"
         licence={{ name: 'CC BY 4.0 (World Bank data)', url: econMeta.licenceUrl }}
       />
-      <p class="note">Not ranked: {missing.length} economies without a World Bank GDP figure for {L} yet, among them {name('ARE')} (latest figure {L - 1}), {name('CUB')}, {name('SYR')} and {name('YEM')}. We rank only one year at a time rather than mixing in older figures.</p>
+      <p class="note">Not ranked: {missing.length} economies without a World Bank GDP figure for {L} yet, among them {name('AFG')} (latest figure {L - 1}), {name('CUB')}, {name('SYR')} and {name('YEM')}. We rank only one year at a time rather than mixing in older figures.</p>
     </section>
 
     <section class="panel" data-panel="story" aria-label="The story">

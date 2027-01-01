@@ -35,23 +35,24 @@ const falling = ranked.filter((r) => r.value < 0);
 const wYears = W.filter(([y]) => y >= 1990 && y <= L);
 const w2022 = valueIn(W, 2022)!;
 const worldPeak = wYears.filter(([y]) => y >= 2009).reduce((a, b) => (b[1] > a[1] ? b : a));
-const sasia = ['BGD', 'PAK', 'NPL', 'IND', 'LKA'].map((x) => byIso(x));
+const sasia = ranked.filter((r) => r.region === 'South Asia');
 
 assertClaim(econMeta.indicators.inflationPct.aggregation === 'Median', 'World Bank world inflation figure is a median');
-assertClaim(['IRN', 'TUR', 'BDI'].every((x, i) => ranked[i].iso3 === x), 'Iran, Turkey, Burundi highest');
+assertClaim(['VEN', 'IRN', 'TUR', 'BDI'].every((x, i) => ranked[i].iso3 === x) && ranked[0].value > 200, 'Venezuela above 200%, then Iran, Turkey, Burundi');
 assertClaim(ranked[N - 1].iso3 === 'LKA' && falling.length > 10, 'Sri Lanka lowest; more than ten economies with falling prices');
 assertClaim(missing.some((m) => m.iso3 === 'ARG' && m.latestYear === L - 1) && missing.some((m) => m.iso3 === 'USA' && m.latestYear === L - 1), 'Argentina and the United States have no figure for the ranking year');
 assertClaim(last('ARG').value > 200, 'Argentina above 200% in its latest year');
-assertClaim(ranked.slice(0, 3).every((r) => r.value > 30) && ranked[3].value < 30, 'exactly the top three above 30%');
+assertClaim(ranked.slice(0, 4).every((r) => r.value > 30) && ranked[4].value < 30, 'exactly the top four above 30%');
 assertClaim(rankBy('inflationPct', L - 1)[0].iso3 === 'ARG', 'Argentina had the steepest rise in the previous year');
 assertClaim(ranked[N - 2].iso3 === 'NER' && ranked[N - 3].iso3 === 'TCD', 'Niger and Chad next lowest');
 assertClaim(valueIn(econData('LKA').series.inflationPct, 2022)! > 40, 'Sri Lanka spike in 2022');
 assertClaim(worldPeak[0] === 2022 && valueIn(W, 2008)! > w2022, 'world median inflation in 2022 the highest since 2008');
 assertClaim(atOrBelow3.length > N * 0.45, 'nearly half at or below 3%');
-assertClaim(byIso('BGD').rank === 20 && sasia.map((r) => r.iso3).join() === 'BGD,PAK,NPL,IND,LKA' && sasia.every((r, i) => i === 0 || r.rank > sasia[i - 1].rank), 'South Asia order: Bangladesh, Pakistan, Nepal, India, Sri Lanka');
+assertClaim(byIso('BGD').rank === 21 && sasia.map((r) => r.iso3).join() === 'BGD,MDV,BTN,IND,LKA' && econData('PAK').region !== 'South Asia', 'South Asia order: Bangladesh, Maldives, Bhutan, India, Sri Lanka');
+assertClaim(econData('NPL').region === 'South Asia' && last('NPL').year === 2016, 'Nepal: latest World Bank figure 2016');
 
 const title = `Inflation Rate by Country ${L}: Highest and Lowest | AtlasFigures`;
-const description = `Iran had the highest consumer price inflation in ${L} at ${pct(ranked[0].value)}, ahead of Turkey and Burundi; Sri Lanka's prices fell ${pct(Math.abs(ranked[N - 1].value))}. Every economy with a ${L} World Bank figure is listed.`;
+const description = `Venezuela had the highest consumer price inflation in ${L} at ${pct(ranked[0].value)}, ahead of Iran and Turkey; Sri Lanka's prices fell ${pct(Math.abs(ranked[N - 1].value))}. Every economy with a ${L} World Bank figure is listed.`;
 
 const cards = [
   { label: 'Typical rate (median)', value: pct(median), year: L },
@@ -75,7 +76,7 @@ const mapRows = ranked.map((r) => ({ iso3: r.iso3, name: name(r.iso3), rank: r.r
 const regions = [...new Set(ranked.map((r) => r.region))].sort();
 
 const faq = [
-  { q: `Which country has the highest inflation in ${L}?`, a: `Iran, where the cost of living climbed ${pct(ranked[0].value)} over ${L}. Turkey (${pct(ranked[1].value)}) and Burundi (${pct(ranked[2].value)}) follow. Argentina is not in the ${L} list: its latest World Bank figure is ${pct(last('ARG').value)}, for ${last('ARG').year}.` },
+  { q: `Which country has the highest inflation in ${L}?`, a: `Venezuela, where the cost of living climbed ${pct(ranked[0].value)} over ${L}. Iran (${pct(ranked[1].value)}) and Turkey (${pct(ranked[2].value)}) follow. Argentina is not in the ${L} list: its latest World Bank figure is ${pct(last('ARG').value)}, for ${last('ARG').year}.` },
   { q: 'Which countries have deflation?', a: `${falling.length} economies recorded falling consumer prices in ${L}, led by Sri Lanka (${pct(ranked[N - 1].value)}), Niger (${pct(ranked[N - 2].value)}) and Chad (${pct(ranked[N - 3].value)}).` },
   { q: 'What is the average inflation rate in the world?', a: `The World Bank's world figure for ${L} is ${pct(median)}. It is a median: half of economies had higher inflation and half lower. In 2022 it reached ${pct(w2022)}.` },
   { q: 'Why is the United States missing from the inflation ranking?', a: `The World Bank had not yet published a ${L} consumer price figure for the United States when this page was built; its latest is ${pct(last('USA').value)} for ${last('USA').year}. We rank only economies with a figure for the same year.` },
@@ -114,7 +115,7 @@ const schema = [
 >
   <article class="country-main rank-page">
     <h1>Inflation rate by country, {L}</h1>
-    <p class="answer">Consumer prices rose fastest in <strong>Iran</strong>, by <strong>{pct(ranked[0].value)}</strong> in {L}, and fell most in Sri Lanka ({pct(ranked[N - 1].value)}). The typical economy saw prices go up {pct(median)}, the World Bank's world median.</p>
+    <p class="answer">Consumer prices rose fastest in <strong>Venezuela</strong>, by <strong>{pct(ranked[0].value)}</strong> in {L}, and fell most in Sri Lanka ({pct(ranked[N - 1].value)}). The typical economy saw prices go up {pct(median)}, the World Bank's world median.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
     <IndicatorCards label={`Inflation ranking, ${L}`} cards={cards} />
 
@@ -152,7 +153,7 @@ const schema = [
     <section class="panel" data-panel="story" aria-label="The story">
       <div class="story-block prose">
         <h2>Where are prices rising fastest?</h2>
-        <p>In Iran, Turkey and Burundi, each above 30% in {L}. In all, {doubleDigit.length} economies had double-digit inflation. Argentina, which had the world's steepest rise in 2024 at {pct(last('ARG').value)}, is missing only because its {L} figure is not in the World Bank database yet.</p>
+        <p>In Venezuela, Iran, Turkey and Burundi, each above 30% in {L}. In all, {doubleDigit.length} economies had double-digit inflation. Argentina, which had the world's steepest rise in 2024 at {pct(last('ARG').value)}, is missing only because its {L} figure is not in the World Bank database yet.</p>
       </div>
 
       <div class="story-block prose">
@@ -174,7 +175,7 @@ const schema = [
 
       <div class="story-block prose">
         <h2>How does inflation compare across South Asia?</h2>
-        <p><a href={path('/country/bangladesh/economy/')}>Bangladesh</a> had the region's highest rate at {pct(byIso('BGD').value)}, {ord(byIso('BGD').rank)} in the world, followed by Pakistan ({pct(byIso('PAK').value)}), Nepal ({pct(byIso('NPL').value)}) and India ({pct(byIso('IND').value)}), while Sri Lanka's prices fell.</p>
+        <p><a href={path('/country/bangladesh/economy/')}>Bangladesh</a> had the region's highest rate at {pct(byIso('BGD').value)}, {ord(byIso('BGD').rank)} in the world, followed by the Maldives ({pct(byIso('MDV').value)}), Bhutan ({pct(byIso('BTN').value)}) and India ({pct(byIso('IND').value)}), while Sri Lanka's prices fell. Nepal's latest World Bank figure is for {last('NPL').year}.</p>
       </div>
     </section>
 

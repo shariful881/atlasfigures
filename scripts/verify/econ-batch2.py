@@ -77,7 +77,7 @@ ahead = [y for y in G[c] if y in G['JPN'] and G[c][y] > G['JPN'][y]]
 expect(t, s, {'Japan GDP': usd(G['JPN'][L]), 'g2023': sp(GR[c][2023]), 'g2024': sp(GR[c][2024]), 'g2009': sp(GR[c][2009]), 'g2020': sp(GR[c][2020]),
               'unemp 2022': p1(UN[c][2022]), 'unemp 2010': p1(UN[c][2010]), 'infl 2022': p1(INF[c][2022]), 'infl 2023': p1(INF[c][2023]), 'pc rank': ordn(rank(PC, c))})
 claim(s, 'third; ahead of Japan 2023-25, before that 1971', rank(G, c) == 3 and [y for y in ahead if y > 1971] == [2023, 2024, 2025] and 1971 in ahead)
-claim(s, 'first back-to-back fall since 2002-03', all(not (GR[c][y] < 0 and GR[c].get(y + 1, 1) < 0) for y in GR[c] if 2003 < y < 2023) and GR[c][2002] < 0 and GR[c][2003] < 0)
+claim(s, '2023 fall, 2024 exactly flat, 2025 under 0.5%', GR[c][2023] < 0 and GR[c][2024] == 0 and 0 < GR[c][L] < 0.5)
 claim(s, 'weakest G7 growth', all(GR[k][L] > GR[c][L] for k in g7 if k != c))
 claim(s, '2022 inflation highest since 1974', highest_since(INF, c, 2022) == 1974)
 claim(s, 'second-lowest G7 unemployment after Japan', [k for k in g7 if UN[k][L] < UN[c][L]] == ['JPN'])
@@ -101,7 +101,7 @@ expect(t, s, {'pc 1960': whole(PC[c][1960]), 'pc 1990': whole(PC[c][1990]), 'fir
 claim(s, 'more than 200-fold', PC[c][L] / PC[c][1960] > 200)
 claim(s, 'falls only 1980, 1998, 2020', neg(c) == [1980, 1998, 2020] and min(GR[c]) == 1961)
 claim(s, 'slowest since 2020', all(GR[c][y] > GR[c][L] for y in range(2021, L)) and GR[c][2020] < GR[c][L])
-claim(s, 'internet above 97%', last(NET, c)[1] > 97)
+claim(s, 'internet above 95% (more than nineteen in twenty)', last(NET, c)[1] > 95)
 claim(s, 'internet rank', f"{ordn(rank(NET, c, last(NET, c)[0]))} among" in t)
 
 # ---------- France ----------
@@ -122,7 +122,7 @@ s, c = 'australia', 'AUS'; t = common(s, c, None)
 pk = max(PC[c], key=PC[c].get)
 expect(t, s, {'pc rank': ordn(rank(PC, c)), 'g2020': p1(abs(GR[c][2020])), 'g1983': sp(GR[c][1983]), 'g1991': sp(GR[c][1991]), 'g2022': p1(GR[c][2022]), 'peak': whole(PC[c][pk]),
               'unemp 2023': p1(UN[c][2023]), 'unemp 1991': p1(UN[c][1991]), 'infl 2022': p1(INF[c][2022]), 'infl 2023': p1(INF[c][2023]), 'infl 2024': p1(INF[c][2024])})
-claim(s, '15th by GDP, 12th per person', rank(G, c) == 15 and rank(PC, c) == 12)
+claim(s, '15th by GDP, 16th per person', rank(G, c) == 15 and rank(PC, c) == 16)
 claim(s, 'falls only 1983, 1991, 2020', neg(c) == [1983, 1991, 2020] and min(GR[c]) == 1961)
 claim(s, 'pc peak 2013, still below', pk == 2013 and PC[c][L] < PC[c][pk])
 claim(s, '2023 unemployment lowest since 1991', min(UN[c], key=UN[c].get) == 2023 and min(UN[c]) == 1991 and UN[c][L] > UN[c][2023])

@@ -23,13 +23,13 @@ assertClaim(fromTop(gini) === 3 && fromTop(povNat) === 5 && fromTop(pov) === 5 &
 assertClaim(fromTop(hydro) === 11 && Number(elec.value) > 50 && Number(elec.value) < 55, 'hydro 11th; electricity access just over half');
 assertClaim(fromTop(prot) === 11 && Number(prot.value) > 40 && fromTop(forest) === 18, 'protected land 11th, over 40%; forest area 18th');
 assertClaim(fromTop(debt) === 10 && Number(debt.value) > 100, 'external debt above GNI, tenth');
-assertClaim(fromBottom(net) === 9 && fromTop(infl) === 16 && fromTop(agriJobs) === 18 && faster === 13, 'internet ninth lowest; inflation 16th; farm jobs 18th; 13 faster-growing places');
+assertClaim(fromBottom(net) === 17 && fromTop(infl) === 17 && fromTop(agriJobs) === 18 && faster === 13, 'internet 17th lowest; inflation 17th; farm jobs 18th; 13 faster-growing places');
 
 const title = `Zambia in Figures ${Y}: Inequality, Hydro Dams, Wild Land, Debt | AtlasFigures`;
 const description = `Zambia's Gini index of ${gini.text} (${gini.year}) is the world's third highest. Hydropower provides ${hydro.text} of its electricity, and ${prot.text} of the land is protected.`;
 
 const faq = [
-  { q: 'Are many Zambians online?', a: `Not yet: ${net.text} of Zambians were online in ${net.year}; only eight of the ${net.of} places with data had a lower share.` },
+  { q: 'Are many Zambians online?', a: `Not yet: ${net.text} of Zambians were online in ${net.year}; only sixteen of the ${net.of} places with data had a lower share.` },
   { q: 'Did Zambian inflation run high in recent data?', a: `Yes. Inflation hit ${infl.text} in ${infl.year}, ${ordinal(fromTop(infl))} sharpest of ${infl.of}.` },
   { q: 'Is Zambia still a nation of farmers?', a: `Mostly. The ILO's modelled figure has ${agriJobs.text} of Zambian jobs in agriculture for ${agriJobs.year}, ${ordinal(fromTop(agriJobs))} highest of ${agriJobs.of}.` },
   { q: 'Is Zambia\'s population growing quickly?', a: `Yes, by ${grow.text} in ${Y} on UN projections; only ${faster} places out of ${countryIndex.countries.length} grow faster.` },

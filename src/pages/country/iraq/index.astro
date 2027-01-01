@@ -21,8 +21,8 @@ const fossil = st('energy', 'fossilShare'), pm = st('environment', 'pm25'), fdi 
 
 const gap = Number(dzPop.value) - Number(pop.value);
 assertClaim(gap > 0 && gap < 25000 && Number(grow.value) > Number(dzGrow.value), 'Algeria ahead of Iraq by under 25,000 people; Iraq grows faster');
-assertClaim(Number(growth.value) < 0 && fromBottom(growth) === 6 && fromTop(indGdp) === 9, 'GDP fell, sixth-weakest growth; industry share of GDP ninth');
-assertClaim(tax.year === 2019 && fromBottom(tax) === 2 && Number(tax.value) < 1.5 && fromTop(rev) === 19, 'tax revenue under 1.5% of GDP (2019), second lowest; total revenue 19th');
+assertClaim(Number(growth.value) < 0 && fromBottom(growth) === 3 && fromTop(indGdp) === 6, 'GDP fell, third-weakest growth; industry share of GDP sixth');
+assertClaim(tax.year === 2019 && fromBottom(tax) === 2 && Number(tax.value) < 1.5 && fromTop(rev) === 11, 'tax revenue under 1.5% of GDP (2019), second lowest; total revenue 11th');
 assertClaim(fromTop(unemp) === 15 && fromBottom(lfpF) === 3 && Number(lfpF.value) < 11, 'unemployment 15th; women participation third lowest, under 11%');
 assertClaim(fromTop(fossil) === 7 && fromTop(pm) === 13 && Number(fdi.value) < 0 && fromBottom(fdi) === 5 && fromTop(water) === 17 && Number(water.value) > 100, 'fossil 7th, PM2.5 13th, net FDI negative 5th lowest, withdrawals 17th over 100%');
 assertClaim(Number(births.value) > 5.5 * Number(deaths.value), 'births over 5.5 times deaths');
@@ -64,7 +64,7 @@ const headline = `Iraq in figures ${Y}: a population level with Algeria's, a shr
   </div>
   <div class="story-block prose">
     <h2>Is Iraq's GDP falling?</h2>
-    <p>It fell in {growth.year}, by {growth.text.replace('-', '')}; only five economies of {growth.of} did worse. Output stood at {gdp.text}. Industry accounts for {indGdp.text} of value added, {ordinal(fromTop(indGdp))} highest share; <a href={path('/country/iraq/economy/')}>our Iraqi economy page</a> follows the dinar and prices.</p>
+    <p>It fell in {growth.year}, by {growth.text.replace('-', '')}; only two economies of {growth.of} did worse. Output stood at {gdp.text}. Industry accounts for {indGdp.text} of value added, {ordinal(fromTop(indGdp))} highest share; <a href={path('/country/iraq/economy/')}>our Iraqi economy page</a> follows the dinar and prices.</p>
   </div>
   <div class="story-block prose">
     <h2>Does Iraq's government rely on taxes?</h2>

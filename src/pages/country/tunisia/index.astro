@@ -25,15 +25,15 @@ const debt = st('economy', 'extDebtPct'), sav = st('economy', 'savings'), forest
 assertClaim(fromTop(unemp) === 16 && fromTop(youth) === 9 && aboveSince(s.unemploymentPct, 14) === 2011 && Number(youth.value) > 38, 'unemployment 16th, above 14% since 2011; youth 9th, above 38%');
 assertClaim(fromBottom(lfpF) === 19 && Number(lfpF.value) > 25 && Number(lfpF.value) < 27 && Number(accM.value) > 49 && Number(accF.value) < 27 && accF.year === accM.year, 'women in labour force 19th lowest, about a quarter; accounts: women under 27%, men above 49%');
 assertClaim(fromTop(fossil) === 6 && fromBottom(ren) === 7 && fossil.year === 2025 && Number(ws.value) / Number(ren.value) > 0.98, 'fossil 6th; renewables 7th lowest; nearly all renewables are wind and solar');
-assertClaim(fromTop(edu) === 16 && fromTop(water) === 19 && Number(water.value) > 90, 'education spending 16th; freshwater withdrawals 19th, above 90%');
-assertClaim(fromTop(debt) === 21 && fromBottom(sav) === 11 && fromTop(indJobs) === 8 && Number(forest.value) < 5, 'external debt 21st; savings 11th lowest; industry jobs 8th; forest under 5%');
+assertClaim(fromTop(edu) === 29 && fromTop(water) === 19 && Number(water.value) > 90, 'education spending 29th; freshwater withdrawals 19th, above 90%');
+assertClaim(fromTop(debt) === 21 && fromBottom(sav) === 12 && fromTop(indJobs) === 8 && Number(forest.value) < 5, 'external debt 21st; savings 12th lowest; industry jobs 8th; forest under 5%');
 
 const title = `Tunisia in Figures ${Y}: Jobless Youth, Fossil Grid, Water Stress | AtlasFigures`;
 const description = `Tunisian unemployment, ${unemp.text} in ${unemp.year}, has stayed over 14% each year from 2011 on. Fossil-fuelled plants make ${fossil.text} of the country's power.`;
 
 const faq = [
   { q: 'How much external debt does Tunisia carry?', a: `Tunisia's foreign obligations matched ${debt.text} of its national income in ${debt.year}, 21st heaviest of ${debt.of} indebted countries in World Bank data.` },
-  { q: 'Do Tunisians save much?', a: `Very little at the national level: gross domestic savings amounted to a mere ${sav.text} of Tunisian GDP (${sav.year}), eleventh lowest of ${sav.of}.` },
+  { q: 'Do Tunisians save much?', a: `Very little at the national level: gross domestic savings amounted to a mere ${sav.text} of Tunisian GDP (${sav.year}), twelfth lowest of ${sav.of}.` },
   { q: 'How common are factory and building jobs in Tunisia?', a: `Industry employs ${indJobs.text} of Tunisian workers (${indJobs.year}, ILO model); only seven of ${indJobs.of} countries have a bigger industrial workforce share.` },
   { q: 'Is Tunisia a forested country?', a: `No: woodland makes up only ${forest.text} of Tunisian territory as of ${forest.year}.` },
 ];

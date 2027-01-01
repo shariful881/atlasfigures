@@ -32,7 +32,7 @@ const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const slump = [1987, 1988, 1989, 1990, 1991, 1992, 1993].every((y) => g(y) < 0) && g(1986) > 0 && g(1994) > 0;
 const gdpX = (gdp / v('gdp', 2000)!).toFixed(1);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 11 && B.gdpRank === 91, 'record GDP and per head; 12th in SSA; 91st');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && sPos === 11 && B.gdpRank === 92, 'record GDP and per head; 12th in SSA; 92nd');
 assertClaim(band && growth > 3.1, 'growth between 3.2% and 3.7% every year since 2021');
 assertClaim(lowInflSince === 2021 && hi23Since === 1995 && i(2023) > 7.3, 'inflation lowest since 2021; 2023 highest since 1995');
 assertClaim(iMax[0] === 1994 && iMax[1] > 35, 'inflation peak 1994');

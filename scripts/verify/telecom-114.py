@@ -54,7 +54,7 @@ W = NETA['WLD']
 expect(s, t, {'world': p1(W[L]), 'w2005': p1(W[2005]), 'DNK': p1(NET['DNK'][L]), 'BDI': p1(NET['BDI'][L]), 'UGA': p1(NET['UGA'][L]), 'HIC': p1(NETA['HIC'][L]), 'LIC': p1(NETA['LIC'][L]), 'SSF': p1(NETA['SSF'][L]), 'SAS': p1(NETA['SAS'][L]),
               'BGD': p1(NET['BGD'][L]), 'IND': p1(NET['IND'][L]), 'PAK': p1(NET['PAK'][L]), 'USA': p1(NET['USA'][L]), 'CHN': p1(NET['CHN'][L]), 'BGD rank': f'{ordn(rk.index("BGD") + 1)} of {len(rk)}'})
 claim('100%: ARE BHR SAU; DNK 4th', [x for x in rk if NET[x][L] >= 99.95] == ['ARE', 'BHR', 'SAU'] and rk[3] == 'DNK')
-claim('BDI, UGA bottom, only two under 10; 11 under 20', rk[-2:] == ['UGA', 'BDI'] and sum(NET[x][L] < 10 for x in rk) == 2 and sum(NET[x][L] < 20 for x in rk) == 11)
+claim('BDI, UGA bottom, only two under 10; 10 under 20', rk[-2:] == ['UGA', 'BDI'] and sum(NET[x][L] < 10 for x in rk) == 2 and sum(NET[x][L] < 20 for x in rk) == 10)
 claim('world passed half 2019', min(y for y, v in W.items() if v >= 50) == 2019)
 claim('first above half: BGD 2024, IND 2022, PAK 2024', [min(y for y, v in NET[x].items() if v > 50) for x in ('BGD', 'IND', 'PAK')] == [2024, 2022, 2024])
 claim('over 90 count shown', f'{sum(NET[x][L] >= 90 for x in rk)} economies reached 90%' in t)

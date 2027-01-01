@@ -1,13 +1,13 @@
 {
   "slug": "gdp-by-country",
   "published": "2026-11-25",
-  "updated": "2026-11-25",
+  "updated": "2027-01-01",
   "verification": {
-    "checkedOn": "2026-11-25",
+    "checkedOn": "2027-01-01",
     "checkedBy": "AtlasFigures Editorial (Claude, for the owner)",
     "method": "scripts/verify/rankings-gdp.py reads the original World Bank zips (data/raw/wdi/) and UN WPP 2024 file, not the site's generated data; then the text was read by hand",
     "what": "every ranking row (186 economies, order and GDP), the CSV, every figure in the answer, cards, story, chart, FAQ, title, description and JSON-LD; claims: top six order, China/US peak in 2021, rank changes since 2000, Africa order, smallest economy, economies not ranked",
-    "against": "World Bank WDI bulk files (update 11 November 2026, CC BY 4.0); UN WPP 2024",
+    "against": "World Bank WDI bulk files (update 16 December 2026, CC BY 4.0); UN WPP 2024",
     "result": "All automated comparisons matched (793 across both pages); wording that could not be sourced was removed"
   },
   "changelog": [
@@ -20,6 +20,11 @@
       "date": "2026-11-25",
       "type": "update",
       "note": "Added a world map of the ranking (Natural Earth outlines, same World Bank figures as the table) and country flags in the table."
+    },
+    {
+      "date": "2027-01-01",
+      "type": "data update",
+      "note": "World Bank WDI update of 16 December 2026 (monthly data update): ranking figures revised; sentences that no longer held were rewritten. Re-verified against the original World Bank files with this page's scripts/verify script and npm run check."
     }
   ]
 }

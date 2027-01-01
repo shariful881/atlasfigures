@@ -25,7 +25,7 @@ const natural = Number(deaths.value) - Number(births.value);
 assertClaim(natural > Number(net.value) && Number(net.value) > 0 && Number(grow.value) < 0 && fromTop(mig) === 6, 'natural decrease larger than net immigration, so shrinking; migrant stock sixth');
 assertClaim(fromTop(ws) === 9 && Number(ws.value) > 40, 'wind and solar over 40% of power, ninth');
 assertClaim(fromTop(gdp) === 12 && fromTop(tour) === 8 && tour.year === 2020 && fromTop(ports) === 10, 'GDP 12th; tourists 8th (2020); container ports tenth');
-assertClaim(fromTop(parl) === 18 && fromBottom(mat) === 8 && fromTop(air) === 11 && fromTop(ter) === 13, 'women MPs 18th; maternal eighth lowest; air passengers 11th; tertiary 13th');
+assertClaim(fromTop(parl) === 18 && fromBottom(mat) === 8 && fromTop(air) === 11 && fromTop(ter) === 16, 'women MPs 18th; maternal eighth lowest; air passengers 11th; tertiary 16th');
 
 const title = `Spain in Figures ${Y}: Ageing, Immigration, Wind and Solar, Tourism | AtlasFigures`;
 const description = `Among nations of 30 million or more, only Japan and Italy are older than Spain (median ${age.text}). Deaths outnumber births in ${Y}; wind and solar give ${ws.text} of its electricity.`;

@@ -19,10 +19,10 @@ const lfpF = st('jobs', 'lfpF'), ind = st('jobs', 'empInd'), forestA = st('envir
 
 const big = countryIndex.countries.filter((c) => c.population > 30e6).map((c) => ({ iso3: c.iso3, g: Number(stat(profile(c.iso3), 'population', 'growth').value) })).sort((a, b) => b.g - a.g);
 assertClaim(big.slice(0, 3).map((x) => x.iso3).join() === 'COD,SDN,AGO' && Number(age.value) < 17, 'third-fastest growth above 30 million after DR Congo and Sudan; median under 17');
-assertClaim(fromBottom(comp) === 5 && Number(comp.value) < 50 && fromTop(out) === 5 && Number(out.value) > 2e6, 'primary completion fifth lowest, under half; out of school fifth, over 2 million');
-assertClaim(fromTop(gini) === 7 && fromTop(infl) === 11 && fromBottom(impPct) === 3, 'Gini seventh; inflation 11th; imports third-lowest share of GDP');
+assertClaim(fromBottom(comp) === 7 && Number(comp.value) < 50 && fromTop(out) === 7, 'primary completion seventh lowest, under half; out of school seventh');
+assertClaim(fromTop(gini) === 7 && fromTop(infl) === 12 && fromBottom(impPct) === 3, 'Gini seventh; inflation 12th; imports third-lowest share of GDP');
 assertClaim(fromTop(lfpF) === 15 && Number(lfpF.value) > 70 && fromBottom(ind) === 7, "women's participation 15th, over 70%; industry jobs seventh lowest");
-assertClaim(fromTop(forestA) === 12 && fromBottom(hGdp) === 8 && fromTop(ptr) === 9, 'forest area 12th; health spending share eighth lowest; pupils per teacher ninth');
+assertClaim(fromTop(forestA) === 12 && fromBottom(hGdp) === 8 && fromTop(ptr) === 7, 'forest area 12th; health spending share eighth lowest; pupils per teacher seventh');
 
 assertClaim(Number(urban.value) > 68 && Number(urban.value) < 74, 'roughly seven in ten urban');
 const title = `Angola in Figures ${Y}: Population Boom, Unfinished School, Gini, Women's Work | AtlasFigures`;

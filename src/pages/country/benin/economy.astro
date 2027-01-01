@@ -33,14 +33,14 @@ const uList = rankBy('unemploymentPct', L); const uLow = uList.length - uList.fi
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 const avg = s.gdpGrowthPct.filter(([y]) => y >= 2000).reduce((a, [, x], _, arr) => a + x / arr.length, 0);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 122, 'record GDP; 122nd');
-assertClaim(hiSince === 1990 && gRank === 9 && ssaPos === 4 && ssaG.slice(0, 3).map((r) => r.iso3).join() === 'ETH,RWA,ZWE', 'fastest since 1990; 9th; 4th SSA after ETH RWA ZWE');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 119, 'record GDP; 119th');
+assertClaim(hiSince === 1990 && gRank === 10 && ssaPos === 4 && ssaG.slice(0, 3).map((r) => r.iso3).join() === 'ETH,RWA,ZWE', 'fastest since 1990; 10th; 4th SSA after ETH RWA ZWE');
 assertClaim(lastFall === 1989 && run, 'no fall since 1989; >6% 2021-25');
 assertClaim(uLow === 13 && unemp! < 1.7 && infl.value < 1.2 && iMax[0] === 1994 && iMax[1] > 38, 'unemployment 13th lowest; inflation 1.1%; peak 1994');
 assertClaim(rem!.year === 2023 && Math.round(avg) === 5, 'remittances end 2023; avg ~5%');
 
 const title = `Benin Economy ${L}: ${pct(growth)} Growth, Fastest Since 1990 | AtlasFigures`;
-const description = `Benin grew ${pct(growth)} in ${L} — its best since 1990 and ninth worldwide — as GDP reached ${usd(gdp)} with inflation of just ${pct(infl.value)}.`;
+const description = `Benin grew ${pct(growth)} in ${L} — its best since 1990 and tenth worldwide — as GDP reached ${usd(gdp)} with inflation of just ${pct(infl.value)}.`;
 
 const faq = [
   { q: 'Why is Benin in the news for growth?', a: `Its ${pct(growth)} rate for ${L} beat every Beninese year since 1990 and ranked ${ord(gRank)} on Earth — fourth in sub-Saharan Africa, behind Ethiopia, Rwanda and Zimbabwe.` },
@@ -82,7 +82,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Has Benin's growth reached a new high?</h2>
-          <p>A 35-year high. Output climbed {pct(growth)} in {L}, up from {pct(g(L - 1))} in {L - 1} — Benin's strongest showing since 1990. Only eight economies grew faster in {L}; in sub-Saharan Africa just Ethiopia, Rwanda and Zimbabwe did.</p>
+          <p>A 35-year high. Output climbed {pct(growth)} in {L}, up from {pct(g(L - 1))} in {L - 1} — Benin's strongest showing since 1990. Only nine economies grew faster in {L}; in sub-Saharan Africa just Ethiopia, Rwanda and Zimbabwe did.</p>
         </div>
         <LineChart
           title={`How much Benin's real GDP grew, ${s.gdpGrowthPct[0][0]}–${L}`}
@@ -93,7 +93,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>How long has Benin's economy kept growing?</h2>
-          <p>Since 1990 without a break — 1989 was the last year GDP fell. The run has quickened lately: every year from 2021 to {L} topped 6%, and and growth has averaged {pct(avg)} a year over 2000–{L}. Total output is now a record {usd(gdp)} — {usdWhole(perHead)} per Beninese.</p>
+          <p>Since 1990 without a break — 1989 was the last year GDP fell. The run has quickened lately: every year from 2021 to {L} topped 6%, and growth has averaged {pct(avg)} a year over 2000–{L}. Total output is now a record {usd(gdp)} — {usdWhole(perHead)} per Beninese.</p>
         </div>
         <div class="story-block prose">
           <h2>What do prices and jobs look like in Benin?</h2>

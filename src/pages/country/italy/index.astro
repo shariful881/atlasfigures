@@ -23,9 +23,9 @@ assertClaim(e0[0].iso3 === 'JPN' && e0[1].iso3 === 'KOR' && e0[2].iso3 === 'ITA'
 assertClaim(Number(deaths.value) - Number(births.value) > 3 * Number(st('population', 'netMigrants').value), 'natural decrease more than three times net migration');
 const ratio = Number(deaths.value) / Number(births.value);
 assertClaim(ratio > 1.7 && ratio < 1.8 && Number(grow.value) < 0 && Number(tfr.value) < 1.25, 'deaths about 1.75 times births; shrinking; fertility under 1.25');
-assertClaim(fromTop(gdp) === 9 && fromBottom(growth) === 24 && Number(growth.value) < 1 && fromTop(res) === 10, 'ninth GDP, 24th-weakest growth under 1%, tenth reserves');
+assertClaim(fromTop(gdp) === 9 && fromBottom(growth) === 23 && Number(growth.value) < 1 && fromTop(res) === 10, 'ninth GDP, 23rd-weakest growth under 1%, tenth reserves');
 assertClaim(fromTop(tour) === 6 && tour.year === 2020 && fromTop(tourInc) === 7, 'sixth for tourist arrivals and seventh for receipts (2020)');
-assertClaim(fromTop(arts) === 8 && fromBottom(hom) === 15 && fromTop(expense) === 8, 'eighth for scientific articles; 15th-lowest homicide; 8th spending share');
+assertClaim(fromTop(arts) === 8 && fromBottom(hom) === 15 && fromTop(expense) === 9, 'eighth for scientific articles; 15th-lowest homicide; 9th spending share');
 
 const title = `Italy in Figures ${Y}: Ageing, Shrinking Population, Economy, Tourism | AtlasFigures`;
 const description = `Italy is the second-oldest large country after Japan, with roughly seven deaths for every four births in ${Y}. Its economy, worth ${gdp.text}, ranks ninth; ${people(Number(pop.value))} people (UN).`;
@@ -34,7 +34,7 @@ const faq = [
   { q: 'How many scientific papers do Italian researchers publish?', a: `Plenty: ${arts.text} peer-reviewed papers in ${arts.year}, a tally (NSF data, via WDI) beaten by only ${fromTop(arts) - 1} nations.` },
   { q: 'Is Italy a safe country by homicide rate?', a: `On that yardstick, very: UNODC recorded ${hom.text} murders for each 100,000 Italians in ${hom.year}, and only ${fromBottom(hom) - 1} countries report fewer.` },
   { q: 'How big are Italy’s foreign reserves?', a: `Gold included, the central bank held ${res.text} at the close of ${res.year}, number ${fromTop(res)} worldwide.` },
-  { q: 'What share of Italian GDP does the government spend?', a: `Almost half. The Italian state's ${expense.year} outlays were equivalent to ${expense.text} of the economy, eighth-largest ratio among the ${expense.of} governments compared.` },
+  { q: 'What share of Italian GDP does the government spend?', a: `Almost half. The Italian state's ${expense.year} outlays were equivalent to ${expense.text} of the economy, ${ordinal(fromTop(expense))}-largest ratio among the ${expense.of} governments compared.` },
 ];
 const headline = `Italy in figures ${Y}: an ageing and shrinking population, a slow economy and mass tourism`;
 ---

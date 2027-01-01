@@ -31,7 +31,7 @@ const ssa = rankBy('gdp', L).filter((r) => r.region === 'Sub-Saharan Africa'); c
 const forest = latest(s.forestPct)!;
 const deflYears = s.inflationPct.filter(([y, x]) => y >= 2010 && x < 0).map(([y]) => y);
 
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && ssaPos === 15 && B.gdpRank === 113, 'record GDP; 15th SSA; 113th');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && ssaPos === 17 && B.gdpRank === 117, 'record GDP; 17th SSA; 117th');
 assertClaim(hiSince === 2016 && g(2020) < 0 && up, 'fastest since 2016; 2020 fall; faster each year since 2021');
 assertClaim(gMax[0] === 2001 && gMax[1] > 15.8, 'record 2001');
 assertClaim(litMe.year === 2024 && litLow <= 3 && Math.round(litMe.value * 10) === 356, 'literacy 35.6% (2024), among 3 lowest');
@@ -92,7 +92,7 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>How large has Mali's economy become?</h2>
-          <p>A record {usd(gdp)} for {L} — fifteenth among sub-Saharan economies, {ord(B.gdpRank!)} worldwide — equivalent to {usdWhole(perHead)} per Malian, {intDollars(ppp!)} in PPP terms. Remittances totalled {usd(rem!.value)} in {rem!.year}, the last year with data.</p>
+          <p>A record {usd(gdp)} for {L} — seventeenth among sub-Saharan economies, {ord(B.gdpRank!)} worldwide — equivalent to {usdWhole(perHead)} per Malian, {intDollars(ppp!)} in PPP terms. Remittances totalled {usd(rem!.value)} in {rem!.year}, the last year with data.</p>
         </div>
         <div class="story-block prose">
           <h2>How many Malians can read and write?</h2>

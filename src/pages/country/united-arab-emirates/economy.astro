@@ -22,31 +22,30 @@ const { s, L, v, gdp, perHead, growth, ppp, infl, unemp, rem, remPct, net, share
 const g = (y: number) => v('gdpGrowthPct', y)!;
 const i = (y: number) => v('inflationPct', y)!;
 const u = (y: number) => v('unemploymentPct', y)!;
-// The World Bank has no GDP figure for the UAE for the latest ranking year yet; this page uses its latest year.
+// The UAE's latest World Bank GDP year is checked against the ranking year below.
 const RY = rankingYear('gdp');
-const pcPeak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
+const pcPeak = s.gdpPerCapita.filter(([y]) => y < L).reduce((a, b) => (b[1] > a[1] ? b : a));
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const infLow = Math.max(...s.inflationPct.filter(([y, x]) => y < infl.year && x < infl.value).map(([y]) => y));
 
-assertClaim(L === RY - 1 && valueIn(s.gdp, RY) == null, 'latest GDP is one year behind the ranking year');
+assertClaim(L === RY && valueIn(s.gdp, RY) != null, 'latest GDP is for the ranking year');
 assertClaim(B.gdpRank === 27 && B.pcRank === 27, '27th by GDP and per person in its latest year');
-assertClaim(s.gdp.every(([y, x]) => y === L || x < gdp) && pcPeak[0] === 2013 && perHead < pcPeak[1], 'record dollar GDP; per person below the 2013 peak');
-assertClaim(growth > 3.5 && g(L - 1) > growth && worst[0] === 1986 && g(2020) < -8, 'growth about 4%, 1986 the worst year, 2020 above 8% down');
+assertClaim(s.gdp.every(([y, x]) => y === L || x < gdp) && pcPeak[0] === 2013 && perHead > pcPeak[1] && perHead < 1.01 * pcPeak[1], 'record dollar GDP; per person just past the 2013 peak');
+assertClaim(growth > 3.5 && g(L - 1) > growth && worst[0] === 1986 && g(2020) < -8, 'growth above 3.5% but below the year before, 1986 the worst year, 2020 above 8% down');
 assertClaim(infl.year === RY && infl.value < 1.5 && infLow === 2021 && unemp! < 2.5 && net!.value === 100 && !rem, 'inflation lowest since 2021; low unemployment; internet 100%; no remittance data');
 
 const title = `UAE Economy ${L}: Record GDP, Latest World Bank Figures | AtlasFigures`;
-const description = `The UAE's latest World Bank GDP figure, ${usd(gdp)} for ${L}, is a record. Real growth was ${pct(growth)}; GDP per person (${usdWhole(perHead)}) is still under its 2013 high.`;
+const description = `The UAE's latest World Bank GDP figure, ${usd(gdp)} for ${L}, is a record. Real growth was ${pct(growth)}; GDP per person (${usdWhole(perHead)}) has now topped its 2013 high.`;
 
 const faq = [
-  { q: 'What is the GDP of the UAE?', a: `${usd(gdp)} in ${L}, the most recent year the World Bank has published, ranking ${ord(B.gdpRank!)} among economies with a ${L} figure. There is no ${RY} value yet.` },
-  { q: 'Why is the UAE missing from the ' + RY + ' GDP ranking?', a: `Our rankings use only figures for one year, ${RY}, and the World Bank has not yet published the UAE's ${RY} GDP.` },
-  { q: 'Is the UAE richer per person than in the past?', a: `Not in dollars: each resident's share of output, ${usdWhole(perHead)} in ${L}, is lower than the ${usdWhole(pcPeak[1])} of 2013 (PPP: ${intDollars(ppp!)}).` },
-  { q: 'How much did the UAE economy shrink in 2020?', a: `By ${pct(Math.abs(g(2020)))}. Growth of ${pct(g(2021))}, ${pct(g(2022))}, ${pct(g(2023))} and ${pct(growth)} followed.` },
+  { q: 'What is the GDP of the UAE?', a: `${usd(gdp)} in ${L}, the most recent year the World Bank has published, ranking ${ord(B.gdpRank!)} in the world.` },
+  { q: 'Is the UAE richer per person than in the past?', a: `In dollars, narrowly: each resident's share of output, ${usdWhole(perHead)} in ${L}, is just above the ${usdWhole(pcPeak[1])} of 2013, the previous high (PPP: ${intDollars(ppp!)}).` },
+  { q: 'How much did the UAE economy shrink in 2020?', a: `By ${pct(Math.abs(g(2020)))}. Growth of ${pct(g(2021))}, ${pct(g(2022))}, ${pct(g(2023))}, ${pct(g(2024))} and ${pct(growth)} followed.` },
   { q: 'What is inflation in the UAE?', a: `Low: ${pct(infl.value)} in ${infl.year}, the gentlest rate since 2021.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `The UAE economy: ${usd(gdp)} in ${L}, a record, with income per head below its 2013 peak`,
+  headline: `The UAE economy: ${usd(gdp)} in ${L}, a record, with income per head just past its 2013 peak`,
 });
 ---
 <Base
@@ -57,7 +56,7 @@ const schema = econSchema({
   <div class="country">
     <article class="country-main">
       <header class="country-head">
-        <h1>The UAE economy: record output, income below its peak</h1>
+        <h1>The UAE economy: record output, income back above its peak</h1>
         <p class="answer">
           For {L}, the latest year the World Bank has published, Emirati GDP reached a record <strong>{usd(gdp)}</strong>. Growth was <strong>{pct(growth)}</strong>, and inflation in {infl.year} was {pct(infl.value)}.
         </p>
@@ -73,11 +72,11 @@ const schema = econSchema({
       </div>
 
       <section class="panel" data-panel="story" aria-label="The story">
-        <p class="answer lead">The Emirates' total output keeps setting records in dollars, while output per resident has yet to regain its 2013 level.</p>
+        <p class="answer lead">The Emirates' total output keeps setting records in dollars, and in {L} output per resident finally edged past its 2013 level.</p>
 
         <div class="story-block prose">
           <h2>How big is the UAE's economy?</h2>
-          <p>{usd(gdp)} in {L}, the latest year for which the World Bank has published Emirati GDP, and the highest so far. Among economies with a {L} figure it ranks {ord(B.gdpRank!)}. Because there is no {RY} number yet, the UAE is left out of our {RY} <a href={path('/rankings/gdp-by-country/')}>GDP ranking</a>.</p>
+          <p>{usd(gdp)} in {L}, the latest year for which the World Bank has published Emirati GDP, and the highest so far. That puts it {ord(B.gdpRank!)} in our <a href={path('/rankings/gdp-by-country/')}>GDP ranking</a>.</p>
         </div>
         <LineChart
           title={`UAE GDP, 1970–${L}`}
@@ -88,11 +87,11 @@ const schema = econSchema({
         />
         <div class="story-block prose">
           <h2>Has income per person in the UAE recovered?</h2>
-          <p>Not fully. GDP per resident was {usdWhole(perHead)} in {L}, {ord(B.pcRank!)} among economies with figures for that year, but short of the {usdWhole(pcPeak[1])} high set in 2013. Converted at purchasing-power rates instead, it is {intDollars(ppp!)}.</p>
+          <p>Only just. GDP per resident was {usdWhole(perHead)} in {L}, {ord(B.pcRank!)} among economies with figures for that year, a little above the {usdWhole(pcPeak[1])} high set in 2013. Converted at purchasing-power rates instead, it is {intDollars(ppp!)}.</p>
         </div>
         <div class="story-block prose">
           <h2>How has the Emirati economy grown since 2020?</h2>
-          <p>After an {pct(Math.abs(g(2020)))} fall in 2020, real output grew {pct(g(2021))} in 2021, {pct(g(2022))} in 2022, {pct(g(2023))} in 2023 and {pct(growth)} in {L}. The UAE's sharpest contraction on record was in 1986 ({signedPct(worst[1])}).</p>
+          <p>After an {pct(Math.abs(g(2020)))} fall in 2020, real output grew {pct(g(2021))} in 2021, {pct(g(2022))} in 2022, {pct(g(2023))} in 2023, {pct(g(2024))} in 2024 and {pct(growth)} in {L}. The UAE's sharpest contraction on record was in 1986 ({signedPct(worst[1])}).</p>
         </div>
         <div class="story-block prose">
           <h2>Are Emirati prices and jobs stable?</h2>
@@ -131,7 +130,7 @@ const schema = econSchema({
           <ul class="sources">
             <li><a href={WDI_URL}>World Bank, World Development Indicators</a> (original bulk files, WDI update of {longDate(econMeta.indicators.gdp.wdiLastUpdated)}): GDP and GDP per person (current US$), GDP per person at PPP, GDP growth, inflation (IMF International Financial Statistics), unemployment (modelled ILO estimate), personal remittances received, internet users (ITU). Licence CC BY 4.0. The World Bank does not endorse this page.</li>
           </ul>
-          <p class="note">The latest World Bank GDP figure for the UAE is for the year shown; inflation and unemployment are available one year later. Ranks on this page compare economies with figures for the same year. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
+          <p class="note">The UAE's GDP, inflation and unemployment figures all run to {L} in the World Bank files. Ranks on this page compare economies with figures for the same year. Dollar figures are in current prices; growth is in constant prices. See our <a href={path('/methodology/')}>methodology</a>.</p>
           <p class="note">Published <time datetime={c.published}>{longDate(c.published)}</time> · Updated <time datetime={c.updated}>{longDate(c.updated)}</time> · By {PUBLISHER}</p>
           <p class="note report-error">Spotted an error? <a href={reportErrorUrl("UAE economy", PAGE)}>Report an error</a> · <a href={path('/corrections/')}>How we correct errors</a></p>
         </div>

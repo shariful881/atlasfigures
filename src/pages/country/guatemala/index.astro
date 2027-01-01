@@ -16,7 +16,7 @@ const rem = st('trade', 'remit'), remPct = st('trade', 'remitPct'), povNat = st(
 const rd = st('education', 'rd'), hom = st('governance', 'homicide'), rev = st('economy', 'revenue');
 const lfpM = st('jobs', 'lfpM'), acct = st('internet', 'account'), gdp = st('economy', 'gdp');
 
-assertClaim(fromTop(rem) === 9 && fromTop(remPct) === 14 && Number(remPct.value) > 20, 'remittances ninth in dollars, 14th by share, over a fifth of GDP');
+assertClaim(fromTop(rem) === 9 && fromTop(remPct) === 13 && Number(remPct.value) > 20, 'remittances ninth in dollars, 13th by share, over a fifth of GDP');
 assertClaim(fromTop(povNat) === 9 && Number(povNat.value) > 50 && fromTop(gini) === 12, 'national poverty ninth, over half; Gini 12th');
 assertClaim(fromBottom(rd) === 1 && fromTop(hom) === 17 && fromBottom(rev) === 12, 'R&D lowest; homicide 17th; revenue 12th lowest');
 assertClaim(fromTop(lfpM) === 20 && Number(acct.value) < 40 && fromTop(gdp) === 68, "men's participation 20th; accounts under 40%; GDP 68th");

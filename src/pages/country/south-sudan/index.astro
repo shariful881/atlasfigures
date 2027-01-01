@@ -26,8 +26,8 @@ const gdpEnd = s.gdp.at(-1)![0];
 
 assertClaim(fromBottom(elec) === 1 && Number(elec.value) < 6 && fromBottom(net) === 1 && net.year === 2019, 'electricity lowest, under 6%; internet lowest (2019)');
 assertClaim(povNat.year === 2016 && Number(povNat.value) > 80 && fromTop(pov) === 3 && pov.year === 2016 && Number(pov.value) > 75, 'national poverty above 80% (2016, not ranked: national lines differ); $3 poverty 3rd, above three in four (2016)');
-assertClaim(gdpEnd === 2015 && gdpPc.year === 2015 && fromTop(infl) === 4 && infl.year === 2024 && fromBottom(res) === 1, 'GDP series ends 2015; inflation 4th (2024); reserves lowest');
-assertClaim(fromBottom(comp) === 1 && comp.year === 2011 && fromTop(outSch) === 10 && fromBottom(water) === 3 && fromBottom(san) === 4 && Number(water.value) < 40 && water.year === san.year, 'primary completion lowest (2011); out of school 10th; basic water 3rd lowest, under two in five; sanitation 4th lowest');
+assertClaim(gdpEnd === 2015 && gdpPc.year === 2015 && fromTop(infl) === 5 && infl.year === 2024 && fromBottom(res) === 1, 'GDP series ends 2015; inflation 5th (2024); reserves lowest');
+assertClaim(fromBottom(comp) === 1 && comp.year === 2015 && fromTop(outSch) === 11 && fromBottom(water) === 3 && fromBottom(san) === 4 && Number(water.value) < 40 && water.year === san.year, 'primary completion lowest (2015); out of school 11th; basic water 3rd lowest, under two in five; sanitation 4th lowest');
 assertClaim(shorter === 2 && fromBottom(indJobs) === 1 && fromBottom(co2pc) === 18, 'two places with lower life expectancy; industry jobs lowest; CO2 per head 18th lowest');
 
 const title = `South Sudan in Figures ${Y}: Power Access, Poverty, Data Gaps | AtlasFigures`;
@@ -70,10 +70,10 @@ const headline = `South Sudan in figures ${Y}: almost no electricity, deep pover
   </div>
   <div class="story-block prose">
     <h2>Is there a recent GDP figure for South Sudan?</h2>
-    <p>No. The last South Sudanese year in the World Bank's GDP data is {gdpEnd}, when output per person was {gdpPc.text}; nothing later is published. Other series carry on: South Sudanese prices jumped {infl.text} during {infl.year}, fourth fastest of {infl.of}, and reserves of {res.text} ({res.year}) were the smallest of {res.of}.</p>
+    <p>No. The last South Sudanese year in the World Bank's GDP data is {gdpEnd}, when output per person was {gdpPc.text}; nothing later is published. Other series carry on: South Sudanese prices jumped {infl.text} during {infl.year}, fifth fastest of {infl.of}, and reserves of {res.text} ({res.year}) were the smallest of {res.of}.</p>
   </div>
   <div class="story-block prose">
     <h2>Do most South Sudanese children complete primary school?</h2>
-    <p>Far from it. The last measured completion rate, {comp.text} in {comp.year}, is the lowest of {comp.of}. In {outSch.year} UNESCO put {dec(Number(outSch.value) / 1e6, 1)} million primary-age South Sudanese outside any school; only nine of {outSch.of} countries had more. Births, deaths and migration: <a href={path('/country/south-sudan/population/')}>South Sudan population page</a>.</p>
+    <p>Far from it. The last measured completion rate, {comp.text} in {comp.year}, is the lowest of {comp.of}. In {outSch.year} UNESCO put {dec(Number(outSch.value) / 1e6, 1)} million primary-age South Sudanese outside any school; ten countries out of {outSch.of} had more. Births, deaths and migration: <a href={path('/country/south-sudan/population/')}>South Sudan population page</a>.</p>
   </div>
 </CountryHub>
