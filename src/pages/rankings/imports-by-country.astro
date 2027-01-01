@@ -39,22 +39,25 @@ const deficits = balRank.filter((x) => x.b < 0).length;
 const bn = (v: number) => usd(v);
 const wYears = WS.imports!.filter(([y]) => y >= 1990 && y <= L);
 
-assertClaim(M.aggregation === 'Gap-filled total' && L === 2024 && N > 165, 'world: gap-filled total; 2024');
-assertClaim(['USA', 'CHN', 'DEU'].every((x, i) => ranked[i].iso3 === x) && ranked[0].value > 4.1e12, 'US, China, Germany top importers; US above 4.1 trillion');
-assertClaim(balRank.at(-1)!.iso3 === 'USA' && balRank.at(-1)!.b < -8.9e11 && balRank[0].iso3 === 'CHN' && balRank[0].b > 5.4e11, 'US biggest deficit near 900bn; China biggest surplus');
-assertClaim(['IRL', 'SGP', 'DEU'].every((x, i) => balRank[i + 1].iso3 === x), 'Ireland, Singapore, Germany next surpluses');
-assertClaim(balRank.at(-2)!.iso3 === 'IND' && balRank.at(-3)!.iso3 === 'PHL', 'India and Philippines next-largest deficits');
-assertClaim(byIso('IND').rank === 7 && byIso('BGD').rank === 53 && bal('BGD')! < 0, 'India 7th; Bangladesh 53rd with a deficit');
+assertClaim(M.aggregation === 'Gap-filled total' && L === 2025 && N > 160, 'world: gap-filled total; 2025');
+const us1 = (k: 'imports' | 'exports') => valueIn(econData('USA').series[k], L - 1)!;
+const usGap = us1('exports') - us1('imports');
+assertClaim(['USA', 'JPN'].every((x) => missing.some((m) => m.iso3 === x && m.latestYear === L - 1)) && rankBy('imports', L - 1)[0].iso3 === 'USA' && usGap < -8.9e11, 'US and Japan latest 2024; US top importer in 2024 with a deficit near 900bn');
+assertClaim(['CHN', 'DEU', 'GBR'].every((x, i) => ranked[i].iso3 === x) && ranked[0].value > 3.2e12, 'China, Germany, UK top importers; China above 3.2 trillion');
+assertClaim(balRank.at(-1)!.iso3 === 'IND' && balRank.at(-1)!.b > usGap / 10 && balRank[0].iso3 === 'CHN' && balRank[0].b > 8e11, 'India biggest 2025 deficit, a tenth of the US 2024 gap; China biggest surplus');
+assertClaim(['IRL', 'SGP', 'NLD'].every((x, i) => balRank[i + 1].iso3 === x), 'Ireland, Singapore, Netherlands next surpluses');
+assertClaim(balRank.at(-2)!.iso3 === 'PHL' && balRank.at(-3)!.iso3 === 'UKR', 'Philippines and Ukraine next-largest deficits');
+assertClaim(byIso('IND').rank === 5 && byIso('BGD').rank === 52 && bal('BGD')! < 0, 'India 5th; Bangladesh 52nd with a deficit');
 assertClaim(deficits > N / 2, 'more deficits than surpluses');
 assertClaim(valueIn(WS.imports, 2020)! < valueIn(WS.imports, 2019)! && valueIn(WS.imports, 2022)! > valueIn(WS.imports, 2021)!, '2020 dip, 2022 jump');
 
 const title = `Imports by Country ${L}: Biggest Importers and Trade Balances | AtlasFigures`;
-const description = `With ${bn(ranked[0].value)} of imports in ${L}, the US out-bought every other economy and ran the world\'s biggest trade deficit. ${N} economies ranked, with exports minus imports.`;
+const description = `China bought ${bn(ranked[0].value)} from abroad in ${L}, the most of the ${N} economies with a figure; the US and Japan have none yet. Ranked with trade balances.`;
 
 const cards = [
   { label: 'World imports', value: bn(world).replace(' trillion', 'T'), year: L, note: 'goods and services' },
   { label: 'Share of world GDP', value: pct(worldShare), year: L },
-  { label: 'Top importer', value: bn(ranked[0].value).replace(' trillion', 'T'), year: L, note: 'United States' },
+  { label: 'Top importer', value: bn(ranked[0].value).replace(' trillion', 'T'), year: L, note: 'China' },
   { label: 'Trade deficits', value: String(deficits), year: L, note: `of ${balRank.length} economies` },
 ];
 
@@ -73,9 +76,9 @@ const mapRows = ranked.map((r) => ({ iso3: r.iso3, name: name(r.iso3), rank: r.r
 const regions = [...new Set(ranked.map((r) => r.region))].sort();
 
 const faq = [
-  { q: 'Which country imports the most?', a: `The United States (${bn(ranked[0].value)} for ${L}), then China (${bn(ranked[1].value)}) and Germany (${bn(ranked[2].value)}).` },
-  { q: 'Which country has the biggest trade deficit?', a: `The United States: its imports exceeded its exports by ${bn(-balRank.at(-1)!.b)} in ${L}. India (${bn(-balRank.at(-2)!.b)}) and the Philippines (${bn(-balRank.at(-3)!.b)}) had the next-largest gaps.` },
-  { q: 'Which country has the largest trade surplus?', a: `China, which exported ${bn(balRank[0].b)} more than it imported in ${L}. Ireland, Singapore and Germany follow.` },
+  { q: 'Which country imports the most?', a: `Of the economies with a ${L} figure, China (${bn(ranked[0].value)}), then Germany (${bn(ranked[1].value)}) and the United Kingdom (${bn(ranked[2].value)}). The United States, first in ${L - 1} with ${bn(us1('imports'))}, still awaits its ${L} figure.` },
+  { q: 'Which country has the biggest trade deficit?', a: `The United States, on its latest figures: its imports exceeded its exports by ${bn(-usGap)} in ${L - 1}. For ${L}, where the US is not yet listed, India had the largest gap (${bn(-balRank.at(-1)!.b)}), ahead of the Philippines (${bn(-balRank.at(-2)!.b)}) and Ukraine (${bn(-balRank.at(-3)!.b)}).` },
+  { q: 'Which country has the largest trade surplus?', a: `China, which exported ${bn(balRank[0].b)} more than it imported in ${L}. Ireland, Singapore and the Netherlands follow.` },
   { q: 'How much does Bangladesh import?', a: `Imports totalled ${bn(im('BGD')!)} for ${L}, placing it ${ord(byIso('BGD').rank)}, while exports were ${bn(ex('BGD')!)}, so the shortfall was ${bn(-bal('BGD')!)}.` },
   { q: 'Do most countries import more than they export?', a: `Yes, in ${L}: ${deficits} of the ${balRank.length} economies with both figures bought more from abroad than they sold.` },
 ];
@@ -112,7 +115,7 @@ const schema = [
 >
   <article class="country-main rank-page">
     <h1>Imports by country, {L}</h1>
-    <p class="answer">In {L} American purchases from other countries added up to <strong>{bn(ranked[0].value)}</strong>, the most of any economy; US imports exceeded US exports by <strong>{bn(-balRank.at(-1)!.b)}</strong>. China, the next-largest importer, ran the biggest surplus.</p>
+    <p class="answer">In {L} Chinese purchases from other countries added up to <strong>{bn(ranked[0].value)}</strong>, the most of any economy with a {L} figure, and China still ran the biggest surplus, <strong>{bn(balRank[0].b)}</strong>. The United States, the top importer in {L - 1}, is missing for {L} so far.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
     <IndicatorCards label={`Imports ranking, ${L}`} cards={cards} />
 
@@ -144,13 +147,13 @@ const schema = [
         csv={path('/data/imports-by-country.csv')} csvName="imports-by-country.csv"
         licence={{ name: 'CC BY 4.0 (World Bank data)', url: econMeta.licenceUrl }}
       />
-      <p class="note">Bars are relative to the United States. {missing.length} economies without an import figure for {L} are left out, including {name('ARE')}, {name('QAT')} and {name('NGA')}.</p>
+      <p class="note">Bars are relative to China. {missing.length} economies without an import figure for {L} are left out, including the {name('USA')} and {name('JPN')} (latest {L - 1}), {name('QAT')} and {name('NGA')}.</p>
     </section>
 
     <section class="panel" data-panel="story" aria-label="The story">
       <div class="story-block prose">
         <h2>Who buys the most from the rest of the world?</h2>
-        <p>The United States, at {bn(ranked[0].value)} in {L}; China ({bn(ranked[1].value)}) and Germany ({bn(ranked[2].value)}) come after it, and India sits {ord(byIso('IND').rank)} on {bn(byIso('IND').value)}. Worldwide, imports summed to about {bn(world)}, or {pct(worldShare)} of global GDP.</p>
+        <p>China, at {bn(ranked[0].value)} in {L}; Germany ({bn(ranked[1].value)}) and the United Kingdom ({bn(ranked[2].value)}) come after it, and India sits {ord(byIso('IND').rank)} on {bn(byIso('IND').value)}. The United States bought {bn(us1('imports'))} in {L - 1}; its {L} number has yet to appear. Worldwide, imports summed to about {bn(world)}, or {pct(worldShare)} of global GDP.</p>
       </div>
       <LineChart
         title={`Global import bill, ${wYears[0][0]}–${L}`}
@@ -162,7 +165,7 @@ const schema = [
 
       <div class="story-block prose">
         <h2>Which countries run the biggest trade deficits and surpluses?</h2>
-        <p>Subtracting imports from exports, the United States had the largest gap, {bn(-balRank.at(-1)!.b)}, followed by India and the Philippines. China's surplus of {bn(balRank[0].b)} was the largest, with Ireland, Singapore and Germany next. {deficits} of the {balRank.length} economies with both figures imported more than they exported.</p>
+        <p>Subtracting imports from exports, India had the largest {L} gap, {bn(-balRank.at(-1)!.b)}, ahead of the Philippines and Ukraine; the United States, not yet in the {L} list, ran one of {bn(-usGap)} in {L - 1}. China's surplus of {bn(balRank[0].b)} was the largest, with Ireland, Singapore and the Netherlands next. {deficits} of the {balRank.length} economies with both figures imported more than they exported.</p>
       </div>
 
       <div class="story-block prose">

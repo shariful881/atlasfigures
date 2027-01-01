@@ -61,18 +61,18 @@ print('Inflation')
 page, t = load('inflation-rate-by-country'); R = ranked(INF, L); N = len(R); rk = {c: i + 1 for i, (c, _) in enumerate(R)}
 check_rows('inflation', page, R, p1); check_csv('inflation-rate-by-country', R, 'inflation_consumer_prices_pct')
 vals = sorted(v for _, v in R)
-for k, v in {'Iran': p1(R[0][1]), 'Turkey': p1(R[1][1]), 'Burundi': p1(R[2][1]), 'Sri Lanka': p1(R[-1][1]), 'Niger': p1(R[-2][1]), 'Chad': p1(R[-3][1]),
+for k, v in {'Venezuela': p1(R[0][1]), 'Iran': p1(R[1][1]), 'Turkey': p1(R[2][1]), 'Burundi': p1(R[3][1]), 'Sri Lanka': p1(R[-1][1]), 'Niger': p1(R[-2][1]), 'Chad': p1(R[-3][1]),
              'world median': p1(INF['WLD'][L]), 'median 2022': p1(INF['WLD'][2022]), 'Argentina 2024': p1(INF['ARG'][2024]), 'US 2024': p1(INF['USA'][2024]),
-             'Sri Lanka 2022': p1(INF['LKA'][2022]), 'Bangladesh': p1(INF['BGD'][L]), 'Bangladesh rank': ordn(rk['BGD']), 'Pakistan': p1(INF['PAK'][L]), 'Nepal': p1(INF['NPL'][L]), 'India': p1(INF['IND'][L]),
+             'Sri Lanka 2022': p1(INF['LKA'][2022]), 'Bangladesh': p1(INF['BGD'][L]), 'Bangladesh rank': ordn(rk['BGD']), 'Maldives': p1(INF['MDV'][L]), 'Bhutan': p1(INF['BTN'][L]), 'India': p1(INF['IND'][L]), 'Nepal latest': f"Nepal's latest World Bank figure is for {max(INF['NPL'])}",
              'double digit': f"{sum(1 for v in vals if v > 10)} economies had double-digit", 'at or below 3': f"{sum(1 for v in vals if v <= 3)} economies out of {N}", 'falling': f"{sum(1 for v in vals if v < 0)} saw prices fall",
              'not ranked': f"{sum(1 for c in econ if L not in INF.get(c, {}))} economies are absent"}.items():
     expect(t, k, v)
 claim('world figure is the median', aggm('FP.CPI.TOTL.ZG') == 'Median')
-claim('top three Iran, Turkey, Burundi, all above 30%, fourth below', [c for c, _ in R[:3]] == ['IRN', 'TUR', 'BDI'] and all(v > 30 for _, v in R[:3]) and R[3][1] < 30)
+claim('top four Venezuela (above 200%), Iran, Turkey, Burundi, all above 30%, fifth below', [c for c, _ in R[:4]] == ['VEN', 'IRN', 'TUR', 'BDI'] and R[0][1] > 200 and all(v > 30 for _, v in R[:4]) and R[4][1] < 30)
 claim('bottom three Sri Lanka, Niger, Chad', [c for c, _ in R[-3:]] == ['TCD', 'NER', 'LKA'])
 claim('Argentina highest in 2024; Argentina and US lack 2025', ranked(INF, 2024)[0][0] == 'ARG' and L not in INF['ARG'] and L not in INF['USA'])
 claim('2022 median highest since 2008', INF['WLD'][2008] > INF['WLD'][2022] and all(INF['WLD'][y] < INF['WLD'][2022] for y in range(2009, L + 1) if y != 2022))
-claim('South Asia order BGD > PAK > NPL > IND > LKA', [c for c, _ in R if c in ('BGD', 'PAK', 'NPL', 'IND', 'LKA')] == ['BGD', 'PAK', 'NPL', 'IND', 'LKA'])
+claim('South Asia (World Bank region) order BGD > MDV > BTN > IND > LKA; Nepal latest 2016; Pakistan not in the region', [c for c, _ in R if econ[c]['Region'] == 'South Asia'] == ['BGD', 'MDV', 'BTN', 'IND', 'LKA'] and max(INF['NPL']) == 2016 and econ['PAK']['Region'] != 'South Asia')
 
 # ---------- unemployment ----------
 print('Unemployment')

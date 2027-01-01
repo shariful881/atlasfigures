@@ -75,7 +75,7 @@ for k, v in {'US GDP': usd(R[0][1]), 'China GDP': usd(R[1][1]), 'world GDP': usd
 claim('US 1st, China 2nd, then DEU JPN GBR IND', [c for c, _ in R[:6]] == ['USA', 'CHN', 'DEU', 'JPN', 'GBR', 'IND'])
 claim('China/US peaked in 2021 (since 1990)', max(ratio, key=ratio.get) == 2021)
 claim('ranks 2000→2025: CHN 6→2, IND 13→6, IDN up 10, RUS 20→8, JPN 2→4, MEX 9→14', (r2000['CHN'], rnow['CHN'], r2000['IND'], rnow['IND'], r2000['RUS'], rnow['RUS'], r2000['JPN'], rnow['JPN'], r2000['MEX'], rnow['MEX']) == (6, 2, 13, 6, 20, 8, 2, 4, 9, 14) and r2000['IDN'] - rnow['IDN'] == 10)
-claim('UAE latest GDP year 2024, Cuba/Syria/Yemen not ranked', max(G['ARE']) == L - 1 and all(L not in G.get(c, {}) for c in ('CUB', 'SYR', 'YEM')))
+claim('Afghanistan latest GDP year 2024, Cuba/Syria/Yemen not ranked', max(G['AFG']) == L - 1 and all(L not in G.get(c, {}) for c in ('CUB', 'SYR', 'YEM')))
 claim('Tuvalu smallest', R[-1][0] == 'TUV')
 
 # ---------- GDP per capita ----------
@@ -91,17 +91,17 @@ check_csv('dist/data/gdp-per-capita-by-country.csv', R, 'gdp_per_person_current_
 wa = PC['WLD'][L]
 above = [c for c, v in R if v > wa]
 below_pop = sum(pop.get(c, 0) for c, v in R if v < wa); all_pop = sum(pop.get(c, 0) for c, _ in R)
-for k, v in {'Luxembourg': whole(R[0][1]), 'Ireland': whole(R[1][1]), 'Switzerland': whole(R[2][1]), 'Burundi': whole(R[-1][1]), 'Central African Rep.': whole(R[-2][1]), 'Madagascar': whole(R[-3][1]),
+for k, v in {'Monaco': whole(R[0][1]), 'Luxembourg': whole(R[1][1]), 'Bermuda': whole(R[2][1]), 'Burundi': whole(R[-1][1]), 'Madagascar': whole(R[-2][1]), 'Malawi': whole(R[-3][1]),
              'world average': whole(wa), 'above average': f"only {len(above)} of the {N}", 'gap times': f"{round(R[0][1]/R[-1][1])} times", 'share of people below': p1(below_pop / all_pop * 100),
              'US': f"{ordn(rk['USA'])} overall at {whole(PC['USA'][L])}", 'China 2025': whole(PC['CHN'][L]), 'China 2000': whole(PC['CHN'][2000]), 'Singapore PPP': f"Int${round(P[0][1]):,}",
              'Bangladesh ranks': f"from {ordn(rk['BGD'])} at market exchange rates to {ordn(prk['BGD'])} at PPP", 'India ranks': f"India ranks {ordn(rk['IND'])} in US dollars and {ordn(prk['IND'])} at PPP"}.items():
     expect(text, k, v)
-claim('LUX, IRL, CHE, SGP, ISL top five', [c for c, _ in R[:5]] == ['LUX', 'IRL', 'CHE', 'SGP', 'ISL'])
+claim('MCO, LUX, BMU, IRL, CHE top five; USA 10th', [c for c, _ in R[:5]] == ['MCO', 'LUX', 'BMU', 'IRL', 'CHE'] and rk['USA'] == 10)
 claim('USA highest among 20M+ people', [c for c, _ in R if pop.get(c, 0) > 20e6][0] == 'USA')
-claim('Burundi, CAF, Madagascar bottom three', [c for c, _ in R[-3:]] == ['MDG', 'CAF', 'BDI'])
+claim('Burundi, Madagascar, Malawi bottom three', [c for c, _ in R[-3:]] == ['MWI', 'MDG', 'BDI'])
 claim('bottom twenty mostly Sub-Saharan Africa', sum(1 for c, _ in R[-20:] if econ[c]['Region'] == 'Sub-Saharan Africa') > 10)
 claim('China under world average now, under a fifth in 2000', PC['CHN'][L] < wa and PC['CHN'][2000] / PC['WLD'][2000] < 0.2)
-claim('Monaco and Liechtenstein not ranked, latest figures above 3rd place', L not in PC['MCO'] and L not in PC['LIE'] and PC['MCO'][max(PC['MCO'])] > R[2][1] and PC['LIE'][max(PC['LIE'])] > R[2][1])
+claim('Liechtenstein not ranked (latest 2024, above 3rd place); Afghanistan not ranked', max(PC['LIE']) == L - 1 and PC['LIE'][L - 1] > R[2][1] and L not in PC['AFG'])
 
 print(f'\n{ok} checks matched the original World Bank / UN files.')
 if bad:

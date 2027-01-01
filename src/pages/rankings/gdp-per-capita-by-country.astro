@@ -41,23 +41,23 @@ const shareBelow = (popBelow / popRanked) * 100;
 const large = ranked.filter((r) => people(r.iso3) > 20e6);
 const cn = econData('CHN').series.gdpPerCapita;
 
-assertClaim(first.iso3 === 'LUX' && ranked[1].iso3 === 'IRL' && ranked[2].iso3 === 'CHE', 'Luxembourg, Ireland, Switzerland lead');
+assertClaim(first.iso3 === 'MCO' && ranked[1].iso3 === 'LUX' && ranked[2].iso3 === 'BMU', 'Monaco, Luxembourg, Bermuda lead');
 assertClaim(last.iso3 === 'BDI', 'Burundi lowest');
 assertClaim(first.value / last.value > 600, 'gap of more than 600 times');
-assertClaim(large[0].iso3 === 'USA' && byIso('USA').rank === 7, 'US highest among countries of 20 million+, 7th overall');
+assertClaim(large[0].iso3 === 'USA' && byIso('USA').rank === 10, 'US highest among countries of 20 million+, 10th overall');
 assertClaim(above.length < N / 2 && shareBelow > 80, 'fewer than half of economies, and more than 80% of people, below the world average');
 assertClaim(ppp[0].iso3 === 'SGP', 'Singapore first at PPP');
 assertClaim(pppRank('BGD')! < byIso('BGD').rank, 'Bangladesh ranks higher at PPP');
 assertClaim(valueIn(cn, L)! < worldAvg && valueIn(cn, L)! / worldAvg > 0.9 && valueIn(cn, 2000)! / valueIn(W, 2000)! < 0.2, 'China just below the world average now, under a fifth in 2000');
-assertClaim(missing.some((m) => m.iso3 === 'MCO') && missing.some((m) => m.iso3 === 'LIE'), 'Monaco and Liechtenstein not ranked');
+assertClaim(missing.some((m) => m.iso3 === 'LIE' && m.latestYear === L - 1) && missing.some((m) => m.iso3 === 'AFG'), 'Liechtenstein (latest 2024) and Afghanistan not ranked');
 const latestPc = (x: string) => { const s = econData(x).series.gdpPerCapita; return s.at(-1)![1]; };
-assertClaim(latestPc('MCO') > ranked[2].value && latestPc('LIE') > ranked[2].value, 'Monaco and Liechtenstein latest figures would be near the top');
-assertClaim(['IRL', 'CHE', 'SGP', 'ISL'].every((x, i) => ranked[i + 1].iso3 === x), 'Ireland, Switzerland, Singapore, Iceland follow Luxembourg');
-assertClaim(ranked[N - 2].iso3 === 'CAF' && ranked[N - 3].iso3 === 'MDG', 'Central African Republic and Madagascar just above Burundi');
+assertClaim(latestPc('LIE') > ranked[2].value, 'Liechtenstein latest figure would be near the top');
+assertClaim(['LUX', 'BMU', 'IRL', 'CHE'].every((x, i) => ranked[i + 1].iso3 === x), 'Luxembourg, Bermuda, Ireland, Switzerland follow Monaco');
+assertClaim(ranked[N - 2].iso3 === 'MDG' && ranked[N - 3].iso3 === 'MWI', 'Madagascar and Malawi just above Burundi');
 assertClaim(ranked.slice(-20).filter((r) => r.region === 'Sub-Saharan Africa').length > 10, 'most of the bottom twenty in Sub-Saharan Africa');
 
 const title = `GDP per Capita by Country ${L}: Richest and Poorest | AtlasFigures`;
-const description = `Luxembourg had the highest GDP per person in ${L} at ${usdWhole(first.value)}; Burundi the lowest at ${usdWhole(last.value)}. ${N} economies ranked against the world average of ${usdWhole(worldAvg)}, with PPP figures.`;
+const description = `Monaco had the highest GDP per person in ${L} at ${usdWhole(first.value)}; Burundi the lowest at ${usdWhole(last.value)}. ${N} economies ranked against the world average of ${usdWhole(worldAvg)}, with PPP figures.`;
 
 const cards = [
   { label: 'World average', value: usdWhole(worldAvg), year: L, note: 'GDP per person' },
@@ -84,8 +84,8 @@ const regions = [...new Set(ranked.map((r) => r.region))].sort();
 const wYears = W.filter(([y]) => y >= 1960 && y <= L);
 
 const faq = [
-  { q: 'Which country has the highest GDP per capita?', a: `Luxembourg, at ${usdWhole(first.value)} per person in ${L}. Ireland (${usdWhole(ranked[1].value)}) and Switzerland (${usdWhole(ranked[2].value)}) come next.` },
-  { q: 'Which country has the lowest GDP per capita?', a: `Burundi, at ${usdWhole(last.value)} per person in ${L}, about ${Math.round(first.value / last.value)} times less than Luxembourg.` },
+  { q: 'Which country has the highest GDP per capita?', a: `Monaco, at ${usdWhole(first.value)} per person in ${L}. Luxembourg (${usdWhole(ranked[1].value)}) and Bermuda (${usdWhole(ranked[2].value)}) come next.` },
+  { q: 'Which country has the lowest GDP per capita?', a: `Burundi, at ${usdWhole(last.value)} per person in ${L}, about ${Math.round(first.value / last.value)} times less than Monaco.` },
   { q: 'What is the world average GDP per capita?', a: `${usdWhole(worldAvg)} in ${L}. Only ${above.length} of the ${N} economies ranked are above it, and they are home to less than a fifth of the people in those economies.` },
   { q: 'What does GDP per capita PPP mean?', a: `It divides GDP by population after adjusting for what money buys in each country (purchasing power parity), in international dollars. On that basis Singapore leads at ${intDollars(ppp[0].value)}.` },
   { q: 'What is the GDP per capita of Bangladesh?', a: `${usdWhole(byIso('BGD').value)} in ${L}, ${ord(byIso('BGD').rank)} of ${N}; at purchasing power parity it ranks ${ord(pppRank('BGD')!)}.` },
@@ -126,7 +126,7 @@ const schema = [
 >
   <article class="country-main rank-page">
     <h1>GDP per capita by country, {L}</h1>
-    <p class="answer"><strong>Luxembourg</strong> had the highest GDP per person in {L}, at <strong>{usdWhole(first.value)}</strong>, and <strong>Burundi</strong> the lowest, at {usdWhole(last.value)}. The world average was {usdWhole(worldAvg)}, and only {above.length} of the {N} economies ranked were above it.</p>
+    <p class="answer"><strong>Monaco</strong> had the highest GDP per person in {L}, at <strong>{usdWhole(first.value)}</strong>, and <strong>Burundi</strong> the lowest, at {usdWhole(last.value)}. The world average was {usdWhole(worldAvg)}, and only {above.length} of the {N} economies ranked were above it.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
     <IndicatorCards label={`GDP per person ranking, ${L}`} cards={cards} />
 
@@ -158,18 +158,18 @@ const schema = [
         csv={path('/data/gdp-per-capita-by-country.csv')} csvName="gdp-per-capita-by-country.csv"
         licence={{ name: 'CC BY 4.0 (World Bank data)', url: econMeta.licenceUrl }}
       />
-      <p class="note">Left out: {missing.length} economies with no {L} figure from the World Bank yet, including {name('MCO')} and {name('LIE')}, which usually sit near the very top, and {name('ARE')}. No older figure is carried forward.</p>
+      <p class="note">Left out: {missing.length} economies with no {L} figure from the World Bank yet, including {name('LIE')}, whose {L - 1} figure would put it near the very top, and {name('AFG')}. No older figure is carried forward.</p>
     </section>
 
     <section class="panel" data-panel="story" aria-label="The story">
       <div class="story-block prose">
         <h2>Which country is the richest per person?</h2>
-        <p>Luxembourg, with {usdWhole(first.value)} of GDP for every resident, followed by Ireland, Switzerland, Singapore and Iceland. Small, open economies dominate the top: the United States is the best placed of the large nations (those above 20 million inhabitants), {ord(byIso('USA').rank)} overall at {usdWhole(byIso('USA').value)}. GDP counts what is produced inside a country, including by people who commute in from abroad and by foreign-owned firms, so it can run well ahead of what residents themselves earn.</p>
+        <p>Monaco, with {usdWhole(first.value)} of GDP for every resident, followed by Luxembourg, Bermuda, Ireland and Switzerland. Small, open economies dominate the top: the United States is the best placed of the large nations (those above 20 million inhabitants), {ord(byIso('USA').rank)} overall at {usdWhole(byIso('USA').value)}. GDP counts what is produced inside a country, including by people who commute in from abroad and by foreign-owned firms, so it can run well ahead of what residents themselves earn.</p>
       </div>
 
       <div class="story-block prose">
         <h2>Which countries are the poorest by GDP per capita?</h2>
-        <p>Burundi, at {usdWhole(last.value)} a person, is last, after the Central African Republic ({usdWhole(ranked[N - 2].value)}) and Madagascar ({usdWhole(ranked[N - 3].value)}). Output per person in Luxembourg is about {Math.round(first.value / last.value)} times Burundi's. Most of the bottom twenty are in Sub-Saharan Africa.</p>
+        <p>Burundi, at {usdWhole(last.value)} a person, is last, after Madagascar ({usdWhole(ranked[N - 2].value)}) and Malawi ({usdWhole(ranked[N - 3].value)}). Output per person in Monaco is about {Math.round(first.value / last.value)} times Burundi's. Most of the bottom twenty are in Sub-Saharan Africa.</p>
       </div>
 
       <div class="story-block prose">

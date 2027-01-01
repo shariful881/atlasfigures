@@ -40,18 +40,19 @@ const top10 = ranked.slice(0, 10).reduce((a, r) => a + r.value, 0);
 const missOf = (x: string) => missing.find((m) => m.iso3 === x);
 const wYears = WS.exportsPctGdp!.filter(([y]) => y >= 1970 && y <= L);
 
-assertClaim(M.aggregation === 'Gap-filled total' && L === 2024 && N > 165, 'world: gap-filled total; ranking year 2024 by coverage');
-assertClaim(['CHN', 'USA', 'DEU'].every((x, i) => ranked[i].iso3 === x) && ranked[0].value > 3.8e12, 'China, US, Germany top; China above 3.8 trillion');
-assertClaim(byIso('IND').rank === 11 && byIso('BGD').rank === 64 && byIso('VNM').rank === 22, 'India 11th, Bangladesh 64th, Vietnam 22nd');
-assertClaim(['LUX', 'HKG', 'SGP'].every((x, i) => byShare[i].iso3 === x) && byShare[0].value > 190, 'Luxembourg, Hong Kong, Singapore highest share');
-assertClaim(share1970 < 13 && worldShare > 29 && worldShare < 29.2, 'world share 12.8% in 1970, 29.1% now');
-assertClaim(ex('BGD')! < ex('BGD', 2022)! && exP('BGD')! < 11 && exP('USA')! < 11.1, 'Bangladesh exports below 2022; 10.5% of GDP; US 11.0%');
-assertClaim(['NGA', 'ARE', 'QAT'].every((x) => valueIn(econData(x).series.exports, L) == null) && missOf('ARE')!.latestYear === 2023 && missOf('QAT')!.latestYear === 2022, 'Nigeria, UAE, Qatar unranked');
+assertClaim(M.aggregation === 'Gap-filled total' && L === 2025 && N > 160, 'world: gap-filled total; ranking year 2025 by coverage');
+assertClaim(['CHN', 'DEU', 'GBR'].every((x, i) => ranked[i].iso3 === x) && ranked[0].value > 4.1e12, 'China, Germany, UK top; China above 4.1 trillion');
+assertClaim(byIso('IND').rank === 8 && byIso('BGD').rank === 61 && byIso('VNM').rank === 19, 'India 8th, Bangladesh 61st, Vietnam 19th');
+assertClaim(['HKG', 'LUX', 'SGP'].every((x, i) => byShare[i].iso3 === x) && byShare[0].value > 190, 'Hong Kong, Luxembourg, Singapore highest share');
+assertClaim(share1970 < 13 && worldShare > 29.5 && worldShare < 29.6, 'world share 12.8% in 1970, 29.5% now');
+assertClaim(ex('BGD')! < ex('BGD', 2022)! && exP('BGD')! > 11 && exP('BGD')! < 11.2 && exP('CHN')! < 2 * exP('BGD')!, 'Bangladesh exports below 2022; 11.1% of GDP; China 21.1%');
+assertClaim(['USA', 'JPN', 'QAT', 'NGA'].every((x) => valueIn(econData(x).series.exports, L) == null) && missOf('USA')!.latestYear === L - 1 && missOf('JPN')!.latestYear === L - 1 && missOf('QAT')!.latestYear === 2022, 'US and Japan (2024), Qatar (2022), Nigeria unranked');
+assertClaim(ex('USA', L - 1)! > 3.2e12 && rankBy('exports', L - 1)[0].iso3 === 'CHN', 'US exports above 3.2 trillion in 2024, below China');
 assertClaim(valueIn(econData('NGA').series.exports, 1960) != null && (econData('NGA').series.exports ?? []).length === 1, 'Nigeria has only a 1960 export figure');
 assertClaim(byShare.findIndex((r) => r.iso3 === 'BGD') + 1 > byShare.length - 15, 'Bangladesh among the lowest export shares');
 
 const title = `Exports by Country ${L}: The World's Biggest Exporters | AtlasFigures`;
-const description = `With ${bn(ranked[0].value)} of exports in ${L}, China led the world; the United States and Germany came second and third. ${N} economies ranked by exports, with each one's share of GDP.`;
+const description = `With ${bn(ranked[0].value)} of exports in ${L}, China led the world. Germany and the UK come next of ${N} ranked economies; US data for ${L} are still missing.`;
 
 const cards = [
   { label: 'World exports', value: bn(world).replace(' trillion', 'T'), year: L, note: 'goods and services' },
@@ -74,11 +75,11 @@ const mapRows = ranked.map((r) => ({ iso3: r.iso3, name: name(r.iso3), rank: r.r
 const regions = [...new Set(ranked.map((r) => r.region))].sort();
 
 const faq = [
-  { q: 'Which country exports the most?', a: `China, whose sales abroad totalled ${bn(ranked[0].value)} in ${L}. Next come the US, at ${bn(ranked[1].value)}, and Germany, at ${bn(ranked[2].value)}.` },
+  { q: 'Which country exports the most?', a: `China, whose sales abroad totalled ${bn(ranked[0].value)} in ${L}. Germany, at ${bn(ranked[1].value)}, is second, with Britain third at ${bn(ranked[2].value)}. US exports for ${L} are not yet published; it exported ${bn(ex('USA', L - 1)!)} in ${L - 1}.` },
   { q: 'How much does the world export in a year?', a: `About ${bn(world)} in ${L} on the World Bank\'s total, which fills gaps for economies without data. That equals ${pct(worldShare)} of world GDP, against ${pct(share1970)} in 1970.` },
   { q: 'Which countries depend most on exports?', a: `Measured against GDP, Luxembourg (${pct(byShare[0].value)}), Hong Kong SAR (China) (${pct(byShare[1].value)}) and Singapore (${pct(byShare[2].value)}). Shares above 100% are possible because exports are counted at full value while GDP counts only value added.` },
-  { q: 'How much does Bangladesh export?', a: `Its ${L} exports came to ${bn(ex('BGD')!)}, ${ord(byIso('BGD').rank)} in the ranking and ${pct(exP('BGD')!)} of GDP; two years earlier, in 2022, they were ${bn(ex('BGD', 2022)!)}.` },
-  { q: 'Why are Nigeria, the UAE and Qatar missing?', a: `The World Bank file has no ${L} export figure for them: the United Arab Emirates\' latest is for 2023 and Qatar\'s for 2022, while Nigeria\'s series holds only a 1960 value. We rank one year only rather than mixing years.` },
+  { q: 'How much does Bangladesh export?', a: `Its ${L} exports came to ${bn(ex('BGD')!)}, ${ord(byIso('BGD').rank)} in the ranking and ${pct(exP('BGD')!)} of GDP; three years earlier, in 2022, they were ${bn(ex('BGD', 2022)!)}.` },
+  { q: `Where are the United States and Japan in the ${L} exports list?`, a: `Not in it yet: the World Bank file has no ${L} export figure for either, as both latest figures are for ${L - 1}. Qatar\'s newest is for 2022, and Nigeria\'s series holds only a 1960 value. We rank one year only rather than mixing years.` },
 ];
 
 const schema = [
@@ -113,7 +114,7 @@ const schema = [
 >
   <article class="country-main rank-page">
     <h1>Exports by country, {L}</h1>
-    <p class="answer">China sold <strong>{bn(ranked[0].value)}</strong> worth of products and services abroad in {L}, topping the list, with the United States and Germany behind it. World exports came to about <strong>{bn(world)}</strong>, {pct(worldShare)} of global GDP.</p>
+    <p class="answer">China sold <strong>{bn(ranked[0].value)}</strong> worth of products and services abroad in {L}, topping the list, with Germany and the United Kingdom behind it, while {L} data for the United States are still awaited. World exports came to about <strong>{bn(world)}</strong>, {pct(worldShare)} of global GDP.</p>
     <div class="dates"><span>Updated <time datetime={UPDATED}>{longDate(UPDATED)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
     <IndicatorCards label={`Exports ranking, ${L}`} cards={cards} />
 
@@ -145,18 +146,18 @@ const schema = [
         csv={path('/data/exports-by-country.csv')} csvName="exports-by-country.csv"
         licence={{ name: 'CC BY 4.0 (World Bank data)', url: econMeta.licenceUrl }}
       />
-      <p class="note">Bars are relative to China, the largest exporter. Not in the list: {missing.length} economies whose newest export figure predates {L}, among them {name('ARE')} (2023), {name('QAT')} (2022) and {name('NGA')}, whose series holds only a 1960 value.</p>
+      <p class="note">Bars are relative to China, the largest exporter. Not in the list: {missing.length} economies whose newest export figure predates {L}, among them the {name('USA')} and {name('JPN')} ({L - 1}), {name('QAT')} (2022) and {name('NGA')}, whose series holds only a 1960 value.</p>
     </section>
 
     <section class="panel" data-panel="story" aria-label="The story">
       <div class="story-block prose">
         <h2>Who are the world's largest exporters?</h2>
-        <p>China is first on {bn(ranked[0].value)}; the US follows on {bn(ranked[1].value)} and Germany on {bn(ranked[2].value)}. Together the top ten supply {pct((top10 / world) * 100)} of all exports. Further down, India ranks {ord(byIso('IND').rank)} ({bn(byIso('IND').value)}) and Vietnam {ord(byIso('VNM').rank)} ({bn(byIso('VNM').value)}).</p>
+        <p>China is first on {bn(ranked[0].value)}; Germany follows on {bn(ranked[1].value)}, with the United Kingdom third on {bn(ranked[2].value)}. Together the top ten in this list supply {pct((top10 / world) * 100)} of all exports. Further down, India ranks {ord(byIso('IND').rank)} ({bn(byIso('IND').value)}) and Vietnam {ord(byIso('VNM').rank)} ({bn(byIso('VNM').value)}).</p>
       </div>
 
       <div class="story-block prose">
         <h2>How much of the world economy is trade?</h2>
-        <p>Exports were worth {pct(worldShare)} of world GDP in {L}, more than double the {pct(share1970)} of 1970. The share is far higher in small, open economies: Luxembourg's exports equal {pct(byShare[0].value)} of its GDP, while in the United States the figure is {pct(exP('USA')!)}.</p>
+        <p>Exports were worth {pct(worldShare)} of world GDP in {L}, more than double the {pct(share1970)} of 1970. The share is far higher in small, open economies: Luxembourg's exports equal {pct(byShare[0].value)} of its GDP, while in China, the biggest exporter, the figure is {pct(exP('CHN')!)}.</p>
       </div>
       <LineChart
         title={`World exports as a share of GDP, ${wYears[0][0]}–${L}`}

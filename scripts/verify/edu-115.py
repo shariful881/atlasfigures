@@ -77,9 +77,13 @@ vals = sorted(v for _, _, v in rk); n = len(vals); med = vals[n // 2] if n % 2 e
 order_ = [k for k, _, _ in rk]
 expect(s, t, {'median': f1(med), 'ge4': f'{sum(1 for v in vals if v >= 4)} spend 4%', 'HIC': f1(EDUA['HIC'][max(EDUA['HIC'])]), 'LIC': f1(EDUA['LIC'][max(EDUA['LIC'])]), 'KIR': f1(d['KIR'][1]), 'TUV': f1(d['TUV'][1]), 'FSM': f1(d['FSM'][1]),
               'BGD': f1(d['BGD'][1]), 'BGD rank': ordn(order_.index('BGD') + 1), 'PAK': f1(d['PAK'][1]), 'LKA': f1(d['LKA'][1]), 'IND': f1(d['IND'][1]), 'BTN': f1(d['BTN'][1]), 'USA': f1(d['USA'][1]), 'GBR': f1(d['GBR'][1]),
-              'SWE': f'{ordn(order_.index("SWE") + 1)} at {f1(d["SWE"][1])}', 'NGA': f1(d['NGA'][1]), 'ZWE': f1(d['ZWE'][1]), 'PNG': f1(d['PNG'][1])})
-claim('spending: KIR TUV FSM top; SOM ~0 then NGA ZWE PNG; BGD never above 2.7% since 2000; median aggregation', order_[:3] == ['KIR', 'TUV', 'FSM'] and order_[-4:] == ['PNG', 'ZWE', 'NGA', 'SOM'] and d['SOM'][1] < 0.001 and all(v < 2.7 for y, v in EDU['BGD'].items() if y >= 2000) and 'Median' in open('data/raw/wdi/SE.XPD.TOTL.GD.ZS.metadata.json').read())
-claim('spending: HIC and LIC medians are 2022; US and UK 2021', max(EDUA['HIC']) == 2022 and max(EDUA['LIC']) == 2022 and d['USA'][0] == 2021 and d['GBR'][0] == 2021)
+              'SWE': f'{ordn(order_.index("SWE") + 1)} at {f1(d["SWE"][1])}', 'NGA': f1(d['NGA'][1]), 'ZWE': f'Zimbabwe: {f1(d["ZWE"][1])} of GDP in {d["ZWE"][0]}', 'PNG': f1(d['PNG'][1]),
+              'AGO HTI': f'Angola and Haiti follow, both at {f1(d["AGO"][1])}', 'USA year': f'{f1(d["USA"][1])} in {d["USA"][0]}', 'GBR year': f'{f1(d["GBR"][1])} in {d["GBR"][0]}'})
+EU = 'AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE'.split()
+claim('spending: ZWE first on its only figure (2020), >3x next; then TUV KIR FSM above 11%; SWE top EU; US above UK', order_[0] == 'ZWE' and list(EDU['ZWE']) == [2020] and d['ZWE'][1] > 3 * d[order_[1]][1] and order_[1:4] == ['TUV', 'KIR', 'FSM'] and d['FSM'][1] > 11 and [k for k in order_ if k in EU][0] == 'SWE' and d['USA'][1] > d['GBR'][1])
+claim('spending: BGD 169th, PAK 170th, LKA 172nd; BTN top in South Asia; IND above 4%', (order_.index('BGD'), order_.index('PAK'), order_.index('LKA')) == (168, 169, 171) and [k for k in order_ if econ[k]['Region'] == 'South Asia'][0] == 'BTN' and d['IND'][1] > 4)
+claim('spending: NGA, PNG below 1%, then AGO, HTI at 1.0% (half-up); BGD never above 2.7% since 2000; median aggregation', order_[-4:] == ['HTI', 'AGO', 'PNG', 'NGA'] and d['PNG'][1] < 1 and f1(d['AGO'][1]) == f1(d['HTI'][1]) == '1.0%' and all(v < 2.7 for y, v in EDU['BGD'].items() if y >= 2000) and 'Median' in open('data/raw/wdi/SE.XPD.TOTL.GD.ZS.metadata.json').read())
+claim('spending: HIC and LIC medians are 2023; WLD 2024; US 2022, UK 2023; 184 ranked', max(EDUA['HIC']) == 2023 and max(EDUA['LIC']) == 2023 and max(EDUA['WLD']) == 2024 and d['USA'][0] == 2022 and d['GBR'][0] == 2023 and len(rk) == 184)
 
 if bad:
     print('\n'.join(bad)); sys.exit(1)
