@@ -24,16 +24,16 @@ const i = (y: number) => v('inflationPct', y)!;
 const u = (y: number) => v('unemploymentPct', y)!;
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 const isMax = (arr: [number, number][]) => arr.reduce((a, b) => (b[1] > a[1] ? b : a))[0] === L;
-const pcPeak = s.gdpPerCapita.reduce((a, b) => (b[1] > a[1] ? b : a));
+const pcPeak = s.gdpPerCapita.filter(([y]) => y < L).reduce((a, b) => (b[1] > a[1] ? b : a));
 const negRecent = [2020, 2021, 2022, 2023, 2024, L].filter((y) => g(y) < 0);
 const iMax = s.inflationPct.reduce((a, b) => (b[1] > a[1] ? b : a));
 
 assertClaim(worst[0] === 2021 && g(2020) < -8, '2021 the worst year on record; 2020 also deep');
 assertClaim(negRecent.join() === '2020,2021,2024,' + L, 'output fell in four of the last six years');
-assertClaim(isMax(s.gdp) && pcPeak[0] === 2020 && perHead > 0.99 * pcPeak[1], 'dollar GDP record; per person just below 2020');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && pcPeak[0] === 2020 && perHead > pcPeak[1] && perHead < 1.05 * pcPeak[1], 'dollar GDP record; per person a record, a little above 2020');
 assertClaim(infl.year === 2019 && rem!.year === 2019 && net!.year === 2020 && iMax[0] === 2002, 'inflation and remittances end 2019; internet 2020; inflation peak 2002');
 assertClaim((1 + g(2020) / 100) * (1 + g(2021) / 100) * (1 + g(2022) / 100) * (1 + g(2023) / 100) < 1, '2022-23 growth did not offset 2020-21');
-assertClaim(B.gdpRank === 84 && unemp! < 4, '84th; unemployment 3%');
+assertClaim(B.gdpRank === 85 && unemp! < 4, '85th; unemployment 3%');
 
 const title = `Myanmar Economy ${L}: Output Falls Again | AtlasFigures`;
 const description = `A ${pct(Math.abs(growth))} drop in ${L} gave Myanmar its fourth year of falling output in six, after a ${pct(Math.abs(g(2021)))} slump in 2021. Several World Bank series for Myanmar stop in 2019 or 2020.`;
@@ -43,7 +43,7 @@ const faq = [
   { q: 'What was Myanmar\'s worst year economically?', a: `2021, when GDP dropped ${pct(Math.abs(worst[1]))} — the steepest fall in the World Bank record, which goes back to 1961.` },
   { q: 'Why is Myanmar\'s dollar GDP a record if output is falling?', a: `The dollar figure (${usd(gdp)} in ${L}) reflects prices and the exchange rate as well as volume. Real GDP, which removes those effects, declined.` },
   { q: 'Is there recent inflation data for Myanmar?', a: `Not in the World Bank files: the consumer price series ends in 2019, at ${pct(infl.value)}. Remittance figures also stop in 2019.` },
-  { q: 'Is Myanmar\'s GDP per person back to 2020 levels?', a: `${usdWhole(perHead)} in ${L}, about level with 2020, or ${intDollars(ppp!)} on a PPP basis.` },
+  { q: 'Is Myanmar\'s GDP per person back to 2020 levels?', a: `Slightly above them: ${usdWhole(perHead)} in ${L}, against ${usdWhole(pcPeak[1])} in 2020 (PPP-adjusted: ${intDollars(ppp!)}).` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
@@ -93,7 +93,7 @@ const schema = econSchema({
         </div>
         <div class="story-block prose">
           <h2>Why is dollar GDP at a high while output falls?</h2>
-          <p>Valued at current prices and exchange rates, Myanmar's {L} output amounted to {usd(gdp)} ({ord(B.gdpRank!)} on the world table), and income per person, {usdWhole(perHead)}, was close to its 2020 level. Those totals move with prices and the kyat exchange rate; the constant-price measure shows a decline.</p>
+          <p>Valued at current prices and exchange rates, Myanmar's {L} output amounted to {usd(gdp)} ({ord(B.gdpRank!)} on the world table), and income per person, {usdWhole(perHead)}, was a new high, a little above 2020's. Those totals move with prices and the kyat exchange rate; the constant-price measure shows a decline.</p>
         </div>
         <div class="story-block prose">
           <h2>What data are missing for Myanmar?</h2>

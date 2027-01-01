@@ -31,7 +31,7 @@ const remRank = rankBy('remittances', L).find((r) => r.iso3 === c.iso3)!.rank;
 assertClaim(infl.year === L && infl.value < 0 && i(2024) < 0 && inflLow[0].iso3 === c.iso3, 'prices fell in 2024 and 2025; steepest fall in the world');
 assertClaim(iMax[0] === 2022 && iMax[1] > 49 && negInfl.join() === '1960,1966,2024,' + L, '2022 record; earlier falls 1960 and 1966');
 assertClaim([2019, 2020, 2022, 2023].every((y) => g(y) < 0) && g(2021) > 0 && g(2024) > 4.9 && growth > 4.9, 'declines 2019-20 and 2022-23; about 5% growth in 2024-25');
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 71, 'record GDP and per person; 71st');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && B.gdpRank === 72, 'record GDP and per person; 72nd');
 assertClaim(isMax(s.remittances) && remRank === 29 && unemp! < 4.5, 'record remittances, 29th');
 
 const title = `Sri Lanka Economy ${L}: From 50% Inflation to Falling Prices | AtlasFigures`;

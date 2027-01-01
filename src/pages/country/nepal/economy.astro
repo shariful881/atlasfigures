@@ -20,35 +20,33 @@ const checkedOn = c.verification?.checkedOn;
 const B = econBasics(c.iso3, c.tableYears);
 const { s, L, v, gdp, perHead, growth, ppp, infl, unemp, rem, remPct, net, share } = B;
 const g = (y: number) => v('gdpGrowthPct', y)!;
-const i = (y: number) => v('inflationPct', y)!;
 const u = (y: number) => v('unemploymentPct', y)!;
 const shareTop = rankBy('remittancesPctGdp', rem!.year);
 const remRank = rankBy('remittances', rem!.year).find((r) => r.iso3 === c.iso3)!.rank;
 const isMax = (arr: [number, number][]) => arr.reduce((a, b) => (b[1] > a[1] ? b : a))[0] === L;
-const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y));
 const negs = s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y);
 const remX = (rem!.value / v('remittances', 2015)!).toFixed(1);
 
 assertClaim(rem!.year === L && shareTop.slice(0, 3).map((r) => r.iso3).join() === 'TJK,TON,NPL' && isMax(s.remittancesPctGdp) && remPct!.value > 30, 'remittances third-highest share of GDP, a record, above 30%');
-assertClaim(isMax(s.remittances) && remRank === 15 && Number(remX) > 2, 'record remittances, 15th, more than double 2015');
+assertClaim(isMax(s.remittances) && remRank === 16 && Number(remX) > 2, 'record remittances, 16th, more than double 2015');
 assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita), 'record GDP and per person');
-assertClaim(infl.year === L && lowInflSince === 2007 && i(2022) > 7, 'inflation lowest since 2007');
+assertClaim(infl.year === 2016 && s.inflationPct.at(-1)![0] === 2016 && infl.year < L, 'consumer price series ends in 2016');
 assertClaim(negs.at(-1) === 2020 && negs.at(-2) === 1983, '2020 the only decline since 1983');
 assertClaim(unemp! > 10 && net!.value < 50, 'unemployment above 10%; under half online');
 
 const title = `Nepal Economy ${L}: Remittances Near a Third of GDP | AtlasFigures`;
-const description = `Nepal took in ${usd(rem!.value)} of remittances during ${L}, ${pct(remPct!.value)} of GDP — the third-highest share anywhere. GDP hit a record ${usd(gdp)}; inflation fell to ${pct(infl.value)}.`;
+const description = `Nepal took in ${usd(rem!.value)} of remittances during ${L}, ${pct(remPct!.value)} of GDP — the third-highest share anywhere. GDP hit a record ${usd(gdp)} after ${pct(growth)} real growth.`;
 
 const faq = [
   { q: 'How dependent is Nepal on remittances?', a: `Very: in ${L} the inflow matched ${pct(remPct!.value)} of GDP, Nepal\'s highest ratio yet. Only Tajikistan and Tonga had higher shares.` },
   { q: 'Are remittances to Nepal still growing?', a: `They are, and the ${L} total was some ${remX} times 2015\'s, putting Nepal ${ord(remRank)} by value of inflows worldwide.` },
   { q: 'When did Nepali output last fall?', a: `In 2020, by ${pct(Math.abs(g(2020)))}. Before that, the last decline was in 1983.` },
-  { q: 'Are Nepali prices still rising fast?', a: `Price growth slowed to ${pct(infl.value)} in ${L} from ${pct(i(2022))} in 2022, Nepal\'s calmest year for prices since 2007.` },
+  { q: 'What was Nepal\'s last recorded inflation rate?', a: `${pct(infl.value)}, for ${infl.year}: the World Bank\'s consumer price series for Nepal currently ends in that year.` },
   { q: 'What is GDP per person in Nepal?', a: `${usdWhole(perHead)} in ${L}, its highest so far; ${intDollars(ppp!)} at comparable prices.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,
-  headline: `Nepal's economy ${L}: remittances near a third of GDP, record output and the lowest inflation since 2007`,
+  headline: `Nepal's economy ${L}: remittances near a third of GDP and record output`,
 });
 ---
 <Base
@@ -97,8 +95,8 @@ const schema = econSchema({
           <p>Yes. After {pct(growth)} real growth in {L}, GDP stood at {usd(gdp)}, or {usdWhole(perHead)} per inhabitant ({intDollars(ppp!)} at comparable prices). The only fall in output since 1983 came in 2020.</p>
         </div>
         <div class="story-block prose">
-          <h2>Are prices and jobs improving in Nepal?</h2>
-          <p>Prices are: inflation eased to {pct(infl.value)}, a pace Nepal last undercut in 2007. Jobs less so — ILO-modelled unemployment stayed at {pct(unemp!)} — while {pct(net!.value)} of Nepalis had internet access.</p>
+          <h2>What do the figures show on Nepali prices and jobs?</h2>
+          <p>The price record is out of date: the World Bank's consumer price series for Nepal now stops in {infl.year}, when inflation was {pct(infl.value)}. On jobs, the ILO's estimate puts {pct(unemp!)} of Nepal's labour force out of work in {L}, while {pct(net!.value)} of Nepalis had internet access.</p>
         </div>
         <nav class="related" aria-label="Related pages">
           <h2>Nepal and South Asia: related pages</h2>

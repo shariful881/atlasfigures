@@ -33,12 +33,12 @@ const hiInfl23 = Math.max(...s.inflationPct.filter(([y, x]) => y < 2023 && x > i
 const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y));
 const hiGrowSince = Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x > growth).map(([y]) => y));
 
-assertClaim(isMax(s.gdp) && B.gdpRank === 35 && lac.findIndex((r) => r.iso3 === c.iso3) === 3, 'record GDP; 35th; fourth in Latin America');
+assertClaim(isMax(s.gdp) && B.gdpRank === 36 && lac.findIndex((r) => r.iso3 === c.iso3) === 3, 'record GDP; 36th; fourth in Latin America');
 assertClaim(negs.join() === '1999,2020' && s.gdpGrowthPct[0][0] === 1961, 'only two declines since 1961');
 assertClaim(lowUSince === 1994 && s.unemploymentPct[0][0] === 1991 && uMax[0] === 2000, 'unemployment lowest since 1994; peak 2000');
 assertClaim(hiInfl23 === 1998 && infl.year === L && lowInflSince === 2021, '2023 inflation highest since 1998; latest lowest since 2021');
 assertClaim(hiGrowSince === 2022, 'growth fastest since 2022');
-assertClaim(isMax(s.remittances) && rem!.value > 2.5 * v('remittances', 2015)! && remRank === 17, 'record remittances, 2.5x 2015, 17th');
+assertClaim(isMax(s.remittances) && rem!.value > 2.5 * v('remittances', 2015)! && remRank === 18, 'record remittances, 2.5x 2015, 18th');
 
 const title = `Colombia Economy ${L}: Record GDP, Jobless Rate Falls | AtlasFigures`;
 const description = `Output hit ${usd(gdp)} in ${L}, a high for Colombia and fourth in Latin America. The jobless rate dropped to ${pct(unemp!)}, lowest since 1994, while remittances set their own record at ${usd(rem!.value)}.`;

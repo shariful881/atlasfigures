@@ -34,7 +34,7 @@ assertClaim(negs.at(-1) === 2003 && s.gdpGrowthPct.filter(([y]) => y >= 2004).ev
 assertClaim(peak[0] === 2024 && gdp < peak[1], 'dollar GDP below its 2024 peak');
 assertClaim(infl.year === L && lowInflSince === 2017 && [2020, 2021, 2022, 2023, 2024].every((y) => i(y) > 20) && iMax[0] === 2008, 'inflation lowest since 2017; above 20% 2020-2024; peak 2008');
 assertClaim(rem!.year === 2024 && remRank === 29, 'remittances 29th in 2024');
-assertClaim(B.pcRank! >= 170 && B.pcRank === 175 && net!.value < 25, '175th per person; under a quarter online');
+assertClaim(B.pcRank! >= 170 && B.pcRank === 188 && net!.value < 25, '188th per person; under a quarter online');
 
 const title = `Ethiopia Economy ${L}: Fast Growth, Smaller in Dollars | AtlasFigures`;
 const description = `Adjusted for inflation, Ethiopia's ${L} output was up ${pct(growth)}, its fastest since 2015 — yet in dollars the economy shrank to ${usd(gdp)} from ${usd(peak[1])}. Inflation eased to ${pct(infl.value)}.`;

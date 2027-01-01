@@ -31,10 +31,10 @@ const lowInflSince = Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < 
 const worst = s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a));
 
 assertClaim(g(2024) < 0 && growth < 0 && g(2023) > 0, 'second consecutive decline');
-assertClaim(peak[0] === 2022 && lowSince === 2021 && B.gdpRank === 53, 'below 2022 peak, lowest since 2021; 53rd');
+assertClaim(peak[0] === 2022 && lowSince === 2021 && B.gdpRank === 55, 'below 2022 peak, lowest since 2021; 55th');
 assertClaim(uPos === 14 && unemp! > 15 && uMax[0] === 2021, '14th-highest unemployment; peak 2021');
 assertClaim(infl.year === L && lowInflSince === 2019 && infl.value < 1, 'inflation under 1%, lowest since 2019');
-assertClaim(worst[0] === 1991 && g(2003) < -30 && g(2020) < -10, '1991 worst; 2003 and 2020 deep falls');
+assertClaim(worst[0] === 1991 && s.gdpGrowthPct.filter(([, x]) => x <= g(2003)).length === 2 && g(2003) < -30 && g(2020) < -9, '1991 and 2003 the two deepest falls; 2020 above 9%');
 assertClaim([2020, 2021, 2022, 2023, 2024, L].every((y) => u(y) > 15), 'unemployment above 15% since 2020');
 assertClaim(remPct!.value < 1 && net!.value > 80, 'remittances under 1% of GDP; four in five online');
 

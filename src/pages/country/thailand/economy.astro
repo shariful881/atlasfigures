@@ -33,8 +33,8 @@ assertClaim(infl.year === L && infl.value < 0 && negInfl.at(-2) === 2020, 'price
 assertClaim(uPos === 4 && unemp! < 1, 'fourth-lowest unemployment');
 assertClaim([2021, 2022, 2023, 2024, L].every((y) => g(y) > 0 && g(y) < 3), 'growth between 0% and 3% every year since 2021');
 assertClaim(g(1997) < 0 && g(1998) < -7 && s.gdpGrowthPct.reduce((a, b) => (b[1] < a[1] ? b : a))[0] === 1998, '1997-98 crisis, 1998 the worst year');
-assertClaim(seaR.findIndex((r) => r.iso3 === c.iso3) === 2 && B.gdpRank === 29, 'third in South-eastern Asia; 29th');
-assertClaim(remRank === 21 && rem!.value > 2 * v('remittances', 2015)!, 'remittances 21st, more than double 2015');
+assertClaim(seaR.findIndex((r) => r.iso3 === c.iso3) === 2 && B.gdpRank === 30, 'third in South-eastern Asia; 30th');
+assertClaim(remRank === 21 && rem!.value > 1.95 * v('remittances', 2015)! && rem!.value < 2 * v('remittances', 2015)!, 'remittances 21st, almost double 2015');
 
 assertClaim(['IDN', 'MYS', 'PHL', 'SGP', 'VNM'].every((x) => valueIn(econData(x).series.gdpGrowthPct, L)! > growth) && negInfl.slice(-4).join() === '2009,2015,2020,' + L, 'slower than five neighbours; deflation years');
 
@@ -46,7 +46,7 @@ const faq = [
   { q: 'How does Thai growth compare with Southeast Asia?', a: `It is slower. Thai growth has ranged from ${pct(Math.min(...[2021, 2022, 2023, 2024, L].map(g)))} to ${pct(Math.max(...[2021, 2022, 2023, 2024, L].map(g)))} each year since 2021; its ${L} figure of ${pct(growth)} was below Indonesia, Malaysia, the Philippines, Singapore and Vietnam.` },
   { q: 'Is Thai unemployment really under 1%?', a: `Yes. The ILO model puts it at ${pct(unemp!)} for ${L}; only three economies were lower.` },
   { q: 'What happened to Thailand in 1997 and 1998?', a: `Output fell two years running, by ${pct(Math.abs(g(1997)))} in 1997 and ${pct(Math.abs(g(1998)))} in 1998, the deepest drop on record.` },
-  { q: 'How much money is sent home to Thailand?', a: `${usd(rem!.value)} in ${rem!.year}, more than double 2015's level; Thailand ranks ${ord(remRank)} among recipients.` },
+  { q: 'How much money is sent home to Thailand?', a: `${usd(rem!.value)} in ${rem!.year}, almost double 2015's level; Thailand ranks ${ord(remRank)} among recipients.` },
 ];
 const schema = econSchema({
   page: PAGE, slug: c.slug, name: c.name, wikipedia: c.wikipedia, L, published: c.published, updated: c.updated, description, faq,

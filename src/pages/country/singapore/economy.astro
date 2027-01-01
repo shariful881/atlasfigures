@@ -29,18 +29,18 @@ const seaR = rankBy('gdp', L).filter((r) => sea.includes(r.iso3));
 const times = gdp / v('gdp', 2000)!;
 
 assertClaim(pppTop[0].iso3 === c.iso3, 'highest GDP per person at PPP in the world');
-assertClaim(B.pcRank === 4 && pcTop.slice(0, 3).map((r) => r.iso3).join() === 'LUX,IRL,CHE', 'fourth in dollars after Luxembourg, Ireland and Switzerland');
-assertClaim(seaR[0].iso3 === 'IDN' && seaR[1].iso3 === c.iso3 && B.gdpRank === 27, 'second in South-eastern Asia; 27th');
+assertClaim(B.pcRank === 7 && pcTop.slice(0, 6).map((r) => r.iso3).join() === 'MCO,LUX,BMU,IRL,CHE,CYM', '7th in dollars after Monaco, Luxembourg, Bermuda, Ireland, Switzerland and the Cayman Islands');
+assertClaim(seaR[0].iso3 === 'IDN' && seaR[1].iso3 === c.iso3 && B.gdpRank === 28, 'second in South-eastern Asia; 28th');
 assertClaim(times > 6 && times < 6.5, 'GDP about six times its 2000 level');
 assertClaim(growth >= 5 && g(L - 1) > growth && g(2023) < 2, 'about 5% growth two years running after 2023');
 assertClaim(infl.year === L && infl.value < 1 && Math.max(...s.inflationPct.filter(([y, x]) => y < L && x < infl.value).map(([y]) => y)) === 2020, 'inflation under 1%, lowest since 2020');
 assertClaim(s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y).join() === '1964,1985,1998,2001,2020', 'five down years since 1961');
 
 const title = `Singapore Economy ${L}: Income per Head, Growth, Prices | AtlasFigures`;
-const description = `In ${L} Singapore's GDP came to ${usd(gdp)}. At ${usdWhole(perHead)} per person it is fourth in the world in dollars and first at purchasing power parity, and the economy grew ${pct(growth)}.`;
+const description = `In ${L} Singapore's GDP came to ${usd(gdp)}. At ${usdWhole(perHead)} per person it is ${ord(B.pcRank!)} in the world in dollars and first at purchasing power parity, and the economy grew ${pct(growth)}.`;
 
 const faq = [
-  { q: 'Is Singapore the richest country in the world?', a: `At purchasing power parity, yes: ${intDollars(ppp!)} per person in ${L}, the highest of any economy. In plain dollars it is fourth (${usdWhole(perHead)}), after Luxembourg, Ireland and Switzerland.` },
+  { q: 'Is Singapore the richest country in the world?', a: `At purchasing power parity, yes: ${intDollars(ppp!)} per person in ${L}, the highest of any economy. In plain dollars it is ${ord(B.pcRank!)} (${usdWhole(perHead)}), after Monaco, Luxembourg, Bermuda, Ireland, Switzerland and the Cayman Islands.` },
   { q: 'What was Singapore\'s growth in ' + L + '?', a: `${pct(growth)}, after ${pct(g(L - 1))} in ${L - 1} and ${pct(g(2023))} in 2023.` },
   { q: 'How many times larger is Singapore\'s GDP than in 2000?', a: `About ${Math.floor(times)} times, in current dollars: ${usd(gdp)} for ${L} against ${usd(v('gdp', 2000)!)} at the turn of the century.` },
   { q: 'Is inflation low in Singapore?', a: `Yes: ${pct(infl.value)} for ${L}, Singapore's mildest since 2020, compared with ${pct(i(2022))} in 2022.` },
@@ -61,7 +61,7 @@ const schema = econSchema({
       <header class="country-head">
         <h1>Singapore's economy: top of the world at PPP</h1>
         <p class="answer">
-          Singapore's GDP was <strong>{usd(gdp)}</strong> for {L}. Output per person, <strong>{usdWhole(perHead)}</strong>, is fourth in the world in dollars and the highest anywhere at purchasing power parity; growth was {pct(growth)}.
+          Singapore's GDP was <strong>{usd(gdp)}</strong> for {L}. Output per person, <strong>{usdWhole(perHead)}</strong>, is {ord(B.pcRank!)} in the world in dollars and the highest anywhere at purchasing power parity; growth was {pct(growth)}.
         </p>
         <div class="dates"><span>Updated <time datetime={c.updated}>{longDate(c.updated)}</time></span><SourceBadge source={WDI} url={WDI_URL} checkedOn={checkedOn} /></div>
         <IndicatorCards label={`Singapore economy, ${L}`} cards={B.cards} />
@@ -79,7 +79,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is Singapore the richest economy per person?</h2>
-          <p>On a purchasing-power basis, yes: {intDollars(ppp!)} per resident in {L}, the top figure of every economy in World Bank data. In current dollars it ranks fourth at {usdWhole(perHead)}, behind Luxembourg, Ireland and Switzerland.</p>
+          <p>On a purchasing-power basis, yes: {intDollars(ppp!)} per resident in {L}, the top figure of every economy in World Bank data. In current dollars it ranks {ord(B.pcRank!)} at {usdWhole(perHead)}, behind Monaco, Luxembourg, Bermuda, Ireland, Switzerland and the Cayman Islands.</p>
         </div>
         <LineChart
           title={`Dollars of output per Singaporean, 1960–${L}`}

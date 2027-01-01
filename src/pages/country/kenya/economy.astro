@@ -39,7 +39,7 @@ assertClaim(africa.findIndex((r) => r.iso3 === c.iso3) === 5, 'sixth in Africa')
 assertClaim(gdp > ethAt(L) && [2022, 2023, 2024].every((y) => v('gdp', y)! < ethAt(y)) && v('gdp', 2021)! > ethAt(2021), 'back ahead of Ethiopia after 2022-2024');
 assertClaim(negs.join() === '1961,1970,1992,2020', 'four declines since 1961');
 assertClaim(infl.year === L && lowInflSince === 2010, 'inflation lowest since 2010');
-assertClaim(isMax(s.remittances) && rem!.value > 3 * v('remittances', 2015)! && ssaRem[0].iso3 === 'NGA' && ssaRem[1].iso3 === c.iso3 && remRank === 40, 'record remittances, second in SSA, 40th');
+assertClaim(isMax(s.remittances) && rem!.value > 3 * v('remittances', 2015)! && ssaRem[0].iso3 === 'NGA' && ssaRem[1].iso3 === c.iso3 && remRank === 41, 'record remittances, second in SSA, 41st');
 assertClaim(net!.value > 30 && net!.value < 40, 'about a third online');
 
 const title = `Kenya Economy ${L}: Record GDP, Remittances Triple | AtlasFigures`;
