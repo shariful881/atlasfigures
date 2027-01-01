@@ -35,20 +35,20 @@ const remRank = rankBy('remittancesPctGdp', L).find((r) => r.iso3 === c.iso3)!.r
 const remMax = s.remittances.reduce((a, b) => (b[1] > a[1] ? b : a));
 const hiGrow = Math.max(...s.gdpGrowthPct.filter(([y, x]) => y < L && x >= growth).map(([y]) => y));
 
-assertClaim(lowestPc && lowestPpp && perHead < 240, 'lowest GDP per person in the world, also at PPP');
-assertClaim(rankBy('inflationPct', L).slice(0, 2).map((r) => r.iso3).sort().join() === 'IRN,TUR' && iRank === 3 && iHiSince === 1979 && rising, 'inflation 34.1%, 3rd highest, highest since 1979, above 18% 2022-24');
+assertClaim(lowestPc && lowestPpp && perHead < 260, 'lowest GDP per person in the world, also at PPP');
+assertClaim(rankBy('inflationPct', L).slice(0, 3).map((r) => r.iso3).sort().join() === 'IRN,TUR,VEN' && iRank === 4 && iHiSince === 1979 && rising, 'inflation 34.1%, 4th highest after Venezuela, Iran, Türkiye, highest since 1979, above 18% 2022-24');
 assertClaim(gdpPeak[0] === 2022 && gdp < gdpPeak[1], 'dollar GDP below 2022 peak');
 assertClaim(netList.at(-1)!.iso3 === c.iso3 && net!.value < 9, 'lowest internet use');
 const womenAhead = rankBy('lfpFemale', L).filter((r) => r.value > (valueIn(econData(r.iso3).series.lfpMale, L) ?? Infinity)).map((r) => r.iso3).sort().join();
 assertClaim(agriTop && agri > 85 && fW > mW && womenAhead === 'BDI,MDA', 'highest farm share; women above men in labour force');
-assertClaim(remMax[0] === L && remRank === 24 && hiGrow === 2019, 'record remittances, 24th by share; growth best since 2019');
+assertClaim(remMax[0] === L && remRank === 33 && hiGrow === 2019, 'record remittances, 33rd by share; growth best since 2019');
 
 const title = `Burundi Economy ${L}: Lowest GDP per Person, Inflation at ${pct(infl.value)} | AtlasFigures`;
-const description = `At ${usdWhole(perHead)} per person in ${L}, Burundi has the lowest GDP per head of any economy in the World Bank data, and prices rose ${pct(infl.value)}, a rate beaten only by Iran and Türkiye.`;
+const description = `At ${usdWhole(perHead)} per person in ${L}, Burundi has the lowest GDP per head in the World Bank data, and prices rose ${pct(infl.value)}, a rate beaten only by Venezuela, Iran and Türkiye.`;
 
 const faq = [
   { q: 'Is Burundi the poorest country in the world?', a: `On income per head it is last in the World Bank tables — ${usdWhole(perHead)} for ${L}, and ${intDollars(ppp!)} once prices are equalised.` },
-  { q: 'How bad is Burundi\'s inflation?', a: `Severe: ${pct(infl.value)} for ${L}, third worldwide and a Burundian high not seen since 1979. Prices rose more than 18% a year in 2022, 2023 and 2024 too.` },
+  { q: 'How bad is Burundi\'s inflation?', a: `Severe: ${pct(infl.value)} for ${L}, fourth worldwide and a Burundian high not seen since 1979. Prices rose more than 18% a year in 2022, 2023 and 2024 too.` },
   { q: 'Do many Burundians work in farming?', a: `Yes — ${pct(agri)} of workers in ${L} on ILO estimates, the highest share of any country.` },
   { q: 'Does Burundi have the lowest internet use?', a: `Yes, among ${netList.length} places with ITU figures: ${pct(net!.value)} of people were online in ${net!.year}.` },
   { q: 'Are remittances growing in Burundi?', a: `Yes — to a record ${usd(rem!.value)} in ${L}, or ${pct(remPct!.value)} of GDP — a share that ranks ${ord(remRank)}.` },
@@ -90,7 +90,7 @@ const schema = econSchema({
         </div>
         <div class="story-block prose">
           <h2>Is inflation getting worse in Burundi?</h2>
-          <p>Yes: {L}'s {pct(infl.value)} was the third-highest on the planet, behind only Iran and Türkiye, and Burundi's highest since 1979. It has stayed above 18% throughout 2022–{L}.</p>
+          <p>Yes: {L}'s {pct(infl.value)} was the fourth-highest on the planet, behind only Venezuela, Iran and Türkiye, and Burundi's highest since 1979. It has stayed above 18% throughout 2022–{L}.</p>
         </div>
         <LineChart
           title={`Burundian consumer prices, % rise per year, ${s.inflationPct[0][0]}–${L}`}

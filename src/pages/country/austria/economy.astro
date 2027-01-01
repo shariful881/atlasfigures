@@ -31,7 +31,7 @@ const pcRank = rankBy('gdpPerCapita', L).find((r) => r.iso3 === c.iso3)!.rank;
 const forest = valueIn(s.forestPct, 2024)!;
 
 assertClaim(backToBack.join() === '2024' && g(2023) < 0 && growth > 0 && gLow === 20, '2023-24 the only back-to-back contractions; 0.6% in 2025, 20th lowest');
-assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && pcRank === 14, 'dollar records; 14th per head');
+assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapita) && pcRank === 18, 'dollar records; 18th per head');
 assertClaim(uMax[0] === 2021 && unemp! > 5.5 && u(2024) < unemp!, 'unemployment peak 2021 6.5%; 5.6% now');
 assertClaim(i22since === 1974 && i(2024) < 3 && infl.value > 3.4, '8.5% in 2022 highest since 1974; 2.9% in 2024, 3.5% in 2025');
 assertClaim(Math.round(forest) === 47, 'forest 47%');
@@ -79,7 +79,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Has Austria's economy stopped shrinking?</h2>
-          <p>Yes, narrowly. Declines of {pct(Math.abs(g(2023)))} in 2023 and {pct(Math.abs(g(2024)))} in 2024 marked the only back-to-back contraction since 1961; the {L} rebound, {pct(growth)}, ranks {ord(gLow)}-weakest of 186. In dollars, output stands at a record {usd(gdp)}.</p>
+          <p>Yes, narrowly. Declines of {pct(Math.abs(g(2023)))} in 2023 and {pct(Math.abs(g(2024)))} in 2024 marked the only back-to-back contraction since 1961; the {L} rebound, {pct(growth)}, ranks {ord(gLow)}-weakest of {gList.length}. In dollars, output stands at a record {usd(gdp)}.</p>
         </div>
         <LineChart
           title={`Austria's annual real growth, ${s.gdpGrowthPct[0][0]}–${L}`}

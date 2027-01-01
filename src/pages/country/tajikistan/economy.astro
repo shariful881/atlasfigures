@@ -37,7 +37,7 @@ const falls = s.gdpGrowthPct.filter(([, x]) => x < 0).map(([y]) => y);
 
 assertClaim(isMax(s.remittances) && isMax(s.remittancesPctGdp) && remShare[0].iso3 === c.iso3 && remPct!.value > 57 && remShare[1].value < 40, 'remittances record, 57.7% of GDP, highest in world by far');
 assertClaim(Math.round(remUp) === 50 && Number(remX) === 4.5, 'remittances up 50% in a year, 4.5x 2015');
-assertClaim(gRank === 7 && avgPos === 4 && avgs.slice(0, 3).map((x) => x.iso3).join() === 'GUY,ETH,CHN' && [2021, 2022, 2023, 2024, L].every((y) => g(y) >= 8), '7th fastest 2025; 4th average since 2000; 8%+ since 2021');
+assertClaim(gRank === 8 && avgPos === 4 && avgs.slice(0, 3).map((x) => x.iso3).join() === 'GUY,ETH,CHN' && [2021, 2022, 2023, 2024, L].every((y) => g(y) >= 8), '8th fastest 2025; 4th average since 2000; 8%+ since 2021');
 assertClaim(isMax(s.gdp) && gdpX === 21 && s.gdp[0][0] === 1990 && s.gdpGrowthPct[0][0] === 1986, 'record GDP, ~21x 2000; GDP from 1990, growth from 1986');
 assertClaim(worst[0] === 1992 && worst[1] < -28.9 && falls.every((y) => y <= 1996), '1992 worst; no fall since 1996');
 assertClaim(iLow[0] === L && s.inflationPct[0][0] === 2001 && iMax[0] === 2001, 'inflation lowest since series began 2001; peak 2001');

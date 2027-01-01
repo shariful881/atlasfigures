@@ -35,17 +35,17 @@ const menList = rankBy('lfpMale', L); const menLow = menList.length - menList.fi
 const contractions = [2018, 2020, 2021].every((y) => g(y) < 0);
 
 assertClaim(isMax(s.gdp) && isMax(s.gdpPerCapitaPpp!) && pcPeak[0] === 2022 && perHead < pcPeak[1], 'record dollar GDP; per head below 2022 peak');
-assertClaim(hiSince === 2022 && gRank === 37 && contractions, '5.6% best since 2022, 37th; falls 2018, 2020, 2021');
+assertClaim(hiSince === 2015 && gRank === 30 && contractions, '6.2% best since 2015, 30th; falls 2018, 2020, 2021');
 assertClaim(iLow[0] === 2024 && s.inflationPct[0][0] === 1972 && iMax[0] === 1974 && i(L) > 4, 'inflation low 0.6% in 2024 since 1972 start; peak 1974; 4.4% in 2025');
-assertClaim(forestRank === 10 && forest > 75 && netLow === 9, 'forest 75.2%, 10th; internet 9th lowest');
+assertClaim(forestRank === 10 && forest > 75 && netLow === 8, 'forest 75.2%, 10th; internet 8th lowest');
 assertClaim(menLow === 8 && men > women, "men's participation 8th lowest");
-assertClaim(rem!.year === 2024 && rem!.value < 4e6, 'remittances tiny, 2024');
+assertClaim(rem!.year === L && remPct!.year === L && remPct!.value < 0.1, 'remittances tiny (under 0.1% of GDP), 2025');
 
 const title = `Papua New Guinea Economy ${L}: Output Up ${pct(growth)}, Incomes Lag 2022 | AtlasFigures`;
-const description = `PNG's economy grew ${pct(growth)} in ${L}, its quickest since 2022, pushing dollar GDP to a new mark of ${usd(gdp)}. Per head, though, the ${usdWhole(perHead)} figure trails 2022.`;
+const description = `PNG's economy grew ${pct(growth)} in ${L}, its quickest since 2015; dollar GDP set a new mark of ${usd(gdp)}. Per head, though, the ${usdWhole(perHead)} figure trails 2022.`;
 
 const faq = [
-  { q: 'Is Papua New Guinea\'s economy expanding?', a: `Yes — ${pct(growth)} for ${L}, ${ord(gRank)} of 186 economies and PNG's quickest pace since 2022. Real output contracted in 2018, 2020 and 2021.` },
+  { q: 'Is Papua New Guinea\'s economy expanding?', a: `Yes — ${pct(growth)} for ${L}, ${ord(gRank)} of ${rankBy('gdpGrowthPct', L).length} economies and PNG's quickest pace since 2015. Real output contracted in 2018, 2020 and 2021.` },
   { q: 'How much is PNG\'s output per person?', a: `${usdWhole(perHead)} for ${L}, short of 2022's ${usdWhole(pcPeak[1])}; the PPP figure is ${intDollars(ppp!)}.` },
   { q: 'Did prices in Papua New Guinea rise faster in 2025?', a: `They did: ${pct(infl.value)}, after only ${pct(iLow[1])} in 2024, which was the lowest reading in a series dating from 1972. The record, ${pct(iMax[1])}, belongs to 1974.` },
   { q: 'Is most of Papua New Guinea covered by forest?', a: `Three-quarters of it: ${pct(forest)} of the land in 2024 on FAO estimates, which places PNG ${ord(forestRank)} in the world for forest share.` },
@@ -84,7 +84,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>Is Papua New Guinea's economy back on track?</h2>
-          <p>On growth, it is. After shrinking in 2018, 2020 and 2021, PNG posted {pct(growth)} for {L} — {ord(gRank)} worldwide and its best showing since 2022. Valued in today's dollars, PNG's output has never been larger: {usd(gdp)}.</p>
+          <p>On growth, it is. After shrinking in 2018, 2020 and 2021, PNG posted {pct(growth)} for {L} — {ord(gRank)} worldwide and its best showing since 2015. Valued in today's dollars, PNG's output has never been larger: {usd(gdp)}.</p>
         </div>
         <LineChart
           title={`PNG real growth by year, ${s.gdpGrowthPct[0][0]}–${L}`}

@@ -32,7 +32,7 @@ const agri = valueIn(s.empAgriPct, L)!; const agriRank = rankBy('empAgriPct', L)
 const lit = latest(s.literacyPct)!;
 
 assertClaim(gdpPeak[0] === 2020 && pcPeak[0] === 2019 && gdp < gdpPeak[1] && isFinite(ppp!), 'dollar GDP below 2020, per head below 2019');
-assertClaim(i23since === 1999 && iMax[0] === 1999 && i23Rank === 10 && i(2022) > 22.9 && i(2024) > 23 && infl.value < 7.8, '31.2% in 2023 highest since 1999 (10th in world); 23.0% 2022, 23.1% 2024; 7.7% in 2025');
+assertClaim(i23since === 1999 && iMax[0] === 1999 && i23Rank === 11 && i(2022) > 22.9 && i(2024) > 23 && infl.value < 7.8, '31.2% in 2023 highest since 1999 (11th in world); 23.0% 2022, 23.1% 2024; 7.7% in 2025');
 assertClaim(hiSince === 2019 && rising && g(2020) < 0.6, '4.5% best since 2019; faster every year since 2020');
 assertClaim(agriRank === 6 && Math.round(agri) === 69 && lit.year === 2023, 'agriculture 68.6%, 6th; literacy 2023');
 
@@ -79,7 +79,7 @@ const schema = econSchema({
 
         <div class="story-block prose">
           <h2>How bad was inflation in Laos?</h2>
-          <p>Severe for three years running: {pct(i(2022))} in 2022, {pct(i(2023))} in 2023 (Laos's worst since 1999, with only nine countries higher) and {pct(i(2024))} in 2024. In {L} it dropped to {pct(infl.value)}.</p>
+          <p>Severe for three years running: {pct(i(2022))} in 2022, {pct(i(2023))} in 2023 (Laos's worst since 1999, with only ten countries higher) and {pct(i(2024))} in 2024. In {L} it dropped to {pct(infl.value)}.</p>
         </div>
         <LineChart
           title={`Inflation in Laos, ${s.inflationPct[0][0]}–${L}`}

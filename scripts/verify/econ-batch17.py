@@ -101,43 +101,44 @@ s, c = 'niger', 'NER'; t = common(s, c, None)
 u5y = max(U5[c])
 expect(t, s, {'defl': p1(abs(INF[c][L])), 'i2024': p1(INF[c][2024]), 'grank': ordn(rank(GR, c)), 'pclow': ordn(lowpos(PC, c)), 'g2022': p1(GR[c][2022]), 'g2021': p1(GR[c][2021]),
               'lit': p1(LIT[c][2022]), 'u5': f"{U5[c][u5y]:.1f}", 'agri': f"{round(EMP[c][L])}%"})
-claim(s, 'prices fell, 2nd steepest of 12 after LKA; record GDP and per head; 17th; 7th lowest per head; record 1978; literacy 2022 2nd lowest; u5 2nd highest; remittances peak 2022, data to 2024',
-      len(fall) == 12 and fall[-1] == 'LKA' and fall[-2] == c and peak(G, c) == L and peak(PC, c) == L and rank(GR, c) == 17 and lowpos(PC, c) == 7 and peak(GR, c) == 1978
+claim(s, 'prices fell, 2nd steepest of 12 after LKA; record GDP and per head; 18th; 6th lowest per head; record 1978; literacy 2022 2nd lowest; u5 2nd highest; remittances peak 2022, data to 2024',
+      len(fall) == 12 and fall[-1] == 'LKA' and fall[-2] == c and peak(G, c) == L and peak(PC, c) == L and rank(GR, c) == 18 and lowpos(PC, c) == 6 and peak(GR, c) == 1978
       and [y for k, y, _ in lit if k == c] == [2022] and litlow(c) == 2 and ordr(U5, u5y)[:2] == ['NGA', c] and peak(REM, c) == 2022 and max(REM[c]) == 2024)
 
 # ---------- Chad ----------
 s, c = 'chad', 'TCD'; t = common(s, c, None)
 ny = max(NET[c])
 expect(t, s, {'defl': p1(abs(INF[c][L])), 'i2023': p1(INF[c][2023]), 'g2004': p1(GR[c][2004]), 'g1979': p1(abs(GR[c][1979])), 'lit': p1(LIT[c][2019]), 'netlow': ordn(lowpos(NET, c, ny)),
-              'pcpeak': whole(PC[c][2012]), 'g2024': p1(GR[c][2024]), 'i2024': p1(INF[c][2024]), 'rem1994': whole(REM[c][1994]), 'remp1994': p1(REMP[c][1994]), 'x': f"{round(G[c][L] / G[c][2000])}"})
-claim(s, 'record GDP; fastest since 2018; 15x 2000; peak 2004, worst 1979; prices fell 3rd steepest; lowest literacy (2019); internet 3rd lowest; per head below 2012; falls 2016/17/20; remittances end 1994',
-      peak(G, c) == L and hi_since(GR, c) == 2018 and round(G[c][L] / G[c][2000]) == 15 and peak(GR, c) == 2004 and peak_low(GR, c) == 1979 and fall[-3] == c
+              'pcpeak': whole(PC[c][2012]), 'g2024': p1(GR[c][2024]), 'i2024': p1(INF[c][2024]), 'rem1994': whole(REM[c][1994]), 'remp1994': p1(REMP[c][1994]), 'x': f"{round(G[c][L] / G[c][2000])}", 'since': f"best since {hi_since(GR, c)}", 'yrs': f"a {L - hi_since(GR, c)}-year high"})
+claim(s, 'record GDP; fastest since 2012; 15x 2000; peak 2004, worst 1979; prices fell 3rd steepest; lowest literacy (2019); internet 3rd lowest; per head below 2012; falls 2016/17/20; remittances end 1994',
+      peak(G, c) == L and hi_since(GR, c) == 2012 and round(G[c][L] / G[c][2000]) == 15 and peak(GR, c) == 2004 and peak_low(GR, c) == 1979 and fall[-3] == c
       and lit[-1][0] == c and lit[-1][1] == 2019 and lowpos(NET, c, ny) == 3 and peak(PC, c) == 2012 and all(GR[c][y] < 0 for y in (2016, 2017, 2020)) and max(REM[c]) == 1994)
 
 # ---------- Burundi ----------
 s, c = 'burundi', 'BDI'; t = common(s, c, None)
 ny = max(NET[c])
-expect(t, s, {'irank': 'third' if rank(INF, c) == 3 else '?', 'iran-tur': 'Iran and Türkiye' if ordr(INF, L)[:2] in (['IRN','TUR'],['TUR','IRN']) else '?', 'agri': p1(EMP[c][L]), 'lfpF': p1(LF[c][L]), 'lfpM': p1(LM[c][L]), 'gdppeak2': 'only two', 'i': 'Iran and Türkiye', 'rem%': p1(REMP[c][L]), 'remrank': ordn(REMP_rank(c)), 'gdppeak': usd(G[c][2022])})
-claim(s, 'lowest per head, also PPP; inflation 3rd, highest since 1979, >18% 2022-25; dollar GDP below 2022 peak; lowest internet; highest farm share; women > men; record remittances, 24th; growth best since 2019',
-      ordr(PC, L)[-1] == c and ordr(PPP, L)[-1] == c and rank(INF, c) == 3 and hi_since(INF, c) == 1979 and all(INF[c][y] > 18 for y in range(2022, L + 1)) and peak(G, c) == 2022
-      and ordr(NET, ny)[-1] == c and ordr(EMP, L)[0] == c and sorted(k for k in LF if k in econ and L in LF[k] and L in LM.get(k, {}) and LF[k][L] > LM[k][L]) == ['BDI', 'MDA'] and len(ordr(PC, L)) == 186 and len(ordr(NET, ny)) == 182 and peak(REM, c) == L and REMP_rank(c) == 24 and hi_since(GR, c) == 2019)
+expect(t, s, {'irank': 'fourth' if rank(INF, c) == 4 else '?', 'ven-iran-tur': 'Venezuela, Iran and Türkiye' if ordr(INF, L)[:3] == ['VEN', 'IRN', 'TUR'] else '?', 'pcn': f'bottom of {len(ordr(PC, L))} economies', 'netn': f'among {len(ordr(NET, ny))} places', 'agri': p1(EMP[c][L]), 'lfpF': p1(LF[c][L]), 'lfpM': p1(LM[c][L]), 'gdppeak2': 'only two', 'i': 'Iran and Türkiye', 'rem%': p1(REMP[c][L]), 'remrank': ordn(REMP_rank(c)), 'gdppeak': usd(G[c][2022])})
+claim(s, 'lowest per head, also PPP; inflation 4th, highest since 1979, >18% 2022-25; dollar GDP below 2022 peak; lowest internet; highest farm share; women > men; record remittances, 33rd; growth best since 2019',
+      ordr(PC, L)[-1] == c and ordr(PPP, L)[-1] == c and rank(INF, c) == 4 and hi_since(INF, c) == 1979 and all(INF[c][y] > 18 for y in range(2022, L + 1)) and peak(G, c) == 2022
+      and ordr(NET, ny)[-1] == c and ordr(EMP, L)[0] == c and sorted(k for k in LF if k in econ and L in LF[k] and L in LM.get(k, {}) and LF[k][L] > LM[k][L]) == ['BDI', 'MDA'] and len(ordr(PC, L)) == 198 and len(ordr(NET, ny)) == 181 and peak(REM, c) == L and REMP_rank(c) == 33 and hi_since(GR, c) == 2019)
 
 # ---------- Haiti ----------
 s, c = 'haiti', 'HTI'
 t = common(s, c, None)
 remrank24 = [k for k, _ in sorted(((k, v[2024]) for k, v in REMP.items() if k in econ and 2024 in v), key=lambda x: (-x[1], x[0]))].index(c) + 1
-expect(t, s, {'urank': ordn(rank(UN, c)), 'jump': f"{round((G[c][L] / G[c][L - 1] - 1) * 100)}%", 'rem%': p1(REMP[c][2024]), 'remrank': ordn(remrank24), 'g2024': p1(abs(GR[c][2024])), 'ppppeak': intd(PPP[c][2017]), 'i1994': p1(INF[c][1994])})
-claim(s, 'falls every year 2019-25, growth in 2018; 3rd weakest; record dollar GDP; PPP below 2017 peak; inflation 4th, >15% since 2019, peak 1994; unemployment 16th; remittances 2024, 16th',
-      all(GR[c][y] < 0 for y in range(2019, L + 1)) and GR[c][2018] > 0 and lowpos(GR, c) == 3 and peak(G, c) == L and peak(PPP, c) == 2017 and PPP[c][L] < PPP[c][2017]
-      and rank(INF, c) == 4 and all(INF[c][y] > 15 for y in range(2019, L + 1)) and peak(INF, c) == 1994 and min(range(2019, L + 1), key=lambda y: GR[c][y]) == 2024 and len(ordr(INF, L)) == 169 and len(ordr(GR, L)) == 186 and rank(UN, c) == 16 and max(REM[c]) == 2024 and remrank24 == 16)
+expect(t, s, {'urank': ordn(rank(UN, c)), 'jump': f"{round((G[c][L] / G[c][L - 1] - 1) * 100)}%", 'rem%': p1(REMP[c][2024]), 'remrank': ordn(remrank24), 'g2024': p1(abs(GR[c][2024])), 'ppppeak': intd(PPP[c][2017]), 'i1994': p1(INF[c][1994]), 'irank': f"{ordn(rank(INF, c))} of {len(ordr(INF, L))}", 'glow': f"{ordn(lowpos(GR, c))}-weakest result among {len(ordr(GR, L))}"})
+claim(s, 'falls every year 2019-25, growth in 2018; 2nd weakest; record dollar GDP; PPP below 2017 peak; inflation 5th, >15% since 2019, peak 1994; unemployment 16th; remittances 2024, 17th',
+      all(GR[c][y] < 0 for y in range(2019, L + 1)) and GR[c][2018] > 0 and lowpos(GR, c) == 2 and peak(G, c) == L and peak(PPP, c) == 2017 and PPP[c][L] < PPP[c][2017]
+      and rank(INF, c) == 5 and all(INF[c][y] > 15 for y in range(2019, L + 1)) and peak(INF, c) == 1994 and min(range(2019, L + 1), key=lambda y: GR[c][y]) == 2024 and len(ordr(INF, L)) == 169 and len(ordr(GR, L)) == 198 and rank(UN, c) == 16 and max(REM[c]) == 2024 and remrank24 == 17)
+claim(s, 'description: inflation fifth-highest', rank(INF, c) == 5 and 'fifth-highest in the world' in html.unescape(page(s)[0]))
 
 # ---------- Tajikistan ----------
 s, c = 'tajikistan', 'TJK'; t = common(s, c, None)
 ro = ordr(REMP, L)
 expect(t, s, {'rem%': p1(REMP[c][L]), 'ton': p1(REMP[ro[1]][L]), 'up': f"{round((REM[c][L] / REM[c][L - 1] - 1) * 100)}%", 'x2015': f"{REM[c][L] / REM[c][2015]:.1f}", 'grank': ordn(rank(GR, c)),
               'avg': p1(avg_since(c)), 'g1992': p1(abs(GR[c][1992])), 'gx': f"{round(G[c][L] / G[c][2000])}"})
-claim(s, 'record remittances and share; highest share, Tonga 2nd <40%; 7th fastest; 4th average since 2000 after GUY ETH CHN; 8%+ 2021-25; record GDP ~21x 2000; series start 1990/1986; worst 1992; no fall after 1996; inflation low 2025, series from 2001, peak 2001',
-      peak(REM, c) == L and peak(REMP, c) == L and ro[0] == c and ro[1] == 'TON' and REMP['TON'][L] < 40 and rank(GR, c) == 7 and [k for k, _ in full_avg[:4]] == ['GUY', 'ETH', 'CHN', c]
+claim(s, 'record remittances and share; highest share, Tonga 2nd <40%; 8th fastest; 4th average since 2000 after GUY ETH CHN; 8%+ 2021-25; record GDP ~21x 2000; series start 1990/1986; worst 1992; no fall after 1996; inflation low 2025, series from 2001, peak 2001',
+      peak(REM, c) == L and peak(REMP, c) == L and ro[0] == c and ro[1] == 'TON' and REMP['TON'][L] < 40 and rank(GR, c) == 8 and [k for k, _ in full_avg[:4]] == ['GUY', 'ETH', 'CHN', c]
       and all(GR[c][y] >= 8 for y in range(2021, L + 1)) and peak(G, c) == L and round(G[c][L] / G[c][2000]) == 21 and min(G[c]) == 1990 and min(GR[c]) == 1986 and peak_low(GR, c) == 1992
       and all(GR[c][y] < 0 for y in range(1989, 1997)) and max(neg(c)) == 1996 and peak_low(INF, c) == L and min(INF[c]) == 2001 and peak(INF, c) == 2001)
 
