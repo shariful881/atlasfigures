@@ -23,9 +23,9 @@ const afr = countryIndex.countries.filter((c) => c.region === 'Africa').map((c) 
 assertClaim(afr[0].iso3 === 'DZA', 'largest land area in Africa');
 assertClaim(fromTop(land) === 10 && fromBottom(forest) === 14 && Number(forest.value) < 1, 'tenth-largest land area; forest under 1% of land, 14th lowest');
 assertClaim(fromTop(fossil) === 5 && Number(fossil.value) > 98, 'fossil fuels over 98% of electricity, fifth-highest share');
-assertClaim(fromBottom(extPct) === 2 && fromTop(sav) === 11, 'external debt second-lowest share of GNI; savings 11th');
+assertClaim(fromBottom(extPct) === 2 && fromTop(sav) === 12, 'external debt second-lowest share of GNI; savings 12th');
 assertClaim(fromBottom(lfpF) === 6 && Number(lfpF.value) < 15 && fromBottom(accF) === 5, "women's participation sixth lowest, under 15%; women with accounts fifth lowest");
-assertClaim(fromTop(edu) === 5 && fromTop(ind) === 11, 'education spending fifth; industry jobs 11th');
+assertClaim(fromTop(edu) === 23 && fromTop(ind) === 11, 'education spending 23rd; industry jobs 11th');
 assertClaim(Number(births.value) > 3.5 * Number(deaths.value), 'births more than three and a half times deaths');
 
 assertClaim(Number(urban.value) > 74 && Number(urban.value) < 78, 'about three in four urban');
@@ -33,7 +33,7 @@ const title = `Algeria in Figures ${Y}: Africa's Largest Land, Fossil Power, Low
 const description = `With ${land.text} km², Algeria is Africa's biggest country and tenth by land worldwide; trees cover ${forest.text}. Its power stations burn fossil fuels for ${fossil.text} of output, while only ${lfpF.text} of Algerian women have or seek a job.`;
 
 const faq = [
-  { q: 'Does Algeria invest heavily in education?', a: `Yes, by international standards. State education outlays equalled ${edu.text} of output in ${edu.year}; UNESCO's comparison of ${edu.of} countries puts just four ahead.` },
+  { q: 'Does Algeria invest heavily in education?', a: `Yes, by international standards. State education outlays equalled ${edu.text} of output in ${edu.year}, ${ordinal(fromTop(edu))} highest in UNESCO's comparison of ${edu.of} countries.` },
   { q: 'Is industry a big employer in Algeria?', a: `Yes. ILO modelling puts ${ind.text} of Algerian workers in industry for ${ind.year}, ${ordinal(fromTop(ind))} of ${ind.of}.` },
   { q: 'How many Algerians are city or town dwellers?', a: `Three in four Algerians count as urban residents, ${urban.text} in ${Y} by the national yardstick that UN demographers record.` },
   { q: 'Do births still outnumber deaths in Algeria?', a: `Comfortably. Projected Algerian births for ${Y} total ${int(Number(births.value))}, set against ${int(Number(deaths.value))} deaths; fertility is ${tfr.text}.` },

@@ -23,13 +23,13 @@ assertClaim(byRatio[0].iso3 === 'UGA' && byRatio[0].r > 7 && byAge[0].iso3 === '
 assertClaim(fromTop(pov) === 9 && Number(pov.value) > 50, 'extreme poverty ninth highest, over half');
 assertClaim(fromTop(agriJobs) === 9 && fromBottom(indJobs) === 8 && fromTop(lfpF) === 9 && fromTop(agriLand) === 7 && fromTop(arable) === 11, 'farm jobs 9th, industry jobs 8th lowest, women working 9th, farmland 7th, arable 11th');
 assertClaim(fromBottom(net) === 3 && Number(net.value) < 10 && fromBottom(cook) === 5 && fromBottom(co2pc) === 9, 'internet use 3rd lowest under 10%, clean cooking 5th lowest, CO2 per person 9th lowest');
-assertClaim(fromTop(hydro) === 12 && Number(hydro.value) > 80 && fromTop(growth) === 28, 'hydropower 12th above 80%; growth 28th');
+assertClaim(fromTop(hydro) === 12 && Number(hydro.value) > 80 && fromTop(growth) === 25, 'hydropower 12th above 80%; growth 25th');
 
 const title = `Uganda in Figures ${Y}: Births, Farming, Poverty, Internet | AtlasFigures`;
 const description = `Uganda registers seven births per death, a ratio unmatched by any other country its size or bigger. Two in three workers farm, and just ${net.text} of Ugandans go online; population ${people(Number(pop.value))} (UN, ${Y}).`;
 
 const faq = [
-  { q: 'Is Uganda’s economy expanding quickly?', a: `Yes: after inflation it grew ${growth.text} in ${growth.year}, 28th-best of ${growth.of}, to ${gdp.text}, though that is only ${gdpPc.text} a head.` },
+  { q: 'Is Uganda’s economy expanding quickly?', a: `Yes: after inflation it grew ${growth.text} in ${growth.year}, ${ordinal(fromTop(growth))}-best of ${growth.of}, to ${gdp.text}, though that is only ${gdpPc.text} a head.` },
   { q: 'Does Uganda run on hydropower?', a: `Largely. Turbines on its rivers produced ${hydro.text} of the national supply in ${hydro.year}, by Ember's tally, yet only ${elec.text} of the population is connected.` },
   { q: 'How much CO2 does each Ugandan emit?', a: `Very little: the Global Carbon Project estimates ${co2pc.text} t per resident for ${co2pc.year}, with eight countries emitting less per head.` },
   { q: 'How much of Uganda can be ploughed?', a: `A lot: FAO classes ${arable.text} of Uganda's area as arable (${arable.year}), more than in all but ten countries.` },

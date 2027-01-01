@@ -18,11 +18,11 @@ const povNat = st('economy', 'povNat'), sanSafe = st('environment', 'sanSafe'), 
 const lfpF = st('jobs', 'lfpF'), accF = st('internet', 'accountF'), acc = st('internet', 'account');
 const ports = st('internet', 'ports'), enr = st('education', 'enrPri');
 
-assertClaim(fromTop(remit) === 16 && Number(net.value) < 0 && fromBottom(migPct) === 15, 'remittances 16th; net emigration; migrant share 15th lowest');
+assertClaim(fromTop(remit) === 17 && Number(net.value) < 0 && fromBottom(migPct) === 15, 'remittances 17th; net emigration; migrant share 15th lowest');
 assertClaim(fromBottom(povNat) === 3 && Number(povNat.value) < 4, 'national poverty rate third lowest, under 4%');
 assertClaim(fromBottom(sanSafe) === 3 && Number(sanSafe.value) < 10 && Number(sanBasic.value) > 85, 'safely managed sanitation third lowest, under 10%; basic over 85%');
 assertClaim(fromBottom(lfpF) === 12 && Number(lfpF.value) < 20 && fromBottom(accF) === 20, "women's participation 12th lowest, under 20%; women's accounts 20th lowest");
-assertClaim(fromTop(ports) === 19 && fromTop(enr) === 16 && Number(tfr.value) > 2.1 && Number(tfr.value) < 2.2, 'ports 19th; primary enrolment 16th; fertility just above 2.1');
+assertClaim(fromTop(ports) === 19 && fromTop(enr) === 17 && Number(tfr.value) > 2.1 && Number(tfr.value) < 2.2, 'ports 19th; primary enrolment 17th; fertility just above 2.1');
 
 assertClaim(Number(lfpF.value) > 18 && Number(lfpF.value) < 22, 'about four in five women outside the labour force');
 const title = `Morocco in Figures ${Y}: Remittances, Poverty, Sanitation, Women at Work | AtlasFigures`;
@@ -58,7 +58,7 @@ const headline = `Morocco in figures ${Y}: large remittances, low measured pover
   <Fragment slot="answer">There are <strong>{people(Number(pop.value))}</strong> Moroccans in {Y} by UN projection, and {urban.text} of them are town or city dwellers. Remittances brought in <strong>{remit.text}</strong> in {remit.year}, and {povNat.text} of Moroccans lived below the national poverty line at the {povNat.year} survey.</Fragment>
   <div class="story-block prose">
     <h2>Is Morocco a big receiver of remittances?</h2>
-    <p>One of the biggest: personal transfers into Morocco totalled {remit.text} during {remit.year}, a figure only fifteen countries exceed, worth {remitPct.text} of Moroccan GDP. More people still leave than arrive: the UN's {Y} net migration figure is {int(Number(net.value))}. See <a href={path('/country/morocco/population/')}>the Moroccan population page</a> for the live count.</p>
+    <p>One of the biggest: personal transfers into Morocco totalled {remit.text} during {remit.year}, a figure only sixteen countries exceed, worth {remitPct.text} of Moroccan GDP. More people still leave than arrive: the UN's {Y} net migration figure is {int(Number(net.value))}. See <a href={path('/country/morocco/population/')}>the Moroccan population page</a> for the live count.</p>
   </div>
   <div class="story-block prose">
     <h2>What share of Moroccans are poor?</h2>

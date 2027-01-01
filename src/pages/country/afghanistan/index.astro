@@ -21,20 +21,20 @@ const acc = st('internet', 'account'), net = st('internet', 'internet'), lpi = s
 const big = countryIndex.countries.filter((c) => c.population > 30e6).map((c) => { const q = profile(c.iso3); return { iso3: c.iso3, r: Number(stat(q, 'population', 'births').value) / Number(stat(q, 'population', 'deaths').value) }; }).sort((a, b) => b.r - a.r);
 const ratio = Number(births.value) / Number(deaths.value);
 assertClaim(big.slice(0, 4).map((x) => x.iso3).join() === 'UGA,YEM,SAU,AFG' && ratio > 6, 'fourth-highest births per death above 30 million, over six');
-assertClaim(fromBottom(gdpPc) === 2 && fromTop(hh) === 4 && Number(hh.value) > 100 && fromBottom(infl) === 1 && Number(infl.value) < 0, 'GDP per person second lowest; consumption over 100% of GDP, fourth; lowest inflation, negative');
+assertClaim(fromBottom(gdpPc) === 2 && fromTop(hh) === 3 && Number(hh.value) > 100 && fromBottom(infl) === 1 && Number(infl.value) < 0, 'GDP per person second lowest; consumption over 100% of GDP, third; lowest inflation, negative');
 const yem = stat(profile('YEM'), 'jobs', 'lfpF');
 assertClaim(fromBottom(lfpF) === 2 && fromBottom(yem) === 1 && fromBottom(lit) === 4, "women's participation second lowest after Yemen; literacy fourth lowest");
 assertClaim(fromTop(ws) === 7 && Number(ren.value) > 90, 'wind and solar seventh; renewables over 90%');
-assertClaim(fromBottom(acc) === 2 && fromBottom(net) === 8 && fromBottom(lpi) === 2 && fromTop(agri) === 6, 'accounts second lowest; internet eighth lowest; logistics second lowest; farm share of GDP sixth');
+assertClaim(fromBottom(acc) === 2 && fromBottom(net) === 7 && fromBottom(lpi) === 2 && fromTop(agri) === 7, 'accounts second lowest; internet seventh lowest; logistics second lowest; farm share of GDP seventh');
 
 const title = `Afghanistan in Figures ${Y}: Births, Poverty, Women's Work, Solar and Hydro | AtlasFigures`;
 const description = `Half of all Afghans are under ${age.text}, and births outnumber deaths more than six to one. Each resident's share of GDP was ${gdpPc.text} in ${gdpPc.year}; just ${lfpF.text} of Afghan women hold or seek a job.`;
 
 const faq = [
   { q: 'Can Afghans save money in a bank?', a: `Very few do: Findex's ${acc.year} survey, its most recent for Afghanistan, found accounts held by ${acc.text} of over-15s, ${ordinal(fromBottom(acc))} from the bottom among ${acc.of}.` },
-  { q: 'Is Afghanistan connected to the internet?', a: `Barely: ITU reckons ${net.text} of Afghans went online in ${net.year}; only seven countries of ${net.of} sit lower.` },
+  { q: 'Is Afghanistan connected to the internet?', a: `Barely: ITU reckons ${net.text} of Afghans went online in ${net.year}; only six countries of ${net.of} sit lower.` },
   { q: 'How does Afghanistan score on logistics?', a: `${lpi.text} on a scale of 1 to 5 in the ${lpi.year} Logistics Performance Index, a score beaten by every one of ${lpi.of} countries except one.` },
-  { q: 'How big is farming in the Afghan economy?', a: `Crops and livestock make up ${agri.text} of Afghan value added (${agri.year}), with only five economies more agricultural.` },
+  { q: 'How big is farming in the Afghan economy?', a: `Crops and livestock make up ${agri.text} of Afghan value added (${agri.year}), with only six economies more agricultural.` },
 ];
 const headline = `Afghanistan in figures ${Y}: a very young population, low incomes and few women in paid work`;
 ---
